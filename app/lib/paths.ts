@@ -5,6 +5,8 @@ export const dataDir = resolve(process.env.DATA_DIR ?? 'data');
 export const dbFile = join(dataDir, 'vozkeebs.sqlite');
 /** Chỉ chứa ảnh đã duyệt: cả thư mục này được phục vụ công khai. */
 export const imagesDir = join(dataDir, 'images');
+/** Ảnh chờ duyệt, chỉ admin xem được qua /admin/anh. */
+export const pendingImagesDir = join(dataDir, 'pending-images');
 
 /** `siteDir` là symlink trỏ vào một bản trong `<siteDir>-releases/`, nên hai đường dẫn phải nằm cùng ổ. */
 export const siteDir = resolve(process.env.SITE_DIR ?? 'site');

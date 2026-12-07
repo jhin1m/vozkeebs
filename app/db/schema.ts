@@ -66,6 +66,7 @@ export const projects = sqliteTable('projects', {
   closesOn: text('closes_on'),
   stage: text({enum: PROJECT_STAGES}).notNull().default('auto'),
   summary: text().notNull().default(''),
+  isHidden: integer('is_hidden', {mode: 'boolean'}).notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -140,6 +141,8 @@ export const auditLog = sqliteTable('audit_log', {
   action: text().notNull(),
   entityType: text('entity_type').notNull(),
   entityId: integer('entity_id').notNull(),
-  before: text({mode: 'json'}).$type<unknown>(),
+  /** Chỉ những trường bị đổi, giá trị trước và sau. Có `before` là khôi phục được; mục mới tạo có `before` là đang ẩn. */
+  before: text({mode: 'json'}).$type<Record<string, unknown>>(),
+  after: text({mode: 'json'}).$type<Record<string, unknown>>(),
   createdAt: createdAt(),
 }, t => [index('audit_log_entity').on(t.entityType, t.entityId)]);

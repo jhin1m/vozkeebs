@@ -15,12 +15,13 @@ import {Theme} from '@astryxdesign/core/theme';
 import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {VStack} from '@astryxdesign/core/VStack';
 import type {ReactNode} from 'react';
-import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration} from 'react-router';
+import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useMatches} from 'react-router';
 import type {Route} from './+types/root';
 import {RouterLink} from './components/router-link';
 import {dolchTheme} from './generated/dolch';
 
 export function Layout({children}: {children: ReactNode}) {
+  const isAdmin = useMatches().some(match => match.id.startsWith('routes/admin/'));
   // Theme tự gắn hai thuộc tính này khi JavaScript chạy; ghi sẵn để máy đang ở chế độ tối không thấy nền đen lúc đầu.
   return (
     <html lang="vi" data-theme="light" data-astryx-theme={dolchTheme.name}>
@@ -34,7 +35,7 @@ export function Layout({children}: {children: ReactNode}) {
       <body>
         <LinkProvider component={RouterLink}>
           <Theme theme={dolchTheme} mode="light">
-            <TopNav label="Chính" heading={<TopNavHeading heading="vozkeebs" headingHref="/" />} />
+            {!isAdmin && <TopNav label="Chính" heading={<TopNavHeading heading="vozkeebs" headingHref="/" />} />}
             {children}
           </Theme>
         </LinkProvider>

@@ -1,0 +1,81 @@
+import {z} from 'zod';
+import type {REVIEW_KINDS} from '../db/schema.ts';
+import {boardSchema, calendarDate, projectSchema, topicNumber, webUrl} from './records.ts';
+import {MAX_PHOTOS} from './upload-limits.ts';
+
+// Hình dạng của `review_items.proposal` theo từng loại. Nơi tạo đề xuất và nơi duyệt cùng dùng các schema này.
+
+/** Ảnh đã nằm trong thư mục chờ duyệt, đặt tên bằng `storeImage`. */
+export const pendingPhotoSchema = z.strictObject({
+  largeFile: z.string().regex(/^[0-9a-f]{20}-lg\.webp$/),
+  smallFile: z.string().regex(/^[0-9a-f]{20}-sm\.webp$/),
+  width: z.int().positive(),
+  height: z.int().positive(),
+});
+export type PendingPhoto = z.infer<typeof pendingPhotoSchema>;
+
+const sheetBoard = boardSchema.omit({topicId: true, isHidden: true}).extend({slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Chỉ dùng chữ thường không dấu, số và dấu gạch')});
+export const sheetProposalSchema = z.discriminatedUnion('change', [
+  z.strictObject({change: z.literal('new'), board: sheetBoard}),
+  z.strictObject({change: z.literal('update'), slug: z.string(), fields: sheetBoard.omit({slug: true}).partial()}),
+  z.strictObject({change: z.literal('missing'), slug: z.string()}),
+]);
+
+const crawledFields = projectSchema.omit({stage: true, isHidden: true});
+const crawlContext = {
+  topicId: topicNumber,
+  /** Ảnh để admin chọn một tấm làm bìa, theo thứ tự trong bài. */
+  photos: z.array(pendingPhotoSchema).max(MAX_PHOTOS).default([]),
+  /** Câu gốc trong topic chứng minh cho từng trường, hiện cạnh ô để admin đối chiếu. */
+  evidence: z.partialRecord(crawledFields.keyof(), z.string().max(1000)).default({}),
+  /** Thông tin chưa có cột riêng, chỉ để admin đọc lúc duyệt. */
+  price: z.string().max(500).nullable().default(null),
+  vendors: z.array(z.strictObject({name: z.string().max(120), url: webUrl.nullable()})).max(30).default([]),
+};
+/**
+ * Đề xuất của crawler. `new`: topic chưa có trên web; trường nào không đọc được thì để `null`, admin điền lúc duyệt.
+ * `update`: topic đã có; `fields` chỉ chứa trường muốn đổi, `null` nghĩa là đề nghị xoá giá trị.
+ */
+export const crawlProposalSchema = z.discriminatedUnion('change', [
+  z.strictObject({
+    change: z.literal('new'),
+    ...crawlContext,
+    fields: crawledFields.extend({kind: crawledFields.shape.kind.nullable(), category: crawledFields.shape.category.nullable()}),
+  }),
+  z.strictObject({change: z.literal('update'), ...crawlContext, fields: crawledFields.partial()}),
+]);
+export type CrawlProposal = z.input<typeof crawlProposalSchema>;
+
+/** Ảnh người ngoài gửi cho một phím; `review_items.board_id` cho biết phím nào. */
+export const photoProposalSchema = z.strictObject({
+  photos: z.array(pendingPhotoSchema).min(1).max(MAX_PHOTOS),
+  author: z.string().trim().min(1).max(80).nullable(),
+});
+export type PhotoProposal = z.input<typeof photoProposalSchema>;
+
+/** Báo giá cho một phím; `review_items.board_id` cho biết phím nào. Giá đã quy ra USD, số gốc giữ lại khi người gửi báo bằng VND. */
+export const priceProposalSchema = z.strictObject({
+  marketMin: z.int().min(0),
+  marketMax: z.int().min(0),
+  observedOn: calendarDate,
+  evidenceUrl: webUrl.nullable(),
+  originalAmount: z.int().positive().nullable().default(null),
+  originalCurrency: z.enum(['USD', 'VND']).nullable().default(null),
+});
+export type PriceProposal = z.input<typeof priceProposalSchema>;
+
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
+const tagged = <K extends ReviewKind, T extends z.ZodType>(kind: K, proposal: T) => z.object({kind: z.literal(kind), proposal});
+const anyProposal = z.discriminatedUnion('kind', [
+  tagged('sheet', sheetProposalSchema), tagged('crawl', crawlProposalSchema), tagged('photo', photoProposalSchema), tagged('price', priceProposalSchema),
+]);
+export type ParsedProposal = z.output<typeof anyProposal>;
+
+/** `null` khi đề xuất không đúng schema: mục đó chỉ còn cách bỏ qua. */
+export const parseProposal = (item: {kind: ReviewKind; proposal: unknown}): ParsedProposal | null => anyProposal.safeParse(item).data ?? null;
+
+/** Ảnh chờ duyệt mà một đề xuất đang giữ. */
+export const pendingFiles = (item: {kind: ReviewKind; proposal: unknown}): string[] => {
+  const parsed = parseProposal(item);
+  return parsed?.kind === 'crawl' || parsed?.kind === 'photo' ? parsed.proposal.photos.flatMap(p => [p.largeFile, p.smallFile]) : [];
+};
