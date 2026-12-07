@@ -1,3 +1,4 @@
+import {Banner} from '@astryxdesign/core/Banner';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
@@ -11,6 +12,7 @@ import {getDb} from '../../db/client';
 import {REVIEW_KINDS, reviewItems} from '../../db/schema';
 import {adminContext} from '../../lib/access';
 import {readId, readPage, runAction} from '../../lib/admin-action';
+import {crawlerWarnings} from '../../lib/crawler-status';
 import {readExchangeRate} from '../../lib/exchange-rate';
 import {type FieldName, readFields} from '../../lib/fields';
 import {parseProposal, type ReviewKind} from '../../lib/proposals';
@@ -21,7 +23,7 @@ import type {Route} from './+types/queue';
 
 const KIND_LABEL: Record<ReviewKind, string> = {crawl: 'Geekhack', sheet: 'Sheet', photo: 'Ảnh', price: 'Giá'};
 
-export const loader = ({request}: Route.LoaderArgs) => {
+export const loader = async ({request}: Route.LoaderArgs) => {
   const db = getDb();
   const asked = new URL(request.url).searchParams.get('loai');
   const kind = REVIEW_KINDS.find(k => k === asked) ?? null;
@@ -29,7 +31,7 @@ export const loader = ({request}: Route.LoaderArgs) => {
   const total = kind ? counts[kind] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0);
   // Duyệt hết trang cuối thì lùi về trang còn mục.
   const page = Math.min(readPage(request.url), Math.max(1, Math.ceil(total / REVIEW_PAGE_SIZE)));
-  return {vndPerUsd: readExchangeRate(db)?.vndPerUsd ?? null, kind, total, page, pageSize: REVIEW_PAGE_SIZE, kinds: REVIEW_KINDS.map(k => ({kind: k, count: counts[k] ?? 0})), items: listPending(db, kind, page).map(item => describeItem(db, item))};
+  return {crawler: await crawlerWarnings(), vndPerUsd: readExchangeRate(db)?.vndPerUsd ?? null, kind, total, page, pageSize: REVIEW_PAGE_SIZE, kinds: REVIEW_KINDS.map(k => ({kind: k, count: counts[k] ?? 0})), items: listPending(db, kind, page).map(item => describeItem(db, item))};
 };
 
 export const action = ({request, context}: Route.ActionArgs) => runAction(request, (form, intent) => {
@@ -55,9 +57,10 @@ const queueUrl = (kind: ReviewKind | null, page = 1) => {
   return `/admin${params.size ? `?${params}` : ''}`;
 };
 
-export default function Queue({loaderData: {vndPerUsd, kind, kinds, items, page, pageSize, total}, actionData}: Route.ComponentProps) {
+export default function Queue({loaderData: {crawler, vndPerUsd, kind, kinds, items, page, pageSize, total}, actionData}: Route.ComponentProps) {
   return (
     <VStack gap={4}>
+      {crawler.length > 0 && <Banner status="warning" title="Crawler cần xem lại" description={crawler.join(' ')} />}
       <ActionNotice result={actionData} />
       <Heading level={1}>Hàng chờ duyệt</Heading>
       <nav aria-label="Lọc theo loại">

@@ -1,0 +1,268 @@
+{
+ "127337": {
+  "kind": "GB",
+  "category": "keyboard",
+  "name": "Ursus - EC & MX 65%",
+  "dates": [
+   {
+    "event": "opens",
+    "date": "2026-11-25",
+    "tentative": false,
+    "quote": "GB on November 25"
+   },
+   {
+    "event": "opens",
+    "date": "2026-11-25",
+    "tentative": false,
+    "quote": "Start Date: November 25. 2026"
+   },
+   {
+    "event": "closes",
+    "date": "2026-12-25",
+    "tentative": false,
+    "quote": "The GB will close on December 25. if the 25 unit limit hasn't been reached by then."
+   }
+  ],
+  "prices": [
+   {
+    "item": "Alu Top+MX PC",
+    "amount": "€535"
+   },
+   {
+    "item": "Alu Top+MX Alu",
+    "amount": "€540"
+   },
+   {
+    "item": "Alu Top+EC SS",
+    "amount": "€645"
+   },
+   {
+    "item": "PC Top+MX PC",
+    "amount": "€545"
+   },
+   {
+    "item": "PC Top+MX Alu",
+    "amount": "€550"
+   },
+   {
+    "item": "PC Top+EC SS",
+    "amount": "€655"
+   }
+  ],
+  "vendors": [
+   {
+    "name": "severe.design",
+    "link": 0
+   }
+  ],
+  "summary": "Ursus là kit bàn phím 65% WKL đối xứng 0.75U, hỗ trợ cả switch EC và MX với top nhôm hoặc polycarbonate. Group buy giới hạn 25 chiếc, bán theo hình thức FCFS."
+ },
+ "127321": {
+  "kind": "GB",
+  "category": "keycap",
+  "name": "SWG Retroguardia",
+  "dates": [
+   {
+    "event": "opens",
+    "date": "2026-11-05",
+    "tentative": false,
+    "quote": "5 to 23 November 2026"
+   },
+   {
+    "event": "closes",
+    "date": "2026-11-23",
+    "tentative": false,
+    "quote": "5 to 23 November 2026"
+   },
+   {
+    "event": "opens",
+    "date": "2026-11-09",
+    "tentative": false,
+    "quote": "from 9 to 23 November 2026"
+   },
+   {
+    "event": "closes",
+    "date": "2026-11-23",
+    "tentative": false,
+    "quote": "from 9 to 23 November 2026"
+   },
+   {
+    "event": "opens",
+    "date": "2026-11-09",
+    "tentative": false,
+    "quote": "Dates: 9 to 23 November 2026"
+   },
+   {
+    "event": "closes",
+    "date": "2026-11-23",
+    "tentative": false,
+    "quote": "Dates: 9 to 23 November 2026"
+   }
+  ],
+  "prices": [
+   {
+    "item": "Base",
+    "amount": "$70"
+   },
+   {
+    "item": "Numpad",
+    "amount": "$13"
+   },
+   {
+    "item": "Base",
+    "amount": "€75"
+   },
+   {
+    "item": "Numpad",
+    "amount": "€15"
+   },
+   {
+    "item": "Base",
+    "amount": "£53.33"
+   },
+   {
+    "item": "Numpad",
+    "amount": "£10"
+   },
+   {
+    "item": "Base",
+    "amount": "CA$99"
+   },
+   {
+    "item": "Numpad",
+    "amount": "CA$19"
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Divinikey",
+    "link": 1
+   },
+   {
+    "name": "Delta Key Co.",
+    "link": 2
+   },
+   {
+    "name": "Prototypist",
+    "link": 3
+   },
+   {
+    "name": "KeyBay.tech",
+    "link": 4
+   },
+   {
+    "name": "Qwertyqop",
+    "link": 5
+   },
+   {
+    "name": "Switchkeys",
+    "link": 6
+   },
+   {
+    "name": "Swagkeys",
+    "link": 7
+   },
+   {
+    "name": "KR",
+    "link": 8
+   }
+  ],
+  "summary": "SWG Retroguardia là bộ keycap profile Cherry, chất liệu doubleshot ABS, lấy cảm hứng từ synth và máy hiện sóng cổ điển với hai novelty hình Lissajous và màn hình scope. Bộ kit gồm Base và Numpad bán riêng, có tùy chọn UK ISO."
+ },
+ "126155": {
+  "kind": "GB",
+  "category": "keyboard",
+  "name": "Enso-E",
+  "dates": [
+   {
+    "event": "opens",
+    "date": "2025-12-08",
+    "tentative": false,
+    "quote": "Dec 8 - 22"
+   },
+   {
+    "event": "closes",
+    "date": "2025-12-22",
+    "tentative": false,
+    "quote": "Dec 8 - 22"
+   },
+   {
+    "event": "opens",
+    "date": "2025-12-08",
+    "tentative": false,
+    "quote": "DECEMBER 8 – 22, 2025"
+   },
+   {
+    "event": "closes",
+    "date": "2025-12-22",
+    "tentative": false,
+    "quote": "DECEMBER 8 – 22, 2025"
+   },
+   {
+    "event": "opens",
+    "date": "2025-12-08",
+    "tentative": false,
+    "quote": "GB Window: December 8–22, 2025"
+   },
+   {
+    "event": "closes",
+    "date": "2025-12-22",
+    "tentative": false,
+    "quote": "GB Window: December 8–22, 2025"
+   }
+  ],
+  "prices": [
+   {
+    "item": "Sand",
+    "amount": "$519.99"
+   },
+   {
+    "item": "Stone",
+    "amount": "$519.99"
+   },
+   {
+    "item": "Botanical",
+    "amount": "$449.99"
+   },
+   {
+    "item": "Snow",
+    "amount": "$449.99"
+   },
+   {
+    "item": "Titan",
+    "amount": "$1,549.99"
+   }
+  ],
+  "vendors": [
+   {
+    "name": "Omnitype",
+    "link": 0
+   },
+   {
+    "name": "Desk Hero",
+    "link": null
+   },
+   {
+    "name": "Prototypist",
+    "link": null
+   },
+   {
+    "name": "Oblotzky",
+    "link": null
+   },
+   {
+    "name": "KBDfans",
+    "link": null
+   },
+   {
+    "name": "ktechs",
+    "link": null
+   },
+   {
+    "name": "Keebzncables",
+    "link": null
+   }
+  ],
+  "summary": "Enso-E là bàn phím split dạng điêu khắc, lấy cảm hứng từ vòng ensō với vỏ nhựa PC bán trong suốt và các chi tiết CNC. GB có bốn màu tiêu chuẩn cùng phiên bản giới hạn Titan 50 chiếc."
+ }
+}

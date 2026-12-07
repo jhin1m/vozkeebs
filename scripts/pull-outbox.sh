@@ -1,0 +1,25 @@
+#!/bin/sh
+# Kéo mục mới của crawler từ NAS về rồi đưa vào hàng chờ. Không xoá gì trên NAS, chạy lại bao nhiêu lần cũng được.
+set -eu
+cd "$(dirname "$0")/.."
+
+from=${CRAWLER_OUTBOX:-nas:/opt/docker/vozkeebs-crawler/data/outbox}
+outbox=${OUTBOX_DIR:-${DATA_DIR:-data}/outbox}
+incoming=$outbox/.incoming
+mkdir -p "$incoming" "$outbox/.imported" "$outbox/.failed"
+
+known=$(mktemp)
+trap 'rm -f "$known"' EXIT
+# Mục đã nhập, đã lỗi hoặc đang chờ nhập thì không tải lại.
+{ ls "$outbox"; ls "$outbox/.imported"; ls "$outbox/.failed"; } | grep -E '^[0-9]+-[0-9]+-[0-9a-f]+$' | sed 's|^|/|' > "$known" || true
+
+# Không có -l nên symlink bị bỏ qua.
+rsync -rt --max-size=10m --exclude='.*' --exclude-from="$known" "$from/" "$incoming/"
+
+# App có thể đang tự nhập, nên mục chỉ xuất hiện trong outbox khi đã tải đủ.
+for entry in "$incoming"/*-*; do
+  [ -d "$entry" ] && mv "$entry" "$outbox/"
+done
+[ -f "$incoming/status.json" ] && mv "$incoming/status.json" "$outbox/status.json"
+
+npm run --silent outbox:import

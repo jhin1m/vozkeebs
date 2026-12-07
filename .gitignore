@@ -5,6 +5,7 @@ node_modules/
 /site-releases/
 # Dữ liệu chạy: SQLite, ảnh đã duyệt, ảnh chờ duyệt, outbox.
 /data/
+/crawler/data/
 .env
 .env.*
 !.env.example

@@ -9,6 +9,7 @@ import {withSocketAddress} from './app/lib/client-address.ts';
 import {exportApp} from './app/lib/export-app.ts';
 import {createExportScheduler, requestExport, setExportScheduler} from './app/lib/export-scheduler.ts';
 import {IMAGE_BASE} from './app/lib/image-url.ts';
+import {startOutboxImport} from './app/lib/import-outbox.ts';
 import {articleImagesDir, clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
 import {publicArticleImageFiles} from './app/lib/public-paths.ts';
 
@@ -48,4 +49,7 @@ if (isProduction) {
 
 startCleanUp();
 server.on('error', error => { throw error; });
-server.listen(port, host, () => console.log(`vozkeebs: http://localhost:${port}`));
+server.listen(port, host, () => {
+  console.log(`vozkeebs: http://localhost:${port}`);
+  startOutboxImport();
+});

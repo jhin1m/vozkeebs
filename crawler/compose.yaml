@@ -1,0 +1,28 @@
+name: vozkeebs-crawler
+services:
+  crawler:
+    build: .
+    image: vozkeebs-crawler
+    container_name: vozkeebs-crawler
+    restart: unless-stopped
+    # Để lệnh dừng tới được Python; bị ngắt lúc nào cũng an toàn.
+    init: true
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      DEEPSEEK_MODEL: deepseek-flash
+      # Mỗi lần gọi tốn dưới nửa cent. Topic vượt giới hạn được đọc ở lần chạy sau.
+      MAX_LLM_CALLS: "40"
+      MAX_TOPICS: "60"
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    memswap_limit: 512m
+    pids_limit: 64
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
