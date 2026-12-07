@@ -1,0 +1,13 @@
+node_modules/
+.react-router/
+/build/
+/site
+/site-releases/
+# Dữ liệu chạy: SQLite, ảnh đã duyệt, ảnh chờ duyệt, outbox.
+/data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+__pycache__/

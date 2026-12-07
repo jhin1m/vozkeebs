@@ -1,0 +1,12 @@
+import {join, resolve} from 'node:path';
+
+/** Mọi thứ app ghi lúc chạy nằm trong DATA_DIR, nên sao lưu chỉ cần một thư mục. */
+export const dataDir = resolve(process.env.DATA_DIR ?? 'data');
+export const dbFile = join(dataDir, 'vozkeebs.sqlite');
+/** Chỉ chứa ảnh đã duyệt: cả thư mục này được phục vụ công khai. */
+export const imagesDir = join(dataDir, 'images');
+
+/** `siteDir` là symlink trỏ vào một bản trong `<siteDir>-releases/`, nên hai đường dẫn phải nằm cùng ổ. */
+export const siteDir = resolve(process.env.SITE_DIR ?? 'site');
+export const clientDir = resolve('build/client');
+export const serverBuildFile = resolve('build/server/index.js');

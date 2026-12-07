@@ -1,0 +1,3955 @@
+[
+ {
+  "id": "60-sessanta",
+  "layout": "60",
+  "name": "Sessanta",
+  "maker": "merisi.works",
+  "mount": "Top Mount",
+  "ship": "2025 (GB) / 2026 (Extras)",
+  "retailText": "~$600+",
+  "marketText": "~$800 - $1,100+",
+  "retail": [
+   600,
+   600
+  ],
+  "market": [
+   800,
+   1100
+  ],
+  "notes": [
+   "Đang bị flip rất căng ở cả chợ Tây, ta, Tàu, Hàn chim bé.",
+   "Chỉ có WK và HHKB."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-unikorn",
+  "layout": "60",
+  "name": "Unikorn",
+  "maker": "TGR x SINGA",
+  "mount": "Gummy O-ring Mount",
+  "ship": "2019 (R1) / 2021 (R2.1) / 2022 (HK, MY, Toxic, AU, GSK, VKG) / 2023 (R2.2) / 2024 (EE)",
+  "retailText": "$350 - $400",
+  "marketText": "$1,200 - $1,450+",
+  "retail": [
+   350,
+   400
+  ],
+  "market": [
+   1200,
+   1450
+  ],
+  "notes": [
+   "Huyền thoại oring đời đầu nên giờ cũng bị flip mọi mặt trận."
+  ],
+  "rare": true
+ },
+ {
+  "id": "60-stinga-60",
+  "layout": "60",
+  "name": "Stinga-60",
+  "maker": "SingaKBD",
+  "mount": "Gasket Mount",
+  "ship": "~",
+  "retailText": "$580 - $585",
+  "marketText": "~",
+  "retail": [
+   580,
+   585
+  ],
+  "market": null,
+  "notes": [
+   "Mới có kết quả Raffle."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-no-1-60-no-2-60",
+  "layout": "60",
+  "name": "No. 1/60 & No. 2/60",
+  "maker": "Keycult",
+  "mount": "Poron Gasket Isolation Mount",
+  "ship": "2019 (No.1) / 2022 (No.2)",
+  "retailText": "$550 - $950",
+  "marketText": "$1,000 - $1,600+",
+  "retail": [
+   550,
+   950
+  ],
+  "market": [
+   1000,
+   1600
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "60-f2-60",
+  "layout": "60",
+  "name": "F2-60",
+  "maker": "Geonworks",
+  "mount": "Gasket O-ring Mount / Plateless kit",
+  "ship": "2024",
+  "retailText": "$400 - $450",
+  "marketText": "$380 - $420",
+  "retail": [
+   400,
+   450
+  ],
+  "market": [
+   380,
+   420
+  ],
+  "notes": [
+   "Trung bình hoàn thiện Geon, sờ rất chán.",
+   "Có A-stock, B-stock nên khi mua nhớ để ý."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-glare-60",
+  "layout": "60",
+  "name": "Glare 60",
+  "maker": "Geonworks",
+  "mount": "Top Mount",
+  "ship": "2025",
+  "retailText": "~$350 - $400",
+  "marketText": "$350 - $450",
+  "retail": [
+   350,
+   400
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [
+   "Nặng kinh dị, hoàn thiện bề mặt khá chán."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-6xv-2-0-falcon",
+  "layout": "60",
+  "name": "6XV 2.0 Falcon",
+  "maker": "Matrix Lab",
+  "mount": "Top Mount",
+  "ship": "2020",
+  "retailText": "~$450 - $520",
+  "marketText": "$650 - $900",
+  "retail": [
+   450,
+   520
+  ],
+  "market": [
+   650,
+   900
+  ],
+  "notes": [
+   "Rất nhiều hàng Kalam, CNC, Clone nên khi mua cần cẩn thận."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-hiya",
+  "layout": "60",
+  "name": "Hiya",
+  "maker": "Matrix Lab",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$450 - $520",
+  "marketText": "$575 - $675",
+  "retail": [
+   450,
+   520
+  ],
+  "market": [
+   575,
+   675
+  ],
+  "notes": [
+   "Chỉ có true HHKB."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-magic3-60",
+  "layout": "60",
+  "name": "Magic3 (60%)",
+  "maker": "Matrix Lab",
+  "mount": "Gasket Mount",
+  "ship": "2023",
+  "retailText": "~$480 - $550",
+  "marketText": "$650 - $900",
+  "retail": [
+   480,
+   550
+  ],
+  "market": [
+   650,
+   900
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-lz-cls-s-s-x-h",
+  "layout": "60",
+  "name": "LZ CLS (s / s x h)",
+  "maker": "LifeZone (LZ)",
+  "mount": "Top Mount",
+  "ship": "2019",
+  "retailText": "~$450 - $500",
+  "marketText": "$500 - $700",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   500,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-kypseli-mini",
+  "layout": "60",
+  "name": "Kypseli Mini",
+  "maker": "DNworks",
+  "mount": "O-ring Mount (50A)",
+  "ship": "2023",
+  "retailText": "~$380 - $450",
+  "marketText": "$350 - $450",
+  "retail": [
+   380,
+   450
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-v",
+  "layout": "60",
+  "name": "V",
+  "maker": "DNworks",
+  "mount": "Poron Gasket Mount",
+  "ship": "~",
+  "retailText": "$545",
+  "marketText": "~",
+  "retail": [
+   545,
+   545
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-dm",
+  "layout": "60",
+  "name": "DM",
+  "maker": "DNworks",
+  "mount": "Friction Fastening O-Ring Mount",
+  "ship": "2024",
+  "retailText": "$450",
+  "marketText": "~",
+  "retail": [
+   450,
+   450
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-fukuro",
+  "layout": "60",
+  "name": "Fukuro",
+  "maker": "Kibou",
+  "mount": "Top Mount",
+  "ship": "2022 (R1) / 2023 (R2)",
+  "retailText": "$420 - $460",
+  "marketText": "$500 - $550",
+  "retail": [
+   420,
+   460
+  ],
+  "market": [
+   500,
+   550
+  ],
+  "notes": [
+   "Option HHKB là true HHKB 6u, ai mua nên cân nhắc nếu không quen layout."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-harbour-60",
+  "layout": "60",
+  "name": "Harbour (60%)",
+  "maker": "Kibou",
+  "mount": "Gummy O-ring Mount",
+  "ship": "~",
+  "retailText": "$365",
+  "marketText": "~",
+  "retail": [
+   365,
+   365
+  ],
+  "market": null,
+  "notes": [
+   "Mới đóng GB"
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-yujin-mini",
+  "layout": "60",
+  "name": "Yujin Mini",
+  "maker": "Kibou",
+  "mount": "Leaf Spring Top Mount / Top Mount",
+  "ship": "2026",
+  "retailText": "~$380 USD",
+  "marketText": "~",
+  "retail": [
+   380,
+   380
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-896",
+  "layout": "60",
+  "name": "896",
+  "maker": "Rukia",
+  "mount": "Top Mount",
+  "ship": "2024 (R1) / 2026",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "60-rs60",
+  "layout": "60",
+  "name": "RS60",
+  "maker": "Bisoromi",
+  "mount": "Top Mount",
+  "ship": "2020 (Private) / 2023 (Public)",
+  "retailText": "$450",
+  "marketText": "~$300 - $400",
+  "retail": [
+   450,
+   450
+  ],
+  "market": [
+   300,
+   400
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-nrd-kaze-mini",
+  "layout": "60",
+  "name": "NRD Kaze Mini",
+  "maker": "nrdesigns",
+  "mount": "Silicone Gasket Mount",
+  "ship": "2023",
+  "retailText": "~$500 - $550",
+  "marketText": "$550 - $700+",
+  "retail": [
+   500,
+   550
+  ],
+  "market": [
+   550,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-derivative",
+  "layout": "60",
+  "name": "Derivative",
+  "maker": "jjw concepts",
+  "mount": "Relief Top Mount / Top Mount / O-ring Gasket Mount",
+  "ship": "2022 (R0) / 2023 (R1)",
+  "retailText": "$450 - $485",
+  "marketText": "$400 - $500 (R1) / $1,200+ (R0)",
+  "retail": [
+   450,
+   485
+  ],
+  "market": [
+   400,
+   1200
+  ],
+  "notes": [
+   "Con hàng này khá nhẹ, ai thích nặng, đầm thì skip."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-moment",
+  "layout": "60",
+  "name": "Moment",
+  "maker": "jjw concepts",
+  "mount": "Half-gasket Isolation",
+  "ship": "2023",
+  "retailText": "$509",
+  "marketText": "$380 - $520",
+  "retail": [
+   509,
+   509
+  ],
+  "market": [
+   380,
+   520
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-integral",
+  "layout": "60",
+  "name": "Integral",
+  "maker": "Swagkeys x JJW",
+  "mount": "Plateless Gasket Mount",
+  "ship": "2025",
+  "retailText": "$399",
+  "marketText": "$235 - $395",
+  "retail": [
+   399,
+   399
+  ],
+  "market": [
+   235,
+   395
+  ],
+  "notes": [
+   "Có 2 mạch hàn 1.2 FR4 và 1.6 Coreless, cả 2 đều cho ra âm khá oke"
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-cw60",
+  "layout": "60",
+  "name": "CW60",
+  "maker": "Cruel World",
+  "mount": "Injection-Molded Gasket Mount",
+  "ship": "2023",
+  "retailText": "$490 - $605",
+  "marketText": "$500 - $600 (Thường) / $735+ (LE)",
+  "retail": [
+   490,
+   605
+  ],
+  "market": [
+   500,
+   735
+  ],
+  "notes": [
+   "Thằng maker ôm tiền rồi sủi kèo.",
+   "Góc gõ siêu bựa, nên thêm hai cái feet như hai viên trân châu cho dễ gõ.",
+   "Anh em có thể tìm hiều huyền thoại CW60 200 đô, CW60 4m6 và rất nhiều huyền thoại khác,...."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-dalco-959-mini",
+  "layout": "60",
+  "name": "Dalco 959 Mini",
+  "maker": "Hand Engineering x Dalesnail",
+  "mount": "Gummy O-ring / Top Mount",
+  "ship": "2022",
+  "retailText": "$650",
+  "marketText": "$650 - $800",
+  "retail": [
+   650,
+   650
+  ],
+  "market": [
+   650,
+   800
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-s2000-mini-s2000-mini-se-s2000-mini-te",
+  "layout": "60",
+  "name": "S2000 Mini / S2000 Mini SE / S2000 Mini TE",
+  "maker": "Hand Engineering",
+  "mount": "Top Mount",
+  "ship": "2021 (OG) / 2023 (SE) / 2024 (TE)",
+  "retailText": "$450 - $550",
+  "marketText": "$450 - $550",
+  "retail": [
+   450,
+   550
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [
+   "Mạch stock siêu đần nên có thể chơi mạch ngoài.",
+   "Khi chơi mạch ngoài thì phải mài hoặc cắt lại plate."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-lily",
+  "layout": "60",
+  "name": "Lily",
+  "maker": "GOK DESIGN",
+  "mount": "Gasket Mount / Plateless Gasket Mount",
+  "ship": "2023 (R1) / 2026 (R2)",
+  "retailText": "~$500 - $550",
+  "marketText": "$580 - $650",
+  "retail": [
+   500,
+   550
+  ],
+  "market": [
+   580,
+   650
+  ],
+  "notes": [
+   "R1 hoàn thiện bởi DDS nên siêu mướt, R2 chán hơn, ít màu đẹp hơn, có tình trạng nổ coating.",
+   "Không khuyến khích chơi plate."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-sagrada",
+  "layout": "60",
+  "name": "Sagrada",
+  "maker": "Laminar",
+  "mount": "Plateless Gasket Mount",
+  "ship": "2023",
+  "retailText": "€542 - €656 (~$580 - $700)",
+  "marketText": "$650 - $800",
+  "retail": [
+   580,
+   700
+  ],
+  "market": [
+   650,
+   800
+  ],
+  "notes": [
+   "Hàng raffle nên khó tìm được option ưng ý.",
+   "Có bản PC (siêu khó kiếm)"
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-leviatan-r0-r1",
+  "layout": "60",
+  "name": "Leviatán (R0 / R1)",
+  "maker": "Laminar",
+  "mount": "Top Mount (R1) / Plateless Gasket Mount (R0/R1)",
+  "ship": "2023 (R0) / 2024 (R1)",
+  "retailText": "533 CAD (~$390) (R0) / $455 (R1)",
+  "marketText": "$400 - $500 (R0) / ~ (R1)",
+  "retail": [
+   390,
+   455
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [
+   "Top Mount R1 âm đần thối.",
+   "R0 hoàn thiện bởi DDS nên anode siêu mịn, nhiều màu đẹp, R1 thì cả anode lẫn coating đều không ngon."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-ori-cls-3-60-og",
+  "layout": "60",
+  "name": "ORI CLS-3//60 OG",
+  "maker": "ORI-CLUB",
+  "mount": "O-ring Mount",
+  "ship": "2024",
+  "retailText": "$420+",
+  "marketText": "$500 - $650+",
+  "retail": [
+   420,
+   420
+  ],
+  "market": [
+   500,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-wraith-60",
+  "layout": "60",
+  "name": "Wraith 60%",
+  "maker": "GritWorks (Kenny)",
+  "mount": "PCB Gasket Mount",
+  "ship": "2025",
+  "retailText": "$399",
+  "marketText": "$400 - $480",
+  "retail": [
+   399,
+   399
+  ],
+  "market": [
+   400,
+   480
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-supernova",
+  "layout": "60",
+  "name": "Supernova",
+  "maker": "SENSY",
+  "mount": "Top Mount",
+  "ship": "~",
+  "retailText": "$300 - $400",
+  "marketText": "~",
+  "retail": [
+   300,
+   400
+  ],
+  "market": null,
+  "notes": [
+   "Mới đóng GB."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-b60",
+  "layout": "60",
+  "name": "B60",
+  "maker": "KMG",
+  "mount": "Top Mount",
+  "ship": "2023",
+  "retailText": "~$380 - $420",
+  "marketText": "$380 - $450",
+  "retail": [
+   380,
+   420
+  ],
+  "market": [
+   380,
+   450
+  ],
+  "notes": [
+   "Nên cắt làm lại điểm mounting, cắt lại plate."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-larva-60",
+  "layout": "60",
+  "name": "Larva 60%",
+  "maker": "Baionlenja",
+  "mount": "Gummy O-ring And Tilted Sandwich Enclosure Mount",
+  "ship": "2024",
+  "retailText": "$430",
+  "marketText": "$400 - $500+",
+  "retail": [
+   430,
+   430
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-gehirn60",
+  "layout": "60",
+  "name": "Gehirn60",
+  "maker": "Baionlenja",
+  "mount": "Top Mount",
+  "ship": "2026",
+  "retailText": "~$420 - $480",
+  "marketText": "$450 - $550",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [
+   "Lưu ý có ốc bắt chéo, vặn ko cẩn thận là trờn ren."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-seis-cero",
+  "layout": "60",
+  "name": "Seis Cero",
+  "maker": "daji",
+  "mount": "Plateless Tadpole Mount",
+  "ship": "2022",
+  "retailText": "$460 - $485",
+  "marketText": "$350 - $450",
+  "retail": [
+   460,
+   485
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-cloudnine",
+  "layout": "60",
+  "name": "Cloudnine",
+  "maker": "Machina",
+  "mount": "Tadpole",
+  "ship": "2024 (R1) / 2026 (R2)",
+  "retailText": "$399 - $529",
+  "marketText": "$350 - $500",
+  "retail": [
+   399,
+   529
+  ],
+  "market": [
+   350,
+   500
+  ],
+  "notes": [
+   "Nên chơi option bot đồng, full alu hoặc full PC không p/p lắm."
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-oblique",
+  "layout": "60",
+  "name": "Oblique",
+  "maker": "Bowl Keyboards",
+  "mount": "Isolated Gasket Strip",
+  "ship": "2025",
+  "retailText": "$350 - $420",
+  "marketText": "$350 - $420",
+  "retail": [
+   350,
+   420
+  ],
+  "market": [
+   350,
+   420
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-pangea-mini-r1-r2",
+  "layout": "60",
+  "name": "Pangea Mini (R1 / R2)",
+  "maker": "Bowl Keyboards",
+  "mount": "Leafspring Poron Gasket Mount",
+  "ship": "2025 (R1) / 2026 (R2)",
+  "retailText": "$350 - $410",
+  "marketText": "~",
+  "retail": [
+   350,
+   410
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-aurum",
+  "layout": "60",
+  "name": "Aurum",
+  "maker": "RAE",
+  "mount": "Gasket Integrated Top-Mount",
+  "ship": "2026",
+  "retailText": "$495 - $549",
+  "marketText": "~",
+  "retail": [
+   495,
+   549
+  ],
+  "market": null,
+  "notes": [
+   "Mới trả hàng.",
+   "Không có WKL"
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-viper-eagle",
+  "layout": "60",
+  "name": "Viper / Eagle",
+  "maker": "Duck",
+  "mount": "Top Mount",
+  "ship": "2015 (V1) / 2017 (V2) / 2020 (V3)",
+  "retailText": "$350 - $450",
+  "marketText": "$450 - $650",
+  "retail": [
+   350,
+   450
+  ],
+  "market": [
+   450,
+   650
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "60-moontower",
+  "layout": "60",
+  "name": "Moontower",
+  "maker": "atxkb",
+  "mount": "Gummy O-ring Mount",
+  "ship": "2020 (V1) / 2023 (V2)",
+  "retailText": "$450 - $550",
+  "marketText": "$1,200 - $1,600",
+  "retail": [
+   450,
+   550
+  ],
+  "market": [
+   1200,
+   1600
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "60-akb-vero",
+  "layout": "60",
+  "name": "AKB Vero",
+  "maker": "Alchemist Keyboards",
+  "mount": "Sock Gasket Mount (V1) / Top Mount (V2)",
+  "ship": "2021 (V1) / 2023 (V2)",
+  "retailText": "$380 - $450",
+  "marketText": "$350 - $550",
+  "retail": [
+   380,
+   450
+  ],
+  "market": [
+   350,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-solaris",
+  "layout": "60",
+  "name": "Solaris",
+  "maker": "Keebscape",
+  "mount": "O-ring / Top Mount",
+  "ship": "2025",
+  "retailText": "$310 ($217 sale)",
+  "marketText": "$170 - $210",
+  "retail": [
+   217,
+   310
+  ],
+  "market": [
+   170,
+   210
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-class60-v2",
+  "layout": "60",
+  "name": "Class60 V2",
+  "maker": "MM Studio",
+  "mount": "Isolated Top Mount / Gasket Mount",
+  "ship": "~",
+  "retailText": "~$230 - $280",
+  "marketText": "~",
+  "retail": [
+   230,
+   280
+  ],
+  "market": null,
+  "notes": [
+   "Mới có IC"
+  ],
+  "rare": false
+ },
+ {
+  "id": "60-optica60",
+  "layout": "60",
+  "name": "Optica60",
+  "maker": "Penguin / Ktechs",
+  "mount": "O-Ring Style Gasket + Friction-fit O-Ring",
+  "ship": "2025",
+  "retailText": "$480 SGD (~$360 USD)",
+  "marketText": "~",
+  "retail": [
+   360,
+   360
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-botanica-60",
+  "layout": "60",
+  "name": "Botanica 60",
+  "maker": "kai.kbd",
+  "mount": "Poron Gasket / Gummy O-Ring",
+  "ship": "~",
+  "retailText": "$544 (Solder) / $550 (Hotswap)",
+  "marketText": "~",
+  "retail": [
+   544,
+   550
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-pneuma-mk-2-60",
+  "layout": "60",
+  "name": "Pneuma Mk.2/60",
+  "maker": "Antipode Studio",
+  "mount": "O-ring Strip Gasket Mount",
+  "ship": "2025",
+  "retailText": "~$450",
+  "marketText": "~",
+  "retail": [
+   450,
+   450
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-brick-60",
+  "layout": "60",
+  "name": "Brick 60",
+  "maker": "SR Industry",
+  "mount": "Top Mount",
+  "ship": "2025",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "60-odyssey-60",
+  "layout": "60",
+  "name": "Odyssey 60",
+  "maker": "NEWONE x KLC",
+  "mount": "Mid-Bottom Mount",
+  "ship": "~",
+  "retailText": "$330 (Barebone)",
+  "marketText": "~",
+  "retail": [
+   330,
+   330
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-sessantacinque",
+  "layout": "65",
+  "name": "Sessantacinque",
+  "maker": "merisi.works",
+  "mount": "Top Mount",
+  "ship": "2021",
+  "retailText": "~$550 - $650",
+  "marketText": "~$1,200",
+  "retail": [
+   550,
+   650
+  ],
+  "market": [
+   1200,
+   1200
+  ],
+  "notes": [
+   "Như con hàng 60, bị flip rất khủng khiếp."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-910-ce-re-gaf-gsk-me",
+  "layout": "65",
+  "name": "910 (CE / RE / GAF / GSK / ME)",
+  "maker": "TGR",
+  "mount": "Top Mount",
+  "ship": "2018 (R1) / 2019 (CE/RE) / 2020 (GAF/GSK) / 2022 (ME)",
+  "retailText": "$420 - $600",
+  "marketText": "$650 - $750 (ME) / $950 - $1,200+",
+  "retail": [
+   420,
+   600
+  ],
+  "market": [
+   650,
+   1200
+  ],
+  "notes": [
+   "GSK~GAF>ME về độ đẹp, hoàn thiện, mấy con còn lại muốn mua hơi nohope."
+  ],
+  "rare": true
+ },
+ {
+  "id": "65-mia",
+  "layout": "65",
+  "name": "Mia",
+  "maker": "TGR",
+  "mount": "Top Mount",
+  "ship": "2025",
+  "retailText": "€550 - €650 (~$600 - $700)",
+  "marketText": "$650 - $800",
+  "retail": [
+   600,
+   700
+  ],
+  "market": [
+   650,
+   800
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "65-kohaku",
+  "layout": "65",
+  "name": "Kohaku",
+  "maker": "SingaKBD",
+  "mount": "Poron Gasket Mount",
+  "ship": "2022 (R1) / 2024 (R2, PC, Kyohaku) / 2025 (Rubrehaku, Beloved, SMKX25, Hakuhaku) / 2026 (Gundamhaku, SMKX26)",
+  "retailText": "$515 - $550",
+  "marketText": "$850 - $1,100+",
+  "retail": [
+   515,
+   550
+  ],
+  "market": [
+   850,
+   1100
+  ],
+  "notes": [
+   "Chúa flip của layout 65.",
+   "Bộ lòng bị xô lệch khá khó chịu."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-no-1-65-no-2-65",
+  "layout": "65",
+  "name": "No.1/65 & No.2/65",
+  "maker": "Keycult",
+  "mount": "Poron Gasket Isolation Mount",
+  "ship": "2019 (No.1) / 2022 (No.2)",
+  "retailText": "$550 - $950",
+  "marketText": "$900 - $1,300",
+  "retail": [
+   550,
+   950
+  ],
+  "market": [
+   900,
+   1300
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-glare-65",
+  "layout": "65",
+  "name": "Glare 65",
+  "maker": "Geonworks",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$480 - $520",
+  "marketText": "$520 - $540",
+  "retail": [
+   480,
+   520
+  ],
+  "market": [
+   520,
+   540
+  ],
+  "notes": [
+   "Như con 60."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-f1-65",
+  "layout": "65",
+  "name": "F1-65",
+  "maker": "Geonworks",
+  "mount": "O-ring Gasket Mount",
+  "ship": "~",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [
+   "Đang chạy IC."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-matrix-vita",
+  "layout": "65",
+  "name": "Matrix Vita",
+  "maker": "Matrix Lab",
+  "mount": "Gasket Mount",
+  "ship": "2021",
+  "retailText": "~$400 - $450",
+  "marketText": "~$300 - $450",
+  "retail": [
+   400,
+   450
+  ],
+  "market": [
+   300,
+   450
+  ],
+  "notes": [
+   "Nên chơi cùng Cherry và plate mềm."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-dn02",
+  "layout": "65",
+  "name": "DN02",
+  "maker": "DNworks",
+  "mount": "Poron Gasket Mount",
+  "ship": "2023",
+  "retailText": ">$500",
+  "marketText": "$550 - $700+",
+  "retail": [
+   500,
+   500
+  ],
+  "market": [
+   550,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-suisei",
+  "layout": "65",
+  "name": "Suisei",
+  "maker": "Kibou",
+  "mount": "Top Mount",
+  "ship": "2022 (R1) / 2023 (R2) / 2026 (R3)",
+  "retailText": "$480",
+  "marketText": "$380 - $480",
+  "retail": [
+   480,
+   480
+  ],
+  "market": [
+   380,
+   480
+  ],
+  "notes": [
+   "R1/2 và R3 có thiết kế khác nhau, R3 mới trả hàng nên không đánh giá."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-harbour-65",
+  "layout": "65",
+  "name": "Harbour (65%)",
+  "maker": "Kibou",
+  "mount": "Gasket Mount",
+  "ship": "2022 (R1) / 2024 (R2)",
+  "retailText": "$520",
+  "marketText": "$350 - $450",
+  "retail": [
+   520,
+   520
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-nrd-oku",
+  "layout": "65",
+  "name": "NRD Oku",
+  "maker": "nrdesigns",
+  "mount": "Silicon Gasket Mount",
+  "ship": "2023",
+  "retailText": "$535 - $635",
+  "marketText": "$895 - $950",
+  "retail": [
+   535,
+   635
+  ],
+  "market": [
+   895,
+   950
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-gradient-r0-production",
+  "layout": "65",
+  "name": "Gradient (R0 / Production)",
+  "maker": "jjw concepts",
+  "mount": "Inverted o-ring friction Mount / PCB+Plate gasket Mount",
+  "ship": "2023 (R0) / 2024 (Prod)",
+  "retailText": "$489",
+  "marketText": "$600 - $750 (Prod) / $850 - $975 (R0)",
+  "retail": [
+   489,
+   489
+  ],
+  "market": [
+   600,
+   975
+  ],
+  "notes": [
+   "Chỉ có R0 và Prod nên khá khó kiếm."
+  ],
+  "rare": true
+ },
+ {
+  "id": "65-haus",
+  "layout": "65",
+  "name": "Haus",
+  "maker": "Hand Engineering",
+  "mount": "Top Mount / O-ring",
+  "ship": "2021",
+  "retailText": "$485",
+  "marketText": "$450 - $700",
+  "retail": [
+   485,
+   485
+  ],
+  "market": [
+   450,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-venn",
+  "layout": "65",
+  "name": "Venn",
+  "maker": "GOK DESIGN",
+  "mount": "Leaf-Spring Sandwich Mount",
+  "ship": "2023",
+  "retailText": "$420 - $480",
+  "marketText": "$185 - $350",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   185,
+   350
+  ],
+  "notes": [
+   "Thiết kế quan tài nên trông hơi đụt."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-ori-cls-3-65",
+  "layout": "65",
+  "name": "ORI CLS-3//65",
+  "maker": "ORI-CLUB",
+  "mount": "Top Mount / O-ring",
+  "ship": "2025",
+  "retailText": "~$450 - $500",
+  "marketText": "$450 - $650+",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   450,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-jahre65",
+  "layout": "65",
+  "name": "Jahre65",
+  "maker": "GritWorks (Kenny)",
+  "mount": "Gasket Mount",
+  "ship": "2026",
+  "retailText": "~$420 - $480",
+  "marketText": "~$450 - $550",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-dune65",
+  "layout": "65",
+  "name": "Dune65",
+  "maker": "Kenny & Jingvv",
+  "mount": "Leaf-Spring Top Mount / Gasket Mount",
+  "ship": "2024",
+  "retailText": "$360 - $420",
+  "marketText": "$315 - $425",
+  "retail": [
+   360,
+   420
+  ],
+  "market": [
+   315,
+   425
+  ],
+  "notes": [
+   "Tạ brass dễ bị oxi hoá."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-smoke65",
+  "layout": "65",
+  "name": "Smoke65",
+  "maker": "SENSY",
+  "mount": "Top Mount",
+  "ship": "2026",
+  "retailText": "$320 - $400",
+  "marketText": "$350 - $450",
+  "retail": [
+   320,
+   400
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [
+   "Con phím cuối cùng được hoàn thiện bởi DDS.",
+   "Thiết kế bất đối xứng, không dành cho ai OCD.",
+   "Có tuỳ chọn plate PEI dày 4mm, nếu muốn cắt lại hơi khó vì phải CNC."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-b65",
+  "layout": "65",
+  "name": "B65",
+  "maker": "KMG",
+  "mount": "Top Mount",
+  "ship": "2023",
+  "retailText": "~$400 - $450",
+  "marketText": "$400 - $450",
+  "retail": [
+   400,
+   450
+  ],
+  "market": [
+   400,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-orbit65",
+  "layout": "65",
+  "name": "Orbit65",
+  "maker": "Machina",
+  "mount": "Tadpole",
+  "ship": "2024 (R1) / 2025 (R2)",
+  "retailText": "$399 - $439",
+  "marketText": "$320 - $350",
+  "retail": [
+   399,
+   439
+  ],
+  "market": [
+   320,
+   350
+  ],
+  "notes": [
+   "R2 có thêm option bot Stainless Steel.",
+   "Nên chơi R2 hơn vì R2 đã sửa feet dẹt dài thành feet 4 góc."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-tiga",
+  "layout": "65",
+  "name": "Tiga",
+  "maker": "Machina",
+  "mount": "Silicon Pin / Tadpole PCB Mount",
+  "ship": "2025",
+  "retailText": "$459",
+  "marketText": "~",
+  "retail": [
+   459,
+   459
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-manta-65",
+  "layout": "65",
+  "name": "Manta 65",
+  "maker": "Bowl Keyboards x Alexotos",
+  "mount": "Gasket Sock / Gasket Grommet / Gummy O-ring",
+  "ship": "2025",
+  "retailText": "$400 - $530+",
+  "marketText": "$450 - $580",
+  "retail": [
+   400,
+   530
+  ],
+  "market": [
+   450,
+   580
+  ],
+  "notes": [
+   "Để ý assem do chip lại nằm ở mặt trên PCB."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-adamas",
+  "layout": "65",
+  "name": "Adamas",
+  "maker": "RAE",
+  "mount": "Gasket Integrated Top-Mount",
+  "ship": "2025",
+  "retailText": "$565",
+  "marketText": "$500 - $600",
+  "retail": [
+   565,
+   565
+  ],
+  "market": [
+   500,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-forever-65",
+  "layout": "65",
+  "name": "Forever 65",
+  "maker": "driftmechanics",
+  "mount": "Gasket / O-ring Isolation Mount",
+  "ship": "2022",
+  "retailText": "$425 - $475",
+  "marketText": "$450 - $550",
+  "retail": [
+   425,
+   475
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-karina-65",
+  "layout": "65",
+  "name": "Karina 65%",
+  "maker": "Russ.Works",
+  "mount": "Tadpole",
+  "ship": "2025",
+  "retailText": "~$450 - $500",
+  "marketText": "$500 - $650",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   500,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "65-ptr65",
+  "layout": "65",
+  "name": "PTR65",
+  "maker": "TapBox",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$300 - $380",
+  "marketText": "$320 - $420",
+  "retail": [
+   300,
+   380
+  ],
+  "market": [
+   320,
+   420
+  ],
+  "notes": [
+   "Làm theo form của TGR nên trải nghiệm các thứ gần như y hệt"
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-vid-65",
+  "layout": "65",
+  "name": "Vøid (65%)",
+  "maker": "Anorexus",
+  "mount": "Top Mount / Gummy O-ring",
+  "ship": "2024",
+  "retailText": "$280 - $385",
+  "marketText": "$300 - $420",
+  "retail": [
+   280,
+   385
+  ],
+  "market": [
+   300,
+   420
+  ],
+  "notes": [
+   "Gần như không thể tìm được hàng."
+  ],
+  "rare": false
+ },
+ {
+  "id": "65-linedge-65",
+  "layout": "65",
+  "name": "Linedge 65",
+  "maker": "Seed Plan (CC)",
+  "mount": "Silicone Grommet PCB Gasket Mount",
+  "ship": "~",
+  "retailText": "$365",
+  "marketText": "~",
+  "retail": [
+   365,
+   365
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-tomo-tomo-75",
+  "layout": "75",
+  "name": "Tomo (Tomo 75)",
+  "maker": "Monokei x TGR",
+  "mount": "Top Mount / O-ring Gasket Mount",
+  "ship": "2022",
+  "retailText": "$460 - $520",
+  "marketText": "$320 - $450",
+  "retail": [
+   460,
+   520
+  ],
+  "market": [
+   320,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-singa-75-v1-v2-v3",
+  "layout": "75",
+  "name": "Singa 75 (V1 / V2 / V3)",
+  "maker": "SingaKBD",
+  "mount": "Top Mount",
+  "ship": "2018 (V1/V2) / 2019 (V3)",
+  "retailText": "$380 - $420",
+  "marketText": "$450 - $650",
+  "retail": [
+   380,
+   420
+  ],
+  "market": [
+   450,
+   650
+  ],
+  "notes": [
+   "75% đời đầu của SingaKBD.",
+   "Layout 75 không tách cụm điều hướng, nhưng cũng không tách hàng F."
+  ],
+  "rare": true
+ },
+ {
+  "id": "75-lz-cls-m",
+  "layout": "75",
+  "name": "LZ-CLS m",
+  "maker": "LifeZone (LZ)",
+  "mount": "Top Mount",
+  "ship": "2019",
+  "retailText": "~$450 - $500",
+  "marketText": "$450 - $600",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-7v",
+  "layout": "75",
+  "name": "7V",
+  "maker": "GOK DESIGN",
+  "mount": "Wilba.tech Leaf-Spring PCB-Mount",
+  "ship": "2021",
+  "retailText": "$450",
+  "marketText": "$550 - $750",
+  "retail": [
+   450,
+   450
+  ],
+  "market": [
+   550,
+   750
+  ],
+  "notes": [
+   "Không nói nhiều - GOAT 75%.",
+   "Đã từng có thông tin sẽ có R2 mà gần như vô vọng."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-octagon-v2-v3",
+  "layout": "75",
+  "name": "Octagon (V2 / V3)",
+  "maker": "Duck",
+  "mount": "Top Mount",
+  "ship": "2016 (V2) / 2019 (V3)",
+  "retailText": "$380 - $440",
+  "marketText": "$450 - $650",
+  "retail": [
+   380,
+   440
+  ],
+  "market": [
+   450,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-aella",
+  "layout": "75",
+  "name": "Aella",
+  "maker": "Alchemist Keyboards",
+  "mount": "Top Mount / Burger Mount",
+  "ship": "2022",
+  "retailText": "~$480",
+  "marketText": "$400 - $500",
+  "retail": [
+   480,
+   480
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [
+   "Layout tương tự SInga 75."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-rose-75",
+  "layout": "75",
+  "name": "Rose 75",
+  "maker": "NEWONE",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$310 - $380",
+  "marketText": "~$320 - $420",
+  "retail": [
+   310,
+   380
+  ],
+  "market": [
+   320,
+   420
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-whale-75",
+  "layout": "75",
+  "name": "Whale 75",
+  "maker": "Lin Works",
+  "mount": "Sandwich Mount",
+  "ship": "2021",
+  "retailText": "$550",
+  "marketText": "~$450 - $550",
+  "retail": [
+   550,
+   550
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [
+   "Có 2 bản layout  F13 hoặc Knob."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-taco",
+  "layout": "75",
+  "name": "Taco",
+  "maker": "KBDfans",
+  "mount": "Tadpole / Top Mount",
+  "ship": "2024",
+  "retailText": "$299 - $350",
+  "marketText": "$200 - $350",
+  "retail": [
+   299,
+   350
+  ],
+  "market": [
+   200,
+   350
+  ],
+  "notes": [
+   "Bản mạch Hotswap độ dày PCB là 1.2mm, chỉ có mạch hàn là 1.6mm.",
+   "Thiết kế chip trên Daughterboard ngu học nên muốn chơi mạch ngoài là phải thay Daughterboard,"
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-e7-v1",
+  "layout": "75",
+  "name": "E7-V1",
+  "maker": "Exclusive",
+  "mount": "Top Mount",
+  "ship": "2019",
+  "retailText": "~$400 - $450",
+  "marketText": "$400 - $550",
+  "retail": [
+   400,
+   450
+  ],
+  "market": [
+   400,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-jelly-epoch",
+  "layout": "75",
+  "name": "Jelly Epoch",
+  "maker": "Owlab",
+  "mount": "Leaf-Spring Gasket Mount",
+  "ship": "2021",
+  "retailText": "$360 - $420",
+  "marketText": "$550 - $800",
+  "retail": [
+   360,
+   420
+  ],
+  "market": [
+   550,
+   800
+  ],
+  "notes": [
+   "Con hàng chơi foam duy nhất trong sheet vì đơn giản nó là con đẻ ra cái trào lưu foam, đặc biệt là foam PE.",
+   "Rất nhiều hàng clone, CNC,..."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-jelly-evolv",
+  "layout": "75",
+  "name": "Jelly Evolv",
+  "maker": "Owlab",
+  "mount": "Leaf-Spring Gasket Mount",
+  "ship": "2023",
+  "retailText": "$420 - $480",
+  "marketText": "$450 - $580",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   450,
+   580
+  ],
+  "notes": [
+   "Bản kế nhiệm của Epoch, có mạch 1.6 để chơi No Foam.",
+   "Rất nhiều hàng clone, CNC,..."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-werk-one",
+  "layout": "75",
+  "name": "Werk One",
+  "maker": "werk.technica",
+  "mount": "Hybrid Gasket Mount",
+  "ship": "2023 - 2024",
+  "retailText": "~$750 - $950",
+  "marketText": "$800 - $1,100+",
+  "retail": [
+   750,
+   950
+  ],
+  "market": [
+   800,
+   1100
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-tkd-pt-1-75",
+  "layout": "75",
+  "name": "TKD Pt.1/75",
+  "maker": "TKD (Vertex)",
+  "mount": "Top Mount",
+  "ship": "2025 / 2026 (dọn kho)",
+  "retailText": "$248",
+  "marketText": "$220 - $280",
+  "retail": [
+   248,
+   248
+  ],
+  "market": [
+   220,
+   280
+  ],
+  "notes": [
+   "Gần như không thể tìm được bản anode do hãng dọn kho chỉ bán coating.",
+   "Có thể chơi Oring tà đạo.",
+   "Nên sửa lại điểm mounting."
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-mode-sonnet",
+  "layout": "75",
+  "name": "Mode Sonnet",
+  "maker": "Mode Designs",
+  "mount": "Isolated Top Mount / Stack Mount (2022) | Lattice Block / Top Mount (2024)",
+  "ship": "2022 (OG) / 2024 (Refresh)",
+  "retailText": "$299 - $480",
+  "marketText": "$250 - $380",
+  "retail": [
+   299,
+   480
+  ],
+  "market": [
+   250,
+   380
+  ],
+  "notes": [
+   "Bản 2022 dùng Isolated Top/Stack Mount, bản 2024 nâng cấp sang Lattice Block Mount"
+  ],
+  "rare": false
+ },
+ {
+  "id": "75-paragon",
+  "layout": "75",
+  "name": "Paragon",
+  "maker": "Artemis Design Studios",
+  "mount": "Isolated Top Mount",
+  "ship": "2023 - 2024",
+  "retailText": "$495 - $550",
+  "marketText": "$450 - $600",
+  "retail": [
+   495,
+   550
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-primus-75",
+  "layout": "75",
+  "name": "Primus 75",
+  "maker": "Louis x iLumKB x Nexus",
+  "mount": "Gasket Mount",
+  "ship": "2021",
+  "retailText": "$440 - $490",
+  "marketText": "$350 - $450",
+  "retail": [
+   440,
+   490
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-tx-75-v2",
+  "layout": "75",
+  "name": "TX-75 V2",
+  "maker": "TX Keyboards",
+  "mount": "Top Mount",
+  "ship": "2019",
+  "retailText": "~$420 - $450",
+  "marketText": "$380 - $480",
+  "retail": [
+   420,
+   450
+  ],
+  "market": [
+   380,
+   480
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-xeno",
+  "layout": "75",
+  "name": "Xeno",
+  "maker": "Pwner x ZealPC",
+  "mount": "Half-Plate Top Mount",
+  "ship": "2020",
+  "retailText": "$550",
+  "marketText": "$350 - $450",
+  "retail": [
+   550,
+   550
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-trio-75",
+  "layout": "75",
+  "name": "Trio 75",
+  "maker": "Percent Studio",
+  "mount": "Gasket Mount",
+  "ship": "2022",
+  "retailText": "~$420",
+  "marketText": "$320 - $400",
+  "retail": [
+   420,
+   420
+  ],
+  "market": [
+   320,
+   400
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "75-magnus175",
+  "layout": "75",
+  "name": "Magnus175",
+  "maker": "Smith + Rune",
+  "mount": "Top-Mount Dampened Leaf-Spring",
+  "ship": "2024",
+  "retailText": "$585 (Std) / $850 - $885 (CE)",
+  "marketText": "~$400 - $550 (Std) / $700+ (CE)",
+  "retail": [
+   585,
+   885
+  ],
+  "market": [
+   400,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-ottantaquattro",
+  "layout": "TKL",
+  "name": "Ottantaquattro",
+  "maker": "merisi.works",
+  "mount": "Top Mount",
+  "ship": "2022",
+  "retailText": "$645",
+  "marketText": "$2,000 - $3,000+",
+  "retail": [
+   645,
+   645
+  ],
+  "market": [
+   2000,
+   3000
+  ],
+  "notes": [
+   "Như con hàng 60, 65, thừa tiền thì mua."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-jane-v2-v2-ce-v3-rubrejane",
+  "layout": "TKL",
+  "name": "Jane V2 / V2 CE / V3 (Rubrejane)",
+  "maker": "TGR",
+  "mount": "Top Mount",
+  "ship": "2019 (V2/CE) / 2024 (V3)",
+  "retailText": "$500 - $750",
+  "marketText": "$975 - $1,200 (V3) / $2,500 - $3,500+",
+  "retail": [
+   500,
+   750
+  ],
+  "market": [
+   975,
+   3500
+  ],
+  "notes": [
+   "Hàng sưu tầm, tìm được mấy con cổ tình trạng đẹp rất khó. Mấy con được bán thì giá trên trời."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-no-1-no-2-tkl",
+  "layout": "TKL",
+  "name": "No.1 & No.2 TKL",
+  "maker": "Keycult",
+  "mount": "Poron Gasket Isolation Mount",
+  "ship": "2022 (No.1/No.2)",
+  "retailText": "$550 - $950",
+  "marketText": "$900 - $2,500+",
+  "retail": [
+   550,
+   950
+  ],
+  "market": [
+   900,
+   2500
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-f1-8x-og-v2-722",
+  "layout": "TKL",
+  "name": "F1-8X (OG / V2 / 722)",
+  "maker": "Geonworks",
+  "mount": "O-ring Gasket Mount",
+  "ship": "2020 (OG) / 2022 (722) / 2024 (V2)",
+  "retailText": "$360 - $450",
+  "marketText": "D",
+  "retail": [
+   360,
+   450
+  ],
+  "market": null,
+  "notes": [
+   "Siêu rung, mà không nên fix rung. \"Một con F1 không rung là một con F1 chết\". Fix xong âm đần đi kha khá.",
+   "Hoàn thiện bề mặt siêu chán. OG>722>V2."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-glare-tkl",
+  "layout": "TKL",
+  "name": "Glare TKL",
+  "maker": "Geonworks",
+  "mount": "Top Mount",
+  "ship": "2023",
+  "retailText": "$550 - $650",
+  "marketText": "$650 - $800",
+  "retail": [
+   550,
+   650
+  ],
+  "market": [
+   650,
+   800
+  ],
+  "notes": [
+   "Như con 60, 65."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-geon-x-nuxros-f8x",
+  "layout": "TKL",
+  "name": "Geon x Nuxros F8X",
+  "maker": "Geonworks x Nuxros",
+  "mount": "Half Gasket / Half Sandwich / Top Mount",
+  "ship": "2026",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-cls-classic-tkl",
+  "layout": "TKL",
+  "name": "CLS (Classic TKL)",
+  "maker": "LifeZone (LZ)",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "~$450 - $520",
+  "marketText": "$500 - $750",
+  "retail": [
+   450,
+   520
+  ],
+  "market": [
+   500,
+   750
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-senna",
+  "layout": "TKL",
+  "name": "Senna",
+  "maker": "DNworks",
+  "mount": "O-ring Gasket Mount",
+  "ship": "2023",
+  "retailText": "~$500 - $550",
+  "marketText": "$550 - $700+",
+  "retail": [
+   500,
+   550
+  ],
+  "market": [
+   550,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-kypseli",
+  "layout": "TKL",
+  "name": "Kypseli",
+  "maker": "DNworks",
+  "mount": "Top / Gasket O-Ring Mount",
+  "ship": "2024",
+  "retailText": "$675",
+  "marketText": "~",
+  "retail": [
+   675,
+   675
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-yujin-tkl",
+  "layout": "TKL",
+  "name": "Yujin TKL",
+  "maker": "Kibou",
+  "mount": "Top Mount / Leaf Spring Mount",
+  "ship": "2024",
+  "retailText": "~$520",
+  "marketText": "~",
+  "retail": [
+   520,
+   520
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-suisei-tkl",
+  "layout": "TKL",
+  "name": "Suisei TKL",
+  "maker": "Kibou",
+  "mount": "Top / O-ring Mount",
+  "ship": "2023",
+  "retailText": "~$500",
+  "marketText": "~",
+  "retail": [
+   500,
+   500
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-korsa-r1-0725-porsa-red",
+  "layout": "TKL",
+  "name": "Korsa (R1 / 0725 / Porsa / RED)",
+  "maker": "Rukia",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2024 (R1) / 2025 (0725) / 2026 (Porsa, RED)",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-1098-v1-v2",
+  "layout": "TKL",
+  "name": "1098 (V1 / V2)",
+  "maker": "Rukia",
+  "mount": "Top Mount",
+  "ship": "2025 (V1) / 2026 (V2)",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-nrd-kaze-tkl",
+  "layout": "TKL",
+  "name": "NRD Kaze TKL",
+  "maker": "nrdesigns",
+  "mount": "Silicone Gasket Mount",
+  "ship": "2023",
+  "retailText": "$635+",
+  "marketText": "$750 - $950+",
+  "retail": [
+   635,
+   635
+  ],
+  "market": [
+   750,
+   950
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-cloudline-v1",
+  "layout": "TKL",
+  "name": "Cloudline (V1)",
+  "maker": "jjw concepts",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2022",
+  "retailText": "$540",
+  "marketText": "$500 - $775",
+  "retail": [
+   540,
+   540
+  ],
+  "market": [
+   500,
+   775
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-line-friends-tkl",
+  "layout": "TKL",
+  "name": "LINE FRIENDS TKL",
+  "maker": "jjw concepts",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2023",
+  "retailText": "$570",
+  "marketText": "~$500 - $550",
+  "retail": [
+   570,
+   570
+  ],
+  "market": [
+   500,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-cw87-cw88",
+  "layout": "TKL",
+  "name": "CW87 / CW88",
+  "maker": "Cruel World",
+  "mount": "Injection-Molded Gasket Mount",
+  "ship": "2022 (CW87) / 2023 (CW88)",
+  "retailText": "$550 - $650",
+  "marketText": "$350 - $500",
+  "retail": [
+   550,
+   650
+  ],
+  "market": [
+   350,
+   500
+  ],
+  "notes": [
+   "Góc gõ kinh dị tương tự con 60, giải pháp tương tự con 60.",
+   "Khá rung."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-leviatan-xl",
+  "layout": "TKL",
+  "name": "Leviatán XL",
+  "maker": "Laminar",
+  "mount": "Plateless Gasket Mount",
+  "ship": "~",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [
+   "Làm mấy con proto rồi không bán, để cho vui, ai tìm được thì bú."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-ori-cls-3-88",
+  "layout": "TKL",
+  "name": "ORI CLS-3//88",
+  "maker": "ORI-CLUB",
+  "mount": "Isolated Gasket Mount",
+  "ship": "2023 (R1) / 2024 (R2)",
+  "retailText": "$616 (Std) / $1,250 (FE)",
+  "marketText": "$550 - $750+",
+  "retail": [
+   616,
+   1250
+  ],
+  "market": [
+   550,
+   750
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-seal80",
+  "layout": "TKL",
+  "name": "Seal80",
+  "maker": "SENSY",
+  "mount": "Top Mount",
+  "ship": "2026",
+  "retailText": "$300+",
+  "marketText": "~",
+  "retail": [
+   300,
+   300
+  ],
+  "market": null,
+  "notes": [
+   "Hàng mới trả, ít người nhả.",
+   "Có tuỳ chọn plate PEI dày 4mm, nếu muốn cắt lại hơi khó vì phải CNC."
+  ],
+  "rare": false
+ },
+ {
+  "id": "tkl-kmg-tkl",
+  "layout": "TKL",
+  "name": "KMG TKL",
+  "maker": "KMG",
+  "mount": "Sandwich / Top Mount",
+  "ship": "2022",
+  "retailText": "~$400 - $450",
+  "marketText": "$350 - $450",
+  "retail": [
+   400,
+   450
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-bias-r1-r2",
+  "layout": "TKL",
+  "name": "Bias (R1 / R2)",
+  "maker": "Baionlenja",
+  "mount": "Grommet Gasket",
+  "ship": "2021 (R1) / 2022 (R2) / 2024 (DE)",
+  "retailText": "$480 - $550",
+  "marketText": "$500 - $600",
+  "retail": [
+   480,
+   550
+  ],
+  "market": [
+   500,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-gehirn-r1-r2-5-tkl",
+  "layout": "TKL",
+  "name": "Gehirn (R1 / R2.5 TKL)",
+  "maker": "Baionlenja",
+  "mount": "Top Mount",
+  "ship": "2022 (R1) / 2024 (R2 / R2.5)",
+  "retailText": "$450 - $520",
+  "marketText": "$480 - $550",
+  "retail": [
+   450,
+   520
+  ],
+  "market": [
+   480,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-synovia",
+  "layout": "TKL",
+  "name": "Synovia",
+  "maker": "Baionlenja",
+  "mount": "Grommet Gasket Mount",
+  "ship": "2024",
+  "retailText": "$480 - $550",
+  "marketText": "$550 - $630",
+  "retail": [
+   480,
+   550
+  ],
+  "market": [
+   550,
+   630
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-ocho-cuatro",
+  "layout": "TKL",
+  "name": "Ocho Cuatro",
+  "maker": "daji",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2023",
+  "retailText": "~$480 - $520",
+  "marketText": "$450 - $550",
+  "retail": [
+   480,
+   520
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-orion-v2-v2-5-v3-tkl",
+  "layout": "TKL",
+  "name": "Orion (V2 / V2.5 / V3 TKL)",
+  "maker": "Duck",
+  "mount": "Top Mount",
+  "ship": "2015 (V2) / 2017 (V2.5) / 2019 (V3)",
+  "retailText": "$400 - $480",
+  "marketText": "$475 - $600",
+  "retail": [
+   400,
+   480
+  ],
+  "market": [
+   475,
+   600
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-brick-tkl",
+  "layout": "TKL",
+  "name": "Brick TKL",
+  "maker": "SR Industry",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$650",
+  "marketText": "~$550 - $600",
+  "retail": [
+   650,
+   650
+  ],
+  "market": [
+   550,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-kelvin-tkl",
+  "layout": "TKL",
+  "name": "Kelvin TKL",
+  "maker": "Keynetix x SR Industry",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$430 – $450",
+  "marketText": "~$400 – $500",
+  "retail": [
+   430,
+   450
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-tkl-one",
+  "layout": "TKL",
+  "name": "TKL One",
+  "maker": "Hineybush",
+  "mount": "Top Mount",
+  "ship": "2020",
+  "retailText": "$420 - $480",
+  "marketText": "$400 - $500",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-whale-tkl-r1-r2-se",
+  "layout": "TKL",
+  "name": "Whale TKL (R1 / R2 / SE)",
+  "maker": "Lin Works",
+  "mount": "Top Mount / Sandwich Mount",
+  "ship": "2018 (R1) / 2019 (R2) / 2021 (SE)",
+  "retailText": "$500 - $650",
+  "marketText": "$700 - $1,000+",
+  "retail": [
+   500,
+   650
+  ],
+  "market": [
+   700,
+   1000
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-orca-tkl",
+  "layout": "TKL",
+  "name": "Orca TKL",
+  "maker": "Lin Works",
+  "mount": "Bottom Mount",
+  "ship": "2022",
+  "retailText": "~$480 - $550",
+  "marketText": "$450 - $600",
+  "retail": [
+   480,
+   550
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-dolphin-tkl",
+  "layout": "TKL",
+  "name": "Dolphin TKL",
+  "maker": "Lin Works",
+  "mount": "Sandwich",
+  "ship": "2017 (V2) / 2018 (V3) / 2021 / 2024",
+  "retailText": "$450 - $550",
+  "marketText": "$450 - $700+",
+  "retail": [
+   450,
+   550
+  ],
+  "market": [
+   450,
+   700
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-280",
+  "layout": "TKL",
+  "name": "280",
+  "maker": "Noxary",
+  "mount": "Top Mount",
+  "ship": "2020",
+  "retailText": "$420 - $480",
+  "marketText": "$450 - $550",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-onibi",
+  "layout": "TKL",
+  "name": "Onibi",
+  "maker": "Serajiman x KBDfans",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2023",
+  "retailText": "$450 - $500",
+  "marketText": "$450 - $550",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-lotus80",
+  "layout": "TKL",
+  "name": "Lotus80",
+  "maker": "Fox Lab",
+  "mount": "Top Mount",
+  "ship": "2025",
+  "retailText": "$385",
+  "marketText": "$350 - $420",
+  "retail": [
+   385,
+   385
+  ],
+  "market": [
+   350,
+   420
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-ex-ecliptica",
+  "layout": "TKL",
+  "name": "Ex: Ecliptica",
+  "maker": "designedbydark",
+  "mount": "Top Mount",
+  "ship": "2022",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-ccrx-ccrx-se",
+  "layout": "TKL",
+  "name": "CCRX / CCRX SE",
+  "maker": "designedbydark",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2024 (OG) / ~ (SE)",
+  "retailText": "$325 - $425",
+  "marketText": "~",
+  "retail": [
+   325,
+   425
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-della-960",
+  "layout": "TKL",
+  "name": "Della 960",
+  "maker": "Della Key",
+  "mount": "Top Mount",
+  "ship": "2026",
+  "retailText": "~$1,250",
+  "marketText": "~",
+  "retail": [
+   1250,
+   1250
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-duality-tkl",
+  "layout": "TKL",
+  "name": "Duality TKL",
+  "maker": "saevus",
+  "mount": "Tadpole / PCB Top / Plate Top / O-ring Mount",
+  "ship": "2024",
+  "retailText": "$600 - $700",
+  "marketText": "~$700 - $800",
+  "retail": [
+   600,
+   700
+  ],
+  "market": [
+   700,
+   800
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-zoku",
+  "layout": "TKL",
+  "name": "Zoku",
+  "maker": "Flybeck",
+  "mount": "Top Mount",
+  "ship": "2026",
+  "retailText": "~",
+  "marketText": "~",
+  "retail": null,
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-odyssey-tkl",
+  "layout": "TKL",
+  "name": "Odyssey TKL",
+  "maker": "Zlane",
+  "mount": "Top Mount / Gummy Worm Mount",
+  "ship": "2023",
+  "retailText": "$500 - $550",
+  "marketText": "~",
+  "retail": [
+   500,
+   550
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-morgan-tkl",
+  "layout": "TKL",
+  "name": "Morgan TKL",
+  "maker": "Auena",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2025",
+  "retailText": "~$1,100",
+  "marketText": "~",
+  "retail": [
+   1100,
+   1100
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-fmj-tkl",
+  "layout": "TKL",
+  "name": "FMJ TKL",
+  "maker": "Hammerworks",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "~$500",
+  "marketText": "~$700 - $900",
+  "retail": [
+   500,
+   500
+  ],
+  "market": [
+   700,
+   900
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "tkl-theca-x-rubrehose-tkl",
+  "layout": "TKL",
+  "name": "Theca x Rubrehose TKL",
+  "maker": "Densus Design x KLC",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2023",
+  "retailText": "$625",
+  "marketText": "~",
+  "retail": [
+   625,
+   625
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "tkl-andromeda",
+  "layout": "TKL",
+  "name": "Andromeda",
+  "maker": "ai03",
+  "mount": "Poron Gasket Mount",
+  "ship": "2021",
+  "retailText": "$750 (GB) / $990 (Extras)",
+  "marketText": "~$900 - $1,300+",
+  "retail": [
+   750,
+   990
+  ],
+  "market": [
+   900,
+   1300
+  ],
+  "notes": [
+   "Tinh chỉnh cơ chế Poron Gasket từ Polaris lên mức hoàn thiện cao cấp, vỏ nhôm bo cong liền khối không lộ ốc, chơi no-foam hoặc ít foam đều mượt."
+  ],
+  "rare": true
+ },
+ {
+  "id": "tkl-constance-tkl",
+  "layout": "TKL",
+  "name": "Constance TKL",
+  "maker": "Aiglatson Studio",
+  "mount": "Split-Plate Top Mount",
+  "ship": "2025",
+  "retailText": "~$399 - $520",
+  "marketText": "~$400 - $550",
+  "retail": [
+   399,
+   520
+  ],
+  "market": [
+   400,
+   550
+  ],
+  "notes": [
+   "F13 TKL (WK/WKL) thiết kế bởi Aiglatson Studio (Thái Lan), góc nghiêng 9°, sử dụng Split-Plate Top Mount tách cụm 60%+F khỏi cụm điều hướng giúp tiếng đanh và thoát âm tốt khi chơi no-foam."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-no-1-1800",
+  "layout": "1800",
+  "name": "No. 1/1800",
+  "maker": "Keycult",
+  "mount": "Poron Gasket Isolation Mount",
+  "ship": "2025",
+  "retailText": "~$1,200+",
+  "marketText": "$2,000+",
+  "retail": [
+   1200,
+   1200
+  ],
+  "market": [
+   2000,
+   2000
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "1800-geonworks-w1-at",
+  "layout": "1800",
+  "name": "Geonworks W1-AT",
+  "maker": "Geonworks",
+  "mount": "Tadpole / Gasket Mount",
+  "ship": "2022",
+  "retailText": "$380 - $450",
+  "marketText": "$400 - $550",
+  "retail": [
+   380,
+   450
+  ],
+  "market": [
+   400,
+   550
+  ],
+  "notes": [
+   "Layout W1-AT cụm phím F bên trái."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-lz-rv",
+  "layout": "1800",
+  "name": "LZ-RV",
+  "maker": "LifeZone (LZ)",
+  "mount": "Top Mount",
+  "ship": "2017",
+  "retailText": "$480 - $520",
+  "marketText": "$550 - $750",
+  "retail": [
+   480,
+   520
+  ],
+  "market": [
+   550,
+   750
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-bina-103",
+  "layout": "1800",
+  "name": "Bina 103",
+  "maker": "Bisoromi",
+  "mount": "Top Mount",
+  "ship": "2024",
+  "retailText": "~$650",
+  "marketText": "$700 - $950",
+  "retail": [
+   650,
+   650
+  ],
+  "market": [
+   700,
+   950
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-seal-seal-100",
+  "layout": "1800",
+  "name": "篆Seal (Seal 100%)",
+  "maker": "XINGZHI x QIN (Sensy)",
+  "mount": "Top Mount",
+  "ship": "2025",
+  "retailText": "~$450 - $550",
+  "marketText": "~",
+  "retail": [
+   450,
+   550
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-duck-lightsaver-v3",
+  "layout": "1800",
+  "name": "Duck Lightsaver V3",
+  "maker": "Duck",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "$420 - $460",
+  "marketText": "$450 - $600",
+  "retail": [
+   420,
+   460
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-duck-jetfire",
+  "layout": "1800",
+  "name": "Duck Jetfire",
+  "maker": "Duck",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "$450 - $500",
+  "marketText": "$450 - $600",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-class100",
+  "layout": "1800",
+  "name": "Class100",
+  "maker": "MM Studio",
+  "mount": "Isolated Top Mount / Gasket Mount",
+  "ship": "2026",
+  "retailText": "$320 - $370+",
+  "marketText": "~",
+  "retail": [
+   320,
+   370
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-austin",
+  "layout": "1800",
+  "name": "Austin",
+  "maker": "driftmechanics",
+  "mount": "Top Mount",
+  "ship": "2019 (R1) / 2020 (R2) / 2022 (R3)",
+  "retailText": "$520 - $650",
+  "marketText": "$750 - $1,200+",
+  "retail": [
+   520,
+   650
+  ],
+  "market": [
+   750,
+   1200
+  ],
+  "notes": [
+   "Tượng đài 1800 endgame."
+  ],
+  "rare": true
+ },
+ {
+  "id": "1800-hbcp",
+  "layout": "1800",
+  "name": "HBCP",
+  "maker": "Hineybush",
+  "mount": "Top Mount",
+  "ship": "2020",
+  "retailText": "$480 - $520",
+  "marketText": "$450 - $580",
+  "retail": [
+   480,
+   520
+  ],
+  "market": [
+   450,
+   580
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-odin-v2-r4",
+  "layout": "1800",
+  "name": "Odin (V2 / R4)",
+  "maker": "KBDfans",
+  "mount": "Leaf-Spring Gasket Mount",
+  "ship": "2022 (V2) / 2024 (R4)",
+  "retailText": "$339 - $399",
+  "marketText": "$300 - $380",
+  "retail": [
+   339,
+   399
+  ],
+  "market": [
+   300,
+   380
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-tofull",
+  "layout": "1800",
+  "name": "TOFULL",
+  "maker": "KBDfans",
+  "mount": "Top Mount / PCB Silicone Gasket Mount",
+  "ship": "2027",
+  "retailText": "~$255 - $380",
+  "marketText": "~",
+  "retail": [
+   255,
+   380
+  ],
+  "market": null,
+  "notes": [
+   "Rất nhiều option chất liệu top, bot, tạ, plate.",
+   "Nên có chút đồng vào Bot hoặc tạ"
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-typebox-101800",
+  "layout": "1800",
+  "name": "Typebox 101800",
+  "maker": "hYmn x werk.technica",
+  "mount": "Leaf-Spring / Top Mount",
+  "ship": "2027",
+  "retailText": "$740 - $1,780",
+  "marketText": "~",
+  "retail": [
+   740,
+   1780
+  ],
+  "market": null,
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-intro-s100",
+  "layout": "1800",
+  "name": "Intro S100",
+  "maker": "Vertex",
+  "mount": "PCB Gasket Mount",
+  "ship": "2025 / 2026 (dọn kho)",
+  "retailText": "$220",
+  "marketText": "~$220 - $280",
+  "retail": [
+   220,
+   220
+  ],
+  "market": [
+   220,
+   280
+  ],
+  "notes": [
+   "Có thể chơi phiên bản Prebuild cực ngon với Keygeek Intro vầ DCS.",
+   "Maker đã nghỉ."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-tx-cp-v2",
+  "layout": "1800",
+  "name": "TX-CP V2",
+  "maker": "TX Keyboards",
+  "mount": "Top Mount",
+  "ship": "2019",
+  "retailText": "$450 - $500",
+  "marketText": "$450 - $550",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-tx-1800-v2",
+  "layout": "1800",
+  "name": "TX-1800 V2",
+  "maker": "TX Keyboards",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "$480 - $530",
+  "marketText": "$500 - $650",
+  "retail": [
+   480,
+   530
+  ],
+  "market": [
+   500,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-cypher-r1-r2-r3",
+  "layout": "1800",
+  "name": "Cypher (R1 / R2 / R3)",
+  "maker": "CableCarDesigns",
+  "mount": "Top Mount / Isolation Mount",
+  "ship": "2020 (R1) / 2021 (R2) / 2023 (R3)",
+  "retailText": "$420 - $480",
+  "marketText": "$450 - $650",
+  "retail": [
+   420,
+   480
+  ],
+  "market": [
+   450,
+   650
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-brutal-v2-1800",
+  "layout": "1800",
+  "name": "Brutal V2 1800",
+  "maker": "CannonKeys x ai03",
+  "mount": "Burger Top Mount",
+  "ship": "2022",
+  "retailText": "$360 - $400",
+  "marketText": "$280 - $350",
+  "retail": [
+   360,
+   400
+  ],
+  "market": [
+   280,
+   350
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-rekt1800",
+  "layout": "1800",
+  "name": "ReKT1800",
+  "maker": "CannonKeys",
+  "mount": "Burger Top Mount",
+  "ship": "2020",
+  "retailText": "$350 - $380",
+  "marketText": "$300 - $400",
+  "retail": [
+   350,
+   380
+  ],
+  "market": [
+   300,
+   400
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-viendi-8l",
+  "layout": "1800",
+  "name": "Viendi 8L",
+  "maker": "Viendi / NTN",
+  "mount": "Sandwich Mount",
+  "ship": "2022",
+  "retailText": "$450",
+  "marketText": "$400 - $500",
+  "retail": [
+   450,
+   450
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [
+   "Layout Southpaw."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-wind-x98-r2",
+  "layout": "1800",
+  "name": "Wind X98 R2",
+  "maker": "Wind Studio",
+  "mount": "Gasket Mount",
+  "ship": "2024",
+  "retailText": "$330 - $400",
+  "marketText": "$280 - $360",
+  "retail": [
+   330,
+   400
+  ],
+  "market": [
+   280,
+   360
+  ],
+  "notes": [
+   "Chỉ chơi R2 vì có PCB 1.6mm.",
+   "Có thể chơi Southpaw đổi bên numpad."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-qk101",
+  "layout": "1800",
+  "name": "QK101",
+  "maker": "Qwertykeys",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2025",
+  "retailText": "~$225 - $265",
+  "marketText": "~$220 - $280",
+  "retail": [
+   225,
+   265
+  ],
+  "market": [
+   220,
+   280
+  ],
+  "notes": [
+   "Bản PCB 1.6mm gõ cực ngon, không nên mua prebuild."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-haven-103-haven-103-lite",
+  "layout": "1800",
+  "name": "Haven 103 / Haven 103 Lite",
+  "maker": "Atelier Haven",
+  "mount": "Leaf-Spring Plate + Silicon Gasket / Top Mount",
+  "ship": "2025 (GB) / 2026 (Lite)",
+  "retailText": "$400 - $540 (GB) / ~$265 - $335 (Lite)",
+  "marketText": "~$350 - $550",
+  "retail": [
+   265,
+   540
+  ],
+  "market": [
+   350,
+   550
+  ],
+  "notes": [
+   "Đẹp, rất đẹp."
+  ],
+  "rare": false
+ },
+ {
+  "id": "1800-re-line-103",
+  "layout": "1800",
+  "name": "Re.Line 103",
+  "maker": "FPK DESIGN",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2025",
+  "retailText": "~$280",
+  "marketText": "~$280 - $350",
+  "retail": [
+   280,
+   280
+  ],
+  "market": [
+   280,
+   350
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "1800-cb-1800-zanbato",
+  "layout": "1800",
+  "name": "CB:1800//Zanbato",
+  "maker": "CherryB",
+  "mount": "Gasket Mount",
+  "ship": "2022",
+  "retailText": "$490 - $650+",
+  "marketText": "~$350 - $550",
+  "retail": [
+   490,
+   650
+  ],
+  "market": [
+   350,
+   550
+  ],
+  "notes": [
+   "Cực kì nặng, nạc.",
+   "Cherry Bịp đã scam rồi sủi nên không còn linh kiện nếu thay cái gì.",
+   "Có các phiên bản collab (như bản Động Phím Cơ tại Việt Nam)."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-tgr-alice",
+  "layout": "Alice",
+  "name": "TGR Alice",
+  "maker": "TGR",
+  "mount": "Top Mount",
+  "ship": "2018",
+  "retailText": "~$450 - $500",
+  "marketText": "$2,000 - $3,500+",
+  "retail": [
+   450,
+   500
+  ],
+  "market": [
+   2000,
+   3500
+  ],
+  "notes": [
+   "Thuỷ tổ của layout Alice."
+  ],
+  "rare": true
+ },
+ {
+  "id": "alice-tgr-dolice",
+  "layout": "Alice",
+  "name": "TGR Dolice",
+  "maker": "TGR x Lin Works",
+  "mount": "Top Mount",
+  "ship": "2022",
+  "retailText": "$580",
+  "marketText": "$600 - $800",
+  "retail": [
+   580,
+   580
+  ],
+  "market": [
+   600,
+   800
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-type-k",
+  "layout": "Alice",
+  "name": "Type K",
+  "maker": "GOK DESIGN",
+  "mount": "Grommet Mount / Gasket Mount (Tented)",
+  "ship": "2024",
+  "retailText": "~$550",
+  "marketText": "$600 - $800",
+  "retail": [
+   550,
+   550
+  ],
+  "market": [
+   600,
+   800
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-mont-cervin",
+  "layout": "Alice",
+  "name": "Mont Cervin",
+  "maker": "Syryan Industries (SR Industry) x KLC",
+  "mount": "O-Ring & Magnetic Levitation Mount",
+  "ship": "2023",
+  "retailText": "$750",
+  "marketText": "$650 - $900+",
+  "retail": [
+   750,
+   750
+  ],
+  "market": [
+   650,
+   900
+  ],
+  "notes": [
+   "Nặng, rất rất nặng."
+  ],
+  "rare": true
+ },
+ {
+  "id": "alice-tomak",
+  "layout": "Alice",
+  "name": "TOMAK (토막)",
+  "maker": "Syryan Industries (SR Industry)",
+  "mount": "Socks Gasket Mount",
+  "ship": "2024",
+  "retailText": "$720 - $750",
+  "marketText": "~$600 - $750",
+  "retail": [
+   720,
+   750
+  ],
+  "market": [
+   600,
+   750
+  ],
+  "notes": [
+   "Tented Split TKL tách đôi 2 nửa với góc nghiêng bất đối xứng."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-em-7-em-8",
+  "layout": "Alice",
+  "name": "EM.7 / EM.8",
+  "maker": "Lin Works",
+  "mount": "Top Mount",
+  "ship": "2017 (EM.7) / 2021 (EM.8)",
+  "retailText": "$500 - $550",
+  "marketText": "$450 - $600",
+  "retail": [
+   500,
+   550
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [
+   "Kết cấu kết nối 2 mảnh top bot bằng nam châm, khá hay ho nhưng dễ rơi rụng."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-maja-v1-v2",
+  "layout": "Alice",
+  "name": "Maja (V1 / V2)",
+  "maker": "Vulcan x KBDfans",
+  "mount": "Gasket Mount",
+  "ship": "2020 (V1) / 2022 (V2)",
+  "retailText": "$320 - $360",
+  "marketText": "$250 - $320",
+  "retail": [
+   320,
+   360
+  ],
+  "market": [
+   250,
+   320
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-mountain-ergo",
+  "layout": "Alice",
+  "name": "Mountain Ergo",
+  "maker": "KBDfans",
+  "mount": "Top Mount",
+  "ship": "2021",
+  "retailText": "$299 - $319",
+  "marketText": "~$220 - $300",
+  "retail": [
+   299,
+   319
+  ],
+  "market": [
+   220,
+   300
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-boomerang",
+  "layout": "Alice",
+  "name": "Boomerang",
+  "maker": "Laminar Designs x KBDfans",
+  "mount": "O-ring Mount",
+  "ship": "2025",
+  "retailText": "~$270 - $360",
+  "marketText": "~$280 - $360",
+  "retail": [
+   270,
+   360
+  ],
+  "market": [
+   280,
+   360
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-sand-glass-ergo-70-80",
+  "layout": "Alice",
+  "name": "Sand Glass Ergo (70% / 80%)",
+  "maker": "Fox Lab x KeepCalm",
+  "mount": "Poron Sandwich / Gasket Mount",
+  "ship": "2022 (80%) / 2023 (70%)",
+  "retailText": "$405 - $475 (70%) / $525 (80%)",
+  "marketText": "$350 - $500",
+  "retail": [
+   405,
+   525
+  ],
+  "market": [
+   350,
+   500
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-meridian",
+  "layout": "Alice",
+  "name": "Meridian",
+  "maker": "ai03 x PrimeKB",
+  "mount": "Top Mount",
+  "ship": "2021",
+  "retailText": "$380",
+  "marketText": "$280 - $380",
+  "retail": [
+   380,
+   380
+  ],
+  "market": [
+   280,
+   380
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-spring",
+  "layout": "Alice",
+  "name": "Spring",
+  "maker": "Owlab",
+  "mount": "Leaf-Spring Gasket Mount",
+  "ship": "2022",
+  "retailText": "$395 - $430",
+  "marketText": "$400 - $550",
+  "retail": [
+   395,
+   430
+  ],
+  "market": [
+   400,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-sagittarius",
+  "layout": "Alice",
+  "name": "Sagittarius",
+  "maker": "CannonKeys x Gondolindrim",
+  "mount": "Gasket Mount",
+  "ship": "2021",
+  "retailText": "$550",
+  "marketText": "$450 - $600",
+  "retail": [
+   550,
+   550
+  ],
+  "market": [
+   450,
+   600
+  ],
+  "notes": [
+   "Layout 65% Ergo (không có hàng F) thiết kế bởi Gondolindrim & Tom, phân phối bởi CannonKeys, dùng Poron Gasket Mount gõ gọn và êm."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-neo-ergo",
+  "layout": "Alice",
+  "name": "Neo Ergo",
+  "maker": "Qwertykeys",
+  "mount": "Gasket / O-ring Mount",
+  "ship": "2024",
+  "retailText": "$170 - $220",
+  "marketText": "$180 - $230",
+  "retail": [
+   170,
+   220
+  ],
+  "market": [
+   180,
+   230
+  ],
+  "notes": [
+   "Phân khúc entry nhưng quá ngon từ âm đến góc gõ nên ném vào đây.",
+   "Vô địch tầm giá."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-qk-alice-duo",
+  "layout": "Alice",
+  "name": "QK Alice Duo",
+  "maker": "Qwertykeys",
+  "mount": "PCB Gasket Mount",
+  "ship": "2025",
+  "retailText": "~$289 - $340",
+  "marketText": "~$280 - $350",
+  "retail": [
+   289,
+   340
+  ],
+  "market": [
+   280,
+   350
+  ],
+  "notes": [
+   "Layout Split Alice, kick stand tự điều chỉnh giúp góc gõ đa dạng.",
+   "Thiết kế siêu đẹp, sáng tạo."
+  ],
+  "rare": false
+ },
+ {
+  "id": "alice-amano",
+  "layout": "Alice",
+  "name": "Amano",
+  "maker": "h40",
+  "mount": "Leaf-Spring Gasket Mount",
+  "ship": "2022",
+  "retailText": "$520",
+  "marketText": "$480 - $600",
+  "retail": [
+   520,
+   520
+  ],
+  "market": [
+   480,
+   600
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-rukia-r1-r2",
+  "layout": "Alice",
+  "name": "Rukia (R1 / R2)",
+  "maker": "Jaxx / Project Keyboard",
+  "mount": "Top Mount",
+  "ship": "2019 (R1) / 2021 (R2)",
+  "retailText": "$420",
+  "marketText": "$450 - $700",
+  "retail": [
+   420,
+   420
+  ],
+  "market": [
+   450,
+   700
+  ],
+  "notes": [],
+  "rare": true
+ },
+ {
+  "id": "alice-tengu",
+  "layout": "Alice",
+  "name": "Tengu",
+  "maker": "Finder Works",
+  "mount": "Top Mount",
+  "ship": "2021",
+  "retailText": "$450",
+  "marketText": "$380 - $480",
+  "retail": [
+   450,
+   450
+  ],
+  "market": [
+   380,
+   480
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-flx-virgo",
+  "layout": "Alice",
+  "name": "FLX Virgo",
+  "maker": "FLX",
+  "mount": "Top Mount",
+  "ship": "2020",
+  "retailText": "$520",
+  "marketText": "$700 - $1,100",
+  "retail": [
+   520,
+   520
+  ],
+  "market": [
+   700,
+   1100
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-praxis",
+  "layout": "Alice",
+  "name": "Praxis",
+  "maker": "IV Works",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2021",
+  "retailText": "$450",
+  "marketText": "$350 - $450",
+  "retail": [
+   450,
+   450
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-av3-av4",
+  "layout": "Alice",
+  "name": "AV3 / AV4",
+  "maker": "IV Works",
+  "mount": "Stacked Acrylic / Gasket Mount",
+  "ship": "2021 (AV3) / 2022 (AV4)",
+  "retailText": "$320 - $380",
+  "marketText": "$250 - $330",
+  "retail": [
+   320,
+   380
+  ],
+  "market": [
+   250,
+   330
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-ava",
+  "layout": "Alice",
+  "name": "AVA",
+  "maker": "Sneakbox",
+  "mount": "Top Mount / Gasket Mount",
+  "ship": "2021",
+  "retailText": "$350 - $420",
+  "marketText": "$280 - $360",
+  "retail": [
+   350,
+   420
+  ],
+  "market": [
+   280,
+   360
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-mga-standard",
+  "layout": "Alice",
+  "name": "MGA Standard",
+  "maker": "Sneakbox",
+  "mount": "Top Mount / O-ring Mount",
+  "ship": "2021",
+  "retailText": "$260 - $320",
+  "marketText": "$220 - $280",
+  "retail": [
+   260,
+   320
+  ],
+  "market": [
+   220,
+   280
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-bear65-v1-v2",
+  "layout": "Alice",
+  "name": "Bear65 (V1 / V2)",
+  "maker": "Jacky Lab",
+  "mount": "Gasket Mount",
+  "ship": "2021 (V1) / 2022 (V2)",
+  "retailText": "$420",
+  "marketText": "$350 - $450",
+  "retail": [
+   420,
+   420
+  ],
+  "market": [
+   350,
+   450
+  ],
+  "notes": [],
+  "rare": false
+ },
+ {
+  "id": "alice-sabre",
+  "layout": "Alice",
+  "name": "Sabre",
+  "maker": "4GT",
+  "mount": "Top Mount",
+  "ship": "2022",
+  "retailText": "$420 - $440",
+  "marketText": "~$400 - $500",
+  "retail": [
+   420,
+   440
+  ],
+  "market": [
+   400,
+   500
+  ],
+  "notes": [
+   "Layout Ergo TKL."
+  ],
+  "rare": true
+ },
+ {
+  "id": "alice-evanthe",
+  "layout": "Alice",
+  "name": "Evanthe",
+  "maker": "Teahouse",
+  "mount": "Silicone / Poron Gasket Mount",
+  "ship": "2027",
+  "retailText": "~$440 - $475",
+  "marketText": "~$450 - $550",
+  "retail": [
+   440,
+   475
+  ],
+  "market": [
+   450,
+   550
+  ],
+  "notes": [],
+  "rare": false
+ }
+]
