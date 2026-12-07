@@ -147,19 +147,20 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
     case 'price': {
       const boardId = requireBoard(item);
       const {marketMin, marketMax, ...point} = check(pricePointSchema, fillRange(values, 'marketMin', 'marketMax'));
-      const {originalAmount, originalCurrency} = parsed.proposal;
-      recordPrice(tx, boardId, {...point, marketMin: marketMin!, marketMax: marketMax!, source: 'submission', originalAmount, originalCurrency}, by);
+      const {originalAmount, originalCurrency, exchangeRate} = parsed.proposal;
+      recordPrice(tx, boardId, {...point, marketMin: marketMin!, marketMax: marketMax!, source: 'submission', originalAmount, originalCurrency, exchangeRate}, by);
       return {boardId};
     }
   }
 };
 
-/** Xoá ảnh chờ duyệt khi không còn đề xuất đang chờ nào giữ nó: hai người có thể gửi cùng một ảnh. */
-const releasePending = (db: Db, item: ReviewRow, dir: string) => {
-  const files = pendingFiles(item);
-  if (!files.length) return;
+/** Xoá ảnh chờ duyệt khi không còn đề xuất đang chờ nào giữ nó: hai người có thể gửi cùng một ảnh. Trả về số file đã xoá. */
+export const removeUnheldFiles = (db: Db, files: string[], dir: string) => {
+  if (!files.length) return 0;
   const held = new Set(db.select().from(reviewItems).where(and(eq(reviewItems.status, 'pending'), inArray(reviewItems.kind, ['crawl', 'photo']))).all().flatMap(pendingFiles));
-  for (const file of files) if (!held.has(file)) rmSync(join(dir, file), {force: true});
+  const unheld = files.filter(file => !held.has(file));
+  for (const file of unheld) rmSync(join(dir, file), {force: true});
+  return unheld.length;
 };
 
 /** Nhận một đề xuất, có thể sau khi sửa. Trạng thái, dữ liệu và nhật ký ghi trong cùng một transaction. */
@@ -193,7 +194,7 @@ export const approveReview = (db: Db, id: number, actor: string, decision: Decis
     for (const file of copied) rmSync(join(dirs.approved, file), {force: true});
     throw error;
   }
-  releasePending(db, item, dirs.pending);
+  removeUnheldFiles(db, pendingFiles(item), dirs.pending);
   return target;
 };
 
@@ -205,5 +206,5 @@ export const rejectReview = (db: Db, id: number, actor: string, dirs = DIRS) => 
     writeAudit(tx, {actor, action: 'reject', entityType: 'review', entityId: id, before: row.kind === 'photo' ? null : {status: 'pending'}, after: {status: 'rejected'}});
     return row;
   }, {behavior: 'immediate'});
-  releasePending(db, item, dirs.pending);
+  removeUnheldFiles(db, pendingFiles(item), dirs.pending);
 };

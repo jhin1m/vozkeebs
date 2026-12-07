@@ -1,7 +1,8 @@
+import {Link} from '@astryxdesign/core/Link';
 import {Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow} from '@astryxdesign/core/Table';
 import {boardChange, type BoardSummary, shortName} from '../lib/board-summary';
 import {layoutLabel} from '../lib/layouts';
-import {boardPath} from '../lib/links';
+import {boardPath, SUBMIT_PATH} from '../lib/links';
 import {changeText, rangeText} from '../lib/price';
 import type {PriceSort, PriceSortKey} from '../lib/price-list';
 import {changeClass} from './board-info';
@@ -59,6 +60,7 @@ export function MissingPrices({boards, isOpen, hasLayout, onOpen}: RowProps & {b
           <BoardName board={b} hasLayout={hasLayout} />
           <span>{b.retail ? `Retail ${rangeText(b.retail)}` : b.market ? `Giá chợ ${rangeText(b.market)}` : 'Chưa có giá'}</span>
         </li>))}</ul>
+      <p>Biết giá của phím nào ở đây? <Link href={SUBMIT_PATH} hasUnderline>Gửi báo giá</Link></p>
     </details>
   );
 }

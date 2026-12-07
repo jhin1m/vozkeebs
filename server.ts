@@ -3,6 +3,8 @@ import express from 'express';
 import {createServer} from 'node:http';
 import type {ServerBuild} from 'react-router';
 import {assertSafeEnv} from './app/lib/access.ts';
+import {startCleanUp} from './app/lib/clean-up.ts';
+import {withSocketAddress} from './app/lib/client-address.ts';
 import {exportApp} from './app/lib/export-app.ts';
 import {createExportScheduler, requestExport, setExportScheduler} from './app/lib/export-scheduler.ts';
 import {IMAGE_BASE} from './app/lib/image-url.ts';
@@ -12,6 +14,8 @@ assertSafeEnv();
 const isProduction = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT ?? 5290);
 const host = process.env.HOST ?? '127.0.0.1';
+
+const getLoadContext = (request: express.Request) => withSocketAddress(request.socket.remoteAddress);
 
 const app = express();
 const server = createServer(app);
@@ -24,7 +28,7 @@ if (isProduction) {
   const build: ServerBuild = await import(serverBuildFile);
   // Cloudflare nhận https rồi chuyển vào bằng http, nên React Router tưởng form của chính trang này đến từ nơi khác.
   const publicHost = process.env.SITE_URL && new URL(process.env.SITE_URL).host;
-  app.use(createRequestHandler({build: {...build, allowedActionOrigins: [...(build.allowedActionOrigins || []), ...(publicHost ? [publicHost] : [])]}}));
+  app.use(createRequestHandler({getLoadContext, build: {...build, allowedActionOrigins: [...(build.allowedActionOrigins || []), ...(publicHost ? [publicHost] : [])]}}));
   setExportScheduler(createExportScheduler(() => exportApp(build)));
   // Bản build mới, hoặc thay đổi chưa kịp xuất trước khi app tắt.
   requestExport();
@@ -33,8 +37,9 @@ if (isProduction) {
   // HMR dùng chung cổng với app, không mở thêm cổng riêng.
   const dev = await vite.createServer({server: {middlewareMode: true, hmr: {server}}});
   app.use(dev.middlewares);
-  app.use(createRequestHandler({build: () => dev.ssrLoadModule('virtual:react-router/server-build') as Promise<ServerBuild>}));
+  app.use(createRequestHandler({getLoadContext, build: () => dev.ssrLoadModule('virtual:react-router/server-build') as Promise<ServerBuild>}));
 }
 
+startCleanUp();
 server.on('error', error => { throw error; });
 server.listen(port, host, () => console.log(`vozkeebs: http://localhost:${port}`));

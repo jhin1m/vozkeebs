@@ -36,6 +36,7 @@ export const FIELDS = {
   isHidden: {label: 'Ẩn khỏi web', input: 'flag'},
   observedOn: {label: 'Ngày thấy giá', input: 'date'},
   evidenceUrl: {label: 'Link bằng chứng', input: 'url', isOptional: true},
+  vndPerUsd: {label: 'Số VND cho 1 USD', input: 'integer'},
   author: {label: 'Người làm', input: 'text', isOptional: true},
   kind: {label: 'IC hay GB', input: 'choice', options: options(kindLabel)},
   category: {label: 'Loại', input: 'choice', options: options(categoryLabel)},

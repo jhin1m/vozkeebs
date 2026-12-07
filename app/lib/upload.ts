@@ -32,6 +32,15 @@ export const readForm = async (request: Request, {images = 0} = {}): Promise<For
   }
 };
 
+/** Bỏ phần nội dung chưa đọc của form bị từ chối sớm. Không ai đọc thì trình duyệt đang gửi dở phải chờ vài giây mới thấy câu báo lỗi. */
+export const skipForm = async (request: Request, {images = 0} = {}) => {
+  let left = FORM_BYTES + images * MAX_IMAGE_BYTES;
+  const reader = request.body?.getReader();
+  try {
+    for (let part = await reader?.read(); part && !part.done && left > 0; part = await reader!.read()) left -= part.value.byteLength;
+  } catch { /* Người gửi đã đóng kết nối. */ }
+};
+
 /** Các file trong một ô chọn ảnh. Trình duyệt gửi một file rỗng khi không chọn gì. */
 export const filesIn = (form: FormData, name: string) => form.getAll(name).filter((entry): entry is File => entry instanceof File && entry.size > 0);
 

@@ -47,12 +47,12 @@ export const pricePointSchema = z.strictObject({
 });
 
 /** Kiểm tra bằng schema, lỗi thành câu tiếng Việt gắn với từng ô. */
-export const check = <T extends z.ZodType>(schema: T, values: unknown): z.output<T> => {
+export const check = <T extends z.ZodType>(schema: T, values: unknown, message = 'Chưa lưu. Xem lại các ô báo lỗi.'): z.output<T> => {
   const result = schema.safeParse(values);
   if (result.success) return result.data;
   const fields: Record<string, string> = {};
   for (const issue of result.error.issues) fields[String(issue.path[0] ?? '')] ??= issue.message;
-  throw new UserError('Chưa lưu. Xem lại các ô báo lỗi.', {fields});
+  throw new UserError(message, {fields});
 };
 
 /** Nhập một đầu khoảng giá nghĩa là chỉ có một mức. */

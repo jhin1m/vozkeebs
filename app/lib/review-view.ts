@@ -90,10 +90,10 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
   if (parsed.kind === 'photo') photoMode = 'many';
   if (parsed.kind === 'price' && board) {
     const latest = db.select({observedOn: pricePoints.observedOn}).from(pricePoints).where(eq(pricePoints.boardId, board.id)).orderBy(desc(pricePoints.observedOn)).limit(1).get();
-    const {originalAmount, originalCurrency, evidenceUrl} = parsed.proposal;
+    const {originalAmount, originalCurrency, exchangeRate, evidenceUrl} = parsed.proposal;
     current = {...board, ...(latest ?? {})};
     facts.push({label: 'Retail', text: rangeText(toRange(board.retailMin, board.retailMax))});
-    if (originalAmount !== null) facts.push({label: 'Người gửi báo', text: `${number.format(originalAmount)} ${originalCurrency ?? ''}`.trim()});
+    if (originalAmount !== null) facts.push({label: 'Người gửi báo', text: `${number.format(originalAmount)} ${originalCurrency ?? ''}`.trim() + (exchangeRate ? `, quy đổi theo tỷ giá ${number.format(exchangeRate)}` : '')});
     if (evidenceUrl) facts.push({label: 'Bằng chứng', text: evidenceUrl, href: evidenceUrl});
     if (latest && latest.observedOn > parsed.proposal.observedOn) facts.push({label: 'Lưu ý', text: 'Cũ hơn giá đang có, nên nhận thì chỉ thêm vào lịch sử giá.'});
   }

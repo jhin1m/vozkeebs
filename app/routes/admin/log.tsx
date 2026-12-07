@@ -40,6 +40,7 @@ export const loader = ({request}: Route.LoaderArgs) => {
   const targetOf = (type: string, id: number) => {
     if (type === 'board') return {name: boardNames.get(id) ?? `Phím ${id}`, href: `/admin/phim/${id}`};
     if (type === 'project') return {name: projectNames.get(id) ?? `IC/GB ${id}`, href: `/admin/ic-gb/${id}`};
+    if (type === 'settings') return {name: 'Tỷ giá', href: '/admin/ty-gia'};
     return {name: `Đề xuất ${subjects.get(id) ?? id}`, href: null};
   };
   return {

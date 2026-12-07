@@ -141,6 +141,19 @@
 .frow i.on{background:#3a3d40;border-color:#1f2123}
 .frow i:nth-child(5){grid-column:6}.frow i:nth-child(9){grid-column:11}
 
+/* Form gửi */
+.send{max-width:640px;margin:auto;padding-top:28px}
+.send h1{font-size:clamp(26px,3vw,36px);line-height:1.15}
+.page .send>p{padding:10px 0 20px;line-height:1.5}
+.send .pick{flex-wrap:nowrap}.send .pick button{flex:1}
+.send-end{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.page .send-error{color:var(--color-text-accent);font-weight:800}
+.send-amount{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:end}
+.send-amount>:is(.send-note,.send-error){grid-column:1/-1}
+.send-note{font-size:14px;color:var(--color-text-secondary)}
+.send-unit{line-height:44px;font-weight:800}
+.page .pt-missing>p{padding:8px 0 16px}
+
 .page .problem{padding-top:48px}
 .problem>*+*{margin-top:14px}
 .problem h1{font-size:clamp(26px,3vw,36px);line-height:1.15}

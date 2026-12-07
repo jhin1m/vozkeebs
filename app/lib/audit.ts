@@ -14,7 +14,7 @@ export const AUDIT_ACTIONS = {
   restore: 'Khôi phục',
 } as const;
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
-export type EntityType = 'board' | 'project' | 'review';
+export type EntityType = 'board' | 'project' | 'review' | 'settings';
 
 interface AuditEntry {
   actor: string;

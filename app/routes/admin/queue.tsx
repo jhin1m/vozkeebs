@@ -1,5 +1,6 @@
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
+import {Link} from '@astryxdesign/core/Link';
 import {Pagination} from '@astryxdesign/core/Pagination';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -10,6 +11,7 @@ import {getDb} from '../../db/client';
 import {REVIEW_KINDS, reviewItems} from '../../db/schema';
 import {adminContext} from '../../lib/access';
 import {readId, readPage, runAction} from '../../lib/admin-action';
+import {readExchangeRate} from '../../lib/exchange-rate';
 import {type FieldName, readFields} from '../../lib/fields';
 import {parseProposal, type ReviewKind} from '../../lib/proposals';
 import {approveReview, proposedValues, rejectReview} from '../../lib/review';
@@ -27,7 +29,7 @@ export const loader = ({request}: Route.LoaderArgs) => {
   const total = kind ? counts[kind] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0);
   // Duyệt hết trang cuối thì lùi về trang còn mục.
   const page = Math.min(readPage(request.url), Math.max(1, Math.ceil(total / REVIEW_PAGE_SIZE)));
-  return {kind, total, page, pageSize: REVIEW_PAGE_SIZE, kinds: REVIEW_KINDS.map(k => ({kind: k, count: counts[k] ?? 0})), items: listPending(db, kind, page).map(item => describeItem(db, item))};
+  return {vndPerUsd: readExchangeRate(db)?.vndPerUsd ?? null, kind, total, page, pageSize: REVIEW_PAGE_SIZE, kinds: REVIEW_KINDS.map(k => ({kind: k, count: counts[k] ?? 0})), items: listPending(db, kind, page).map(item => describeItem(db, item))};
 };
 
 export const action = ({request, context}: Route.ActionArgs) => runAction(request, (form, intent) => {
@@ -53,7 +55,7 @@ const queueUrl = (kind: ReviewKind | null, page = 1) => {
   return `/admin${params.size ? `?${params}` : ''}`;
 };
 
-export default function Queue({loaderData: {kind, kinds, items, page, pageSize, total}, actionData}: Route.ComponentProps) {
+export default function Queue({loaderData: {vndPerUsd, kind, kinds, items, page, pageSize, total}, actionData}: Route.ComponentProps) {
   return (
     <VStack gap={4}>
       <ActionNotice result={actionData} />
@@ -64,6 +66,7 @@ export default function Queue({loaderData: {kind, kinds, items, page, pageSize, 
           {kinds.map(k => <Tab key={k.kind} value={k.kind} href={queueUrl(k.kind)} label={`${KIND_LABEL[k.kind]} (${k.count})`} />)}
         </TabList>
       </nav>
+      {(!kind || kind === 'price') && <Link href="/admin/ty-gia">{vndPerUsd ? `Tỷ giá: ${vndPerUsd.toLocaleString('vi-VN')} VND cho 1 USD` : 'Nhập tỷ giá để nhận báo giá bằng VND'}</Link>}
       {!items.length && <EmptyState title="Không có gì chờ duyệt" description="Đề xuất mới từ geekhack, sheet và người gửi sẽ hiện ở đây." />}
       {items.map(item => <ReviewCard key={item.id} item={item} kindLabel={KIND_LABEL[item.kind]} result={actionData} />)}
       {total > pageSize && <Pagination label="Trang" page={page} totalItems={total} pageSize={pageSize} onChange={() => {}} getPageHref={p => queueUrl(kind, p)} />}

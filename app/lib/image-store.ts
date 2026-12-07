@@ -1,11 +1,12 @@
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, renameSync} from 'node:fs';
 import {mkdir, rename, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
 const writeOnce = async (dir: string, file: string, data: Buffer) => {
   if (existsSync(join(dir, file))) return;
-  const partial = join(dir, `.${file}.${process.pid}`);
+  // Tên riêng cho từng lần ghi, vì hai người có thể gửi cùng một ảnh cùng lúc.
+  const partial = join(dir, `.${file}.${randomUUID()}`);
   await writeFile(partial, data);
   await rename(partial, join(dir, file));
 };

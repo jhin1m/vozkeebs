@@ -1,5 +1,5 @@
 import {sql} from 'drizzle-orm';
-import {type AnySQLiteColumn, check, index, integer, sqliteTable, text, uniqueIndex} from 'drizzle-orm/sqlite-core';
+import {type AnySQLiteColumn, check, index, integer, primaryKey, sqliteTable, text, uniqueIndex} from 'drizzle-orm/sqlite-core';
 import {LAYOUTS} from '../lib/layouts.ts';
 import {PROJECT_CATEGORIES, PROJECT_KINDS, PROJECT_STAGES} from '../lib/project-state.ts';
 
@@ -49,6 +49,8 @@ export const pricePoints = sqliteTable('price_points', {
   /** Số người gửi báo trước khi quy đổi, khi họ báo bằng VND. */
   originalAmount: integer('original_amount'),
   originalCurrency: text('original_currency', {enum: ['USD', 'VND']}),
+  /** Số VND cho 1 USD đã dùng để quy đổi. */
+  exchangeRate: integer('exchange_rate'),
   createdAt: createdAt(),
 }, t => [
   index('price_points_board').on(t.boardId, t.observedOn),
@@ -146,3 +148,18 @@ export const auditLog = sqliteTable('audit_log', {
   after: text({mode: 'json'}).$type<Record<string, unknown>>(),
   createdAt: createdAt(),
 }, t => [index('audit_log_entity').on(t.entityType, t.entityId)]);
+
+/** Một dòng duy nhất, có từ lần đầu admin lưu. */
+export const settings = sqliteTable('settings', {
+  id: integer().primaryKey(),
+  /** Số VND cho 1 USD. Chưa có thì form không nhận báo giá bằng VND. */
+  vndPerUsd: integer('vnd_per_usd'),
+  updatedAt: updatedAt(),
+}, t => [check('settings_one_row', sql`${t.id} = 1`)]);
+
+/** Đếm số lần gửi form theo địa chỉ mạng và ngày. Địa chỉ chỉ lưu dạng băm có khoá, xoá sau 7 ngày. */
+export const submissionCounts = sqliteTable('submission_counts', {
+  day: text().notNull(),
+  networkHash: text('network_hash').notNull(),
+  count: integer().notNull(),
+}, t => [primaryKey({columns: [t.day, t.networkHash]})]);

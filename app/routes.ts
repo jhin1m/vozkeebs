@@ -8,6 +8,8 @@ export default [
     route('bang-gia', 'routes/prices.tsx'),
     route('ic-gb', 'routes/projects.tsx'),
     route('ic-gb/:topic', 'routes/project.tsx'),
+    // Trang động: app trả lời, không xuất ra bản tĩnh.
+    route('gui', 'routes/submit.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
   route('api/boards.json', 'routes/api.boards.ts'),
@@ -22,6 +24,7 @@ export default [
     route('ic-gb', 'routes/admin/projects.tsx'),
     route('ic-gb/:id', 'routes/admin/project-edit.tsx'),
     route('nhat-ky', 'routes/admin/log.tsx'),
+    route('ty-gia', 'routes/admin/exchange-rate.tsx'),
     route('anh/:file', 'routes/admin/image.ts'),
   ]),
 ] satisfies RouteConfig;

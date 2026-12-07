@@ -61,6 +61,8 @@ export const priceProposalSchema = z.strictObject({
   evidenceUrl: webUrl.nullable(),
   originalAmount: z.int().positive().nullable().default(null),
   originalCurrency: z.enum(['USD', 'VND']).nullable().default(null),
+  /** Số VND cho 1 USD lúc quy đổi. */
+  exchangeRate: z.int().positive().nullable().default(null),
 });
 export type PriceProposal = z.input<typeof priceProposalSchema>;
 
