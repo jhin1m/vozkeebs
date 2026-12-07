@@ -13,6 +13,9 @@ export const outboxDir = resolve(process.env.OUTBOX_DIR ?? join(dataDir, 'outbox
 /** Ảnh của bài viết, cả nháp lẫn đã đăng. Chỉ ảnh của bài đã đăng mới ra ngoài, nên không để chung với `imagesDir`. */
 export const articleImagesDir = join(dataDir, 'article-images');
 
+/** Để ngoài `dataDir`, nên xoá nhầm hay hỏng `dataDir` thì bản sao lưu vẫn còn. */
+export const backupDir = resolve(process.env.BACKUP_DIR ?? 'backups');
+
 /** `siteDir` là symlink trỏ vào một bản trong `<siteDir>-releases/`, nên hai đường dẫn phải nằm cùng ổ. */
 export const siteDir = resolve(process.env.SITE_DIR ?? 'site');
 export const clientDir = resolve('build/client');

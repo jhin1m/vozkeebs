@@ -1,0 +1,73 @@
+# Cấu hình nằm trong .env, xem .env.example. Các bước deploy ở README.md.
+name: vozkeebs
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+
+services:
+  app:
+    <<: *service
+    build: .
+    image: vozkeebs:${VOZKEEBS_TAG:?}
+    init: true
+    environment:
+      SITE_URL: ${SITE_URL:?}
+      CONTACT_URL: ${CONTACT_URL:-}
+      ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN:-}
+      ACCESS_AUD: ${ACCESS_AUD:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      IP_HASH_KEY: ${IP_HASH_KEY:-}
+      # Chỉ địa chỉ của Caddy, không phải cả mạng.
+      TRUSTED_PROXIES: 10.231.78.2
+    volumes:
+      # Không tự tạo thư mục: Docker tạo bằng quyền root thì app không ghi được, và gõ sai đường dẫn sẽ ra web trống.
+      - {type: bind, source: "${HOST_DATA_DIR:?}", target: /data, bind: {create_host_path: false}}
+      - {type: bind, source: "${HOST_BACKUP_DIR:?}", target: /backups, bind: {create_host_path: false}}
+      - {type: bind, source: "${HOST_OUTBOX_DIR:?}", target: /outbox, bind: {create_host_path: false}}
+    tmpfs: [/tmp]
+    networks: [inner]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5290/robots.txt').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+
+  # Không phụ thuộc vào app: app tắt thì trang công khai vẫn mở được.
+  caddy:
+    <<: *service
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    user: "1000:1000"
+    # File chạy của Caddy được gắn sẵn quyền này; thiếu nó thì Linux không cho chạy.
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["127.0.0.1:${CADDY_PORT:?}:8080"]
+    volumes:
+      - {type: bind, source: ./Caddyfile, target: /etc/caddy/Caddyfile, read_only: true, bind: {create_host_path: false}}
+      # Caddy chỉ thấy trang đã xuất. Database, ảnh chờ duyệt và ảnh bài nháp nằm ngoài thư mục này.
+      - {type: bind, source: "${HOST_DATA_DIR:?}/public", target: /srv/public, read_only: true, bind: {create_host_path: false}}
+    tmpfs: ["/data:uid=1000,gid=1000", "/config:uid=1000,gid=1000"]
+    networks:
+      edge: {ipv4_address: 10.231.77.2}
+      inner: {ipv4_address: 10.231.78.2}
+    mem_limit: 256m
+
+  # Chỉ chạy khi gọi `--profile crawler`. NAS đã có crawler riêng ở /opt/docker/vozkeebs-crawler;
+  # hai bên dùng chung tên container, nên Docker từ chối nếu lỡ bật cái thứ hai trên cùng máy.
+  crawler:
+    extends: {file: crawler/compose.yaml, service: crawler}
+    profiles: [crawler]
+
+# Địa chỉ cố định nằm ở nửa đầu mỗi dải; Docker chỉ tự cấp địa chỉ ở nửa sau.
+networks:
+  # cloudflared vào mạng này với địa chỉ 10.231.77.3; mạng của app tách riêng.
+  edge:
+    ipam: {config: [{subnet: 10.231.77.0/28, ip_range: 10.231.77.8/29, gateway: 10.231.77.1}]}
+  inner:
+    ipam: {config: [{subnet: 10.231.78.0/28, ip_range: 10.231.78.8/29, gateway: 10.231.78.1}]}

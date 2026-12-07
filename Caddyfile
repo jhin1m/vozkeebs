@@ -1,0 +1,91 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(tam_nghi) {
+	header Content-Type "text/html; charset=utf-8"
+	header Cache-Control no-store
+	header Retry-After 30
+	respond <<HTML
+		<!doctype html>
+		<html lang="vi">
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex">
+		<title>{args[0]} | vozkeebs</title>
+		<style>body{font:1rem/1.6 system-ui,sans-serif;max-width:34rem;margin:20vh auto;padding:0 1.25rem}</style>
+		<h1>{args[0]}</h1>
+		<p>{args[1]}</p>
+		</html>
+		HTML 503
+}
+
+http://:8080 {
+	root * /srv/public/site
+	encode
+
+	# Chỉ tin header này khi request đến từ cloudflared; gọi qua đường khác thì ai cũng tự viết được.
+	@khong_qua_tunnel not remote_ip 10.231.77.3
+	request_header @khong_qua_tunnel -CF-Connecting-IP
+
+	# React Router nhúng dữ liệu trang bằng script viết thẳng trong HTML, nên cần 'unsafe-inline'.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Trang cần app. Thêm trang động thì thêm vào đây.
+	@app path /admin /admin.data /admin/* /gui /gui.data
+	handle @app {
+		reverse_proxy app:5290
+	}
+
+	# Vừa lên bản mới mà chưa xuất xong thì trang của app cần script chưa có trong bản tĩnh.
+	@script_moi {
+		path /assets/*
+		not file
+	}
+	handle @script_moi {
+		reverse_proxy app:5290
+	}
+
+	handle {
+		# Chỉ file có thật mới được cache lâu, để trang báo lỗi không bị giữ lại một năm.
+		@co_ma_bam {
+			path /anh/* /assets/*
+			file
+		}
+		header @co_ma_bam Cache-Control "public, max-age=31536000, immutable"
+		header /layouts/* Cache-Control "public, max-age=3600"
+		header ?Cache-Control no-cache
+		@du_lieu path *.data
+		header @du_lieu Content-Type "text/x-script; charset=utf-8"
+		# `/ic-gb` mở ic-gb.html dù có cả thư mục ic-gb/.
+		try_files {path} {path}.html
+		file_server
+	}
+
+	handle_errors {
+		@app_tat `{err.status_code} in [502, 503, 504]`
+		handle @app_tat {
+			import tam_nghi "Phần này đang tạm nghỉ" "Các trang khác vẫn xem được như thường. Bạn thử lại sau ít phút nhé."
+		}
+		@chua_xuat not file /404.html
+		handle @chua_xuat {
+			import tam_nghi "Web đang được chuẩn bị" "Bạn tải lại trang sau ít phút nhé."
+		}
+		handle {
+			header Cache-Control no-cache
+			rewrite * /404.html
+			file_server {
+				status {err.status_code}
+			}
+		}
+	}
+}

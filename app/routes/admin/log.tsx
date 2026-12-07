@@ -7,7 +7,8 @@ import {Pagination} from '@astryxdesign/core/Pagination';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {inArray} from 'drizzle-orm';
-import {Form, useNavigation} from 'react-router';
+import {type FormEvent, useEffect, useRef} from 'react';
+import {type ShouldRevalidateFunction, useFetcher} from 'react-router';
 import {ActionNotice} from '../../components/admin/action-notice';
 import {getDb} from '../../db/client';
 import {articles, boards, projects, reviewItems} from '../../db/schema';
@@ -57,15 +58,41 @@ export const loader = ({request}: Route.LoaderArgs) => {
 
 export const action = ({request, context}: Route.ActionArgs) => runAction(request, form => {
   restoreEntry(getDb(), readId(form.get('id')), context.get(adminContext).email);
-  return 'Đã khôi phục. Lần khôi phục này cũng có trong nhật ký.';
+  return 'Đã khôi phục. Muốn đảo lại thì tải lại trang, lần khôi phục này nằm ở đầu nhật ký.';
 });
+
+/** Danh sách đứng yên sau khi khôi phục. Nếu dòng mới chen lên đầu, nút của nó nằm đúng dưới con trỏ và cú bấm tiếp theo đảo ngược lần vừa rồi. */
+export const shouldRevalidate: ShouldRevalidateFunction = ({formMethod, defaultShouldRevalidate}) =>
+  (formMethod && formMethod !== 'GET' ? false : defaultShouldRevalidate);
+
+function Restore({id, label}: {id: number; label: string}) {
+  const fetcher = useFetcher<typeof action>();
+  const isDone = fetcher.data?.ok ?? false;
+  // Cú bấm thứ hai có thể tới trước khi nút kịp khoá; nếu gửi đi, câu báo lỗi của nó thay mất câu báo thành công.
+  const isSent = useRef(false);
+  const sendOnce = (event: FormEvent) => {
+    if (isSent.current) event.preventDefault();
+    isSent.current = true;
+  };
+  useEffect(() => {
+    if (fetcher.state === 'idle' && !isDone) isSent.current = false;
+  }, [fetcher.state, isDone]);
+  return (
+    <fetcher.Form method="post" onSubmit={sendOnce}>
+      <VStack gap={2} align="start">
+        <input type="hidden" name="id" value={id} />
+        <Button type="submit" size="sm" label={isDone ? 'Đã khôi phục' : label} isDisabled={isDone || fetcher.state !== 'idle'} isLoading={fetcher.state !== 'idle'} />
+        <ActionNotice result={fetcher.data} />
+      </VStack>
+    </fetcher.Form>
+  );
+}
 
 const Photos = ({files}: {files: string[] | undefined}) => !!files?.length && (
   <ul>{files.map(file => <li key={file}><img src={adminImageUrl(file)} alt="" loading="lazy" /></li>)}</ul>
 );
 
 export default function Log({loaderData: {entity, entries, page, total}, actionData}: Route.ComponentProps) {
-  const navigation = useNavigation();
   const pageUrl = (p: number) => `/admin/nhat-ky?${new URLSearchParams({...(entity ? {loai: entity.type, id: String(entity.id)} : {}), trang: String(p)})}`;
   return (
     <VStack gap={4}>
@@ -90,12 +117,7 @@ export default function Log({loaderData: {entity, entries, page, total}, actionD
                 </tbody>
               </table>
             )}
-            {entry.canRestore && (
-              <Form method="post" preventScrollReset>
-                <input type="hidden" name="id" value={entry.id} />
-                <Button type="submit" size="sm" label={entry.restoreLabel} isDisabled={navigation.state !== 'idle'} isLoading={navigation.formData?.get('id') === String(entry.id)} />
-              </Form>
-            )}
+            {entry.canRestore && <Restore id={entry.id} label={entry.restoreLabel} />}
           </VStack>
         </Card>
       ))}

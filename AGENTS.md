@@ -18,11 +18,13 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Bài viết ghi qua `app/lib/article-edit.ts`. Markdown chỉ đổi thành HTML ở `app/lib/markdown.ts`; trang đọc, xem trước và kiểm tra khi lưu dùng chung hàm đó. `[[slug]]` là thẻ phím, dựng lại ở mỗi lần xuất.
 - Ảnh của bài viết nằm ở `data/article-images`, không phải `data/images`, vì ảnh của bài nháp không được ra ngoài. Ảnh đầu tiên là ảnh bìa, cột `articles.cover_image_id` không dùng tới.
 - `npm run articles:import` nạp `content/*.md` thành bài nháp. Bài đã nạp một lần thì sửa trên web, sửa file không còn tác dụng.
-- `/gui` là trang động, không thêm vào `public-paths.ts`. Link tới nó đi qua `RouterLink` để tải cả trang. `admitSubmission` (Origin, giới hạn, Turnstile) phải chạy trước khi đọc form.
+- `/gui` là trang động, không thêm vào `public-paths.ts`. Caddy chỉ chuyển vào app những đường dẫn trong `@app` của `Caddyfile`, nên trang động mới phải có ở đó, cả bản `.data`. Link tới nó đi qua `RouterLink` để tải cả trang. `admitSubmission` (Origin, giới hạn, Turnstile) phải chạy trước khi đọc form.
 - File trong `pendingImagesDir` có thể được nhiều đề xuất dùng chung: xoá bằng `removeUnheldFiles`. `clean-up.ts` dọn file không ai giữ sau một ngày.
 - `crawler/` là chương trình Python riêng, chỉ nói chuyện với app qua thư mục outbox. Kiểm tra: `uv run --no-project --python 3.13 --with-requirements crawler/requirements-dev.txt pytest crawler/tests`. Đổi prompt hoặc model thì chạy lại `crawler/compare_dates.py`. Đổi hình dạng `item.json` thì sửa cả `itemSchema` trong `app/lib/import-outbox.ts`.
 - `app/lib/import-outbox.ts` chỉ được ghi `review_items`, không ghi `projects`.
 - Component chỉ import giá trị từ module không dùng `node:`; hằng số của module server thì trả qua loader.
+- `npm run backup` và `npm run restore` nằm ở `app/lib/backup.ts`. Thêm thư mục dữ liệu mới thì thêm vào `IMAGE_DIRS` ở đó. `db:migrate` tự chụp database trước khi đổi; migration chỉ thêm, để bản image trước vẫn chạy được.
+- `.dockerignore` chặn tất cả rồi mới cho từng mục: file mới ở gốc repo mà app cần thì phải thêm vào đó. Trang tải thứ gì từ tên miền khác thì sửa CSP trong `Caddyfile`.
 - `site` là symlink tới một bản trong `site-releases/`. Container cần mount thư mục cha chứa cả hai.
 
 <!-- ASTRYX:START -->

@@ -1,30 +1,134 @@
 # vozkeebs
 
+Trang công khai là file tĩnh trong `site/`, do app Node xuất ra. App chỉ trả lời `/admin` và `/gui`. Dữ liệu là một file SQLite và các thư mục ảnh trong `data/`.
+
+## Chạy trên máy nhà
+
+Cần Node 24.
+
+```sh
+npm ci
+npm run db:migrate
+npm run seed
+DEV_ADMIN_EMAIL=ban@example.com npm run dev
+```
+
+Web ở http://localhost:5290, quản trị ở http://localhost:5290/admin. `DEV_ADMIN_EMAIL` bỏ qua đăng nhập và ghi email đó vào nhật ký; bản production thấy biến này thì không khởi động.
+
+Xem bản tĩnh như người xem sẽ thấy, ở http://localhost:5291:
+
+```sh
+npm run build && npm run export && npm run serve:site
+```
+
+## Deploy lên NAS
+
+Các lệnh Docker dưới đây đã chạy trên máy Mac, gồm cả image cho x86_64. Những bước cần SSH vào NAS, domain hoặc Cloudflare thì chưa thử.
+
+`compose.yaml` gồm `app`, `caddy`, và `crawler` chỉ chạy khi gọi `--profile crawler`. NAS đã có crawler riêng nên đừng bật cái này ở đó. Nếu lỡ bật, Docker từ chối vì trùng tên container `vozkeebs-crawler`.
+
+### Lần đầu
+
+1. Trên máy dev, commit xong thì chép mã nguồn và một bản sao lưu dữ liệu:
+
+   ```sh
+   npm run backup
+   git archive HEAD | ssh nas 'mkdir -p /opt/docker/vozkeebs && tar x -C /opt/docker/vozkeebs'
+   rsync -a backups/<tên bản> nas:/opt/docker/vozkeebs/backups/
+   ```
+
+2. Trên NAS, trong `/opt/docker/vozkeebs`, dùng tài khoản có uid 1000 vì app và crawler đều chạy với uid này:
+
+   ```sh
+   mkdir -p data/public backups
+   cp .env.example .env && chmod 600 .env
+   ```
+
+3. Điền `.env`. `HOST_OUTBOX_DIR` đã trỏ sẵn vào outbox của crawler đang chạy; app đọc mục mới ở đó rồi xoá, nên cần quyền ghi. Phần `ACCESS_*` và `TURNSTILE_*` xem hai mục bên dưới.
+
+4. Dựng image, nạp dữ liệu rồi chạy:
+
+   ```sh
+   docker compose build
+   docker compose run --rm app npm run restore -- /backups/<tên bản>
+   docker compose up -d
+   ```
+
+   Khoảng 10 giây sau, `curl -I http://127.0.0.1:5291/` trả 200. Trước đó web báo đang được chuẩn bị.
+
+5. Tạo tunnel trong Cloudflare Zero Trust, trỏ hostname của web vào `http://10.231.77.2:8080`. Lưu token thành dòng `TUNNEL_TOKEN=...` trong `.env.tunnel`, quyền 600, rồi chạy cloudflared đúng địa chỉ mà Caddy tin:
+
+   ```sh
+   docker run -d --name vozkeebs-tunnel --restart unless-stopped --network vozkeebs_edge --ip 10.231.77.3 --env-file .env.tunnel cloudflare/cloudflared:latest tunnel --no-autoupdate run
+   ```
+
+   Caddy chỉ nhận IP người xem (`CF-Connecting-IP`) từ địa chỉ này. cloudflared chạy ở chỗ khác thì web vẫn mở được, nhưng mọi người dùng chung 10 lần gửi mỗi ngày ở `/gui`.
+
+6. Đặt lịch [sao lưu](#sao-lưu-và-khôi-phục).
+
+### Lên bản mới
+
+Chạy lại lệnh `git archive` ở trên. Trên NAS, đổi `VOZKEEBS_TAG` trong `.env` sang tên chưa dùng, ví dụ mã commit, rồi:
+
+```sh
+docker compose build
+docker compose up -d
+docker compose restart caddy
+```
+
+App tự chạy migration khi khởi động và chụp database vào `backups/before-migration/` trước khi đổi. Dòng cuối để Caddy đọc lại `Caddyfile`.
+
+### Quay lại bản trước
+
+Đặt `VOZKEEBS_TAG` về tên cũ rồi chạy:
+
+```sh
+docker compose up -d --no-build
+```
+
+Migration chỉ thêm, không xoá cột, nên bản cũ vẫn chạy được với database mới. `compose.yaml` và `Caddyfile` không nằm trong image; nếu chúng cũng đổi thì chép lại bằng `git archive <commit cũ>`. Cần cả database cũ thì khôi phục file trong `before-migration/`, và mọi thay đổi sau lúc đó sẽ không còn trên web.
+
+## Sao lưu và khôi phục
+
+Mỗi bản là một thư mục gồm database, ảnh đã duyệt, ảnh bài viết và ảnh chờ duyệt. App đang chạy vẫn sao lưu được. Lệnh giữ 14 bản mới nhất; nếu database hỏng, trống hoặc thiếu ảnh thì nó báo lỗi và không xoá bản cũ nào.
+
+| Việc | Máy nhà | NAS |
+|---|---|---|
+| Sao lưu | `npm run backup` | `docker compose run --rm -T app npm run backup` |
+| Khôi phục, sau khi tắt app | `npm run restore -- backups/<tên bản>` | `docker compose run --rm app npm run restore -- /backups/<tên bản>` |
+
+Trên NAS, tắt app bằng `docker compose stop app` và bật lại bằng `docker compose up -d`.
+
+Dữ liệu trước khi khôi phục được chuyển vào `data/before-restore/`, không bị xoá. Muốn lấy lại thì khôi phục từ chính thư mục đó; trong container nó là `/data/before-restore/<tên>`. Trỏ vào một file `.sqlite` thì chỉ database được thay.
+
+Lịch mỗi đêm, thêm vào crontab của tài khoản uid 1000 trên NAS (chưa thử). Đặt trước lịch sao lưu 05:00 sẵn có, và cho lịch đó chép cả `/opt/docker/vozkeebs/backups`:
+
+```
+30 4 * * * cd /opt/docker/vozkeebs && docker compose run --rm -T app npm run --silent backup >> backups/backup.log 2>&1
+```
+
+- `.env` không nằm trong bản sao lưu, hãy giữ riêng một bản.
+- Mục của crawler được nhập sau bản sao lưu sẽ mất khỏi hàng chờ khi khôi phục, vì app xoá chúng khỏi outbox sau khi nhập.
+- Các bản dùng chung file ảnh bằng hard link. Chép sang ổ khác bằng `rsync` thì thêm `-H` để không nặng gấp nhiều lần.
+
 ## Quản trị
 
 Trang quản trị nằm ở `/admin`. Cloudflare Access hỏi đăng nhập ở ngoài, và app tự kiểm tra lại token của Access ở mọi request, nên gọi thẳng vào app trong mạng nhà cũng không vào được.
 
-### Trên máy dev
-
-```sh
-DEV_ADMIN_EMAIL=ban@example.com npm run dev
-```
-
-Biến này bỏ qua đăng nhập và ghi email đó vào nhật ký. `npm start` thấy nó thì không khởi động.
-
 ### Tạo Access application
 
-Cần có domain đã đưa vào Cloudflare. Tên mục trên dashboard có thể thay đổi theo thời gian.
+Cần có domain đã đưa vào Cloudflare. Các bước này chưa thử trên Cloudflare thật, và tên mục trên dashboard có thể thay đổi theo thời gian.
 
 1. Mở Cloudflare Zero Trust. Lần đầu sẽ được hỏi tên team; địa chỉ team là `<tên team>.cloudflareaccess.com`.
 2. Trong phần cài đặt đăng nhập, bật **One-time PIN** để người được mời đăng nhập bằng mã gửi qua email.
 3. Vào **Access > Applications**, thêm một application loại **Self-hosted**:
    - Hostname là domain của web, path là `admin`. Access chặn cả `/admin` và mọi đường dẫn bên dưới.
+   - Thêm hostname thứ hai trong cùng application: cùng domain, path là `admin.data`. Nút ở hàng chờ gửi tới đường dẫn này; nếu Access không phủ nó thì request không có token và app trả 403.
    - Session duration: 24 giờ.
    - Cách đăng nhập: chỉ chọn One-time PIN.
 4. Thêm một policy với action **Allow**, phần Include chọn **Emails** rồi điền email từng người được mời. Đừng chọn Everyone: khi đó ai có email cũng vào được.
 5. Lưu, mở lại application và chép **Application Audience (AUD) Tag**.
-6. Đặt ba biến cho app rồi khởi động lại:
+6. Đặt ba biến trong `.env` rồi chạy `docker compose up -d`:
 
 | Biến | Giá trị |
 |---|---|
@@ -32,12 +136,13 @@ Cần có domain đã đưa vào Cloudflare. Tên mục trên dashboard có th�
 | `ACCESS_AUD` | AUD Tag ở bước 5 |
 | `SITE_URL` | Địa chỉ web, ví dụ `https://vozkeebs.example` |
 
-Thiếu hoặc sai một trong hai biến `ACCESS_*` thì `/admin` trả 403 cho tất cả mọi người. Thiếu `SITE_URL` thì xem được nhưng không lưu được.
+Thiếu hoặc sai một trong hai biến `ACCESS_*` thì `/admin` trả 403 cho tất cả mọi người. Thiếu `SITE_URL` thì Compose không chạy.
 
 Kiểm tra sau khi làm xong:
 
 - Mở `/admin` trong cửa sổ ẩn danh phải ra trang đăng nhập của Cloudflare.
-- Từ một máy có quyền gọi thẳng vào app, `curl -i http://<địa chỉ app>:5290/admin` phải trả 403.
+- Trên NAS, `curl -I http://127.0.0.1:5291/admin` phải trả 403.
+- Đăng nhập rồi bấm "Bỏ qua" một mục ở hàng chờ. Báo lỗi 403 thì xem lại path `admin.data`.
 
 ### Thêm hoặc bớt admin
 
@@ -45,7 +150,7 @@ Sửa danh sách email trong policy ở bước 4, không phải khởi động 
 
 ## Form gửi ảnh và báo giá
 
-Form ở `/gui` do app trả lời, không nằm trong bản tĩnh, nên Caddy phải chuyển `/gui` và `/gui.data` vào app. Trên máy dev không cần đặt gì: app dùng key thử của Turnstile. Muốn nhận giá bằng VND thì nhập tỷ giá ở `/admin/ty-gia`.
+Form ở `/gui` do app trả lời, không nằm trong bản tĩnh. Trên máy dev không cần đặt gì: app dùng key thử của Turnstile. Muốn nhận giá bằng VND thì nhập tỷ giá ở `/admin/ty-gia`.
 
 Production cần các biến dưới đây, cùng `SITE_URL`. Thiếu một biến bắt buộc hoặc dùng key thử thì `/gui` báo tạm ngừng nhận, phần còn lại của web vẫn chạy; lý do có trong log.
 
@@ -53,20 +158,14 @@ Production cần các biến dưới đây, cùng `SITE_URL`. Thiếu một bi�
 |---|---|
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Tạo widget trong mục Turnstile trên Cloudflare, chế độ Managed, hostname là domain của web |
 | `IP_HASH_KEY` | Ít nhất 32 ký tự, tạo bằng `openssl rand -hex 32`. Dùng để băm IP khi đếm 10 lần gửi mỗi ngày. Đổi khoá thì số lần đã đếm trong ngày tính lại từ đầu |
-| `TRUSTED_PROXIES` | Địa chỉ của Caddy theo phía app nhìn thấy, ví dụ `172.18.0.5`. Nhiều mục cách nhau bằng dấu phẩy, nhận cả dải như `172.18.0.0/16`. Mặc định trống |
 
-Request đi qua Cloudflare Tunnel, Caddy rồi mới tới app, nên app chỉ thấy địa chỉ của Caddy. IP người gửi nằm trong header `CF-Connecting-IP`, và app chỉ đọc header này khi kết nối đến từ `TRUSTED_PROXIES`.
-
-- Để trống `TRUSTED_PROXIES` thì mọi người dùng chung 10 lần gửi mỗi ngày.
-- Đừng khai cả mạng nhà: máy nào trong dải đó cũng tự viết được header để né giới hạn.
-- Caddy chuyển nguyên header nó nhận được. Nếu có đường vào Caddy mà không qua tunnel, hãy cho Caddy xoá header trên đường đó:
-
-```
-@khong_qua_tunnel not remote_ip <địa chỉ của cloudflared>
-request_header @khong_qua_tunnel -CF-Connecting-IP
-```
+App chỉ đọc IP người gửi từ header `CF-Connecting-IP` khi kết nối đến từ `TRUSTED_PROXIES`. `compose.yaml` đã đặt biến này là địa chỉ của Caddy, còn Caddy xoá header đó nếu request không đến từ cloudflared. Đừng khai cả dải mạng: máy nào trong dải cũng tự viết được header để né giới hạn.
 
 Ảnh chờ duyệt nằm ở `data/pending-images`. App tự xoá ảnh quá 60 ngày chưa duyệt và IP đã băm sau 7 ngày.
+
+### Khi có người yêu cầu gỡ ảnh
+
+Gỡ ảnh ở trang sửa trong `/admin`, khoảng 10 giây sau ảnh biến mất khỏi web. File ảnh được cache một năm, nên cần xoá thêm cache của URL `/anh/...` đó trong Cloudflare (Purge cache, chưa thử). Muốn xoá hẳn thì xoá file trong `data/images` hoặc `data/article-images`; các bản sao lưu còn giữ ảnh thêm tối đa 14 bản.
 
 ## Crawler IC/GB
 
@@ -98,7 +197,7 @@ Key DeepSeek nằm trong `.env` cạnh `compose.yaml`, quyền 600, một dòng 
 
 Lệnh này không xoá gì trên NAS và chạy lại không tạo mục trùng. Crawler tự xoá mục quá 90 ngày, nên mục không được kéo về trước đó sẽ mất.
 
-Khi app chạy cùng máy với crawler thì đặt `OUTBOX_DIR` trỏ vào `data/outbox` của crawler, và cho app quyền ghi ở đó.
+Khi web đã chạy trên NAS thì không cần lệnh này nữa: app ở đó tự đọc outbox qua `HOST_OUTBOX_DIR`.
 
 ### Khi hàng chờ cảnh báo
 

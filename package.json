@@ -14,6 +14,8 @@
     "typecheck": "react-router typegen && tsc",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.ts",
+    "backup": "node scripts/backup.ts",
+    "restore": "node scripts/restore.ts",
     "seed": "node scripts/seed.ts",
     "articles:import": "node scripts/import-articles.ts",
     "sheet:diff": "node scripts/sheet-diff.ts",

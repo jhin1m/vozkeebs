@@ -1,0 +1,17 @@
+# Chỉ đưa vào image những gì liệt kê ở đây. Dữ liệu, bí mật và bản xuất không bao giờ vào image.
+*
+!app
+!content
+!migrations
+!public
+!scripts
+!seed
+!package.json
+!package-lock.json
+!react-router.config.ts
+!server.ts
+!tsconfig.json
+!vite.config.ts
+**/*.test.ts
+**/.DS_Store
+**/.env*
