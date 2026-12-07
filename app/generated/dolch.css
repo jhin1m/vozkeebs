@@ -163,6 +163,7 @@
     --color-background-surface: #d9dbda;
     --color-background-card: #e6e8e7;
     --color-background-muted: #b2b5b5;
+    --color-background-popover: #e6e8e7;
     --color-text-primary: #1e2124;
     --color-text-secondary: #41474d;
     --color-border: #9da2a3;
@@ -171,14 +172,15 @@
     --color-accent: #a8232b;
     --color-on-accent: #ffffff;
     --color-text-accent: #8d1a22;
+    --color-error-muted: #ecd6d6;
+    --color-on-error-muted: #8d1a22;
+    --color-text-error: #8d1a22;
     --color-text-info: light-dark(#075AC7, #075AC7);
     --color-text-success: light-dark(#196E25, #196E25);
     --color-text-warning: light-dark(#795B0F, #765C01);
-    --color-text-error: light-dark(#C0062D, #BE0E31);
     --color-on-info-muted: light-dark(#054DAD, #004AA9);
     --color-on-success-muted: light-dark(#006016, #105C1C);
     --color-on-warning-muted: light-dark(#725402, #6B540A);
-    --color-on-error-muted: light-dark(#981326, #971629);
     --color-icon-info: var(--color-text-info);
     --color-icon-success: var(--color-text-success);
     --color-icon-warning: var(--color-text-warning);

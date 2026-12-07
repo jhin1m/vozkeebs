@@ -6,3 +6,4 @@ export const layoutLabel: Record<Layout, string> = {
 };
 
 export const layoutDrawingUrl = (layout: Layout) => `/layouts/${layout.toLowerCase()}.svg`;
+export const layoutShareImageUrl = (layout: Layout) => `/layouts/${layout.toLowerCase()}-share.png`;

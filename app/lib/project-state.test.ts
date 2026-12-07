@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {daysBetween, type ProjectDates, projectState, projectStateText, sortProjects, vietnamToday} from './project-state.ts';
+import {daysBetween, type ProjectDates, projectProgress, projectState, projectStateText, sortProjects, vietnamToday} from './project-state.ts';
 
 const gb = (over: Partial<ProjectDates> = {}): ProjectDates => ({kind: 'GB', stage: 'auto', opensOn: '2026-11-09', closesOn: '2026-12-09', ...over});
 
@@ -43,4 +43,17 @@ test('xếp đang mở trước, gần đóng nhất lên đầu', () => {
   const list = [gb({closesOn: '2026-12-01'}), gb({kind: 'IC', opensOn: null, closesOn: null}), gb({closesOn: '2026-12-25'}), gb({opensOn: '2026-12-20', closesOn: '2027-01-20'}), gb()];
   expect(sortProjects(list, '2026-12-08').map(p => projectState(p, '2026-12-08'))).toEqual(['open', 'open', 'soon', 'ic', 'closed']);
   expect(sortProjects(list, '2026-12-08')[0]?.closesOn).toBe('2026-12-09');
+});
+
+test('phần thời gian đã qua của GB', () => {
+  expect(projectProgress(gb(), '2026-11-01')).toBe(0);
+  expect(projectProgress(gb(), '2026-11-24')).toBe(0.5);
+  expect(projectProgress(gb(), '2026-12-09')).toBe(1);
+  expect(projectProgress(gb(), '2026-12-10')).toBeNull();
+  expect(projectProgress(gb({closesOn: null}), '2026-11-24')).toBeNull();
+});
+
+test('trong nhóm đã đóng, mục vừa đóng lên đầu', () => {
+  const closed = ['2026-11-13', '2026-12-06', '2026-11-28'].map(closesOn => gb({opensOn: '2026-10-01', closesOn}));
+  expect(sortProjects(closed, '2026-12-08').map(p => p.closesOn)).toEqual(['2026-12-06', '2026-11-28', '2026-11-13']);
 });

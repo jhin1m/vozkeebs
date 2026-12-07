@@ -1,4 +1,5 @@
 import {and, asc, eq, isNotNull} from 'drizzle-orm';
+import type {BoardSummary} from '../lib/board-summary.ts';
 import {priceChange, toRange} from '../lib/price.ts';
 import type {Db} from './client.ts';
 import {boards, images, pricePoints} from './schema.ts';
@@ -20,6 +21,11 @@ export const listBoards = (db: Db) => {
   return db.select().from(boards).where(eq(boards.isHidden, false)).orderBy(asc(boards.id)).all()
     .map(board => ({...withPrices(board), cover: covers.get(board.id) ?? null}));
 };
+
+/** Danh sách cho trang Phím, Bảng giá và `/api/boards.json`: phím có ảnh lên trước. */
+export const listBoardSummaries = (db: Db): BoardSummary[] => listBoards(db)
+  .map(({slug, name, maker, layout, mounting, retail, market, cover}) => ({slug, name, maker, layout, mounting, retail, market, cover: cover?.smallFile ?? null}))
+  .sort((a, b) => Number(!a.cover) - Number(!b.cover));
 
 export const findBoard = (db: Db, slug: string) => {
   const board = db.select().from(boards).where(and(eq(boards.slug, slug), eq(boards.isHidden, false))).get();

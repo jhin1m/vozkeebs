@@ -1,0 +1,30 @@
+import {Link} from 'react-router';
+import {dayMonth} from '../lib/date-text';
+import {projectPath} from '../lib/links';
+import {categoryLabel} from '../lib/project-labels';
+import {type ProjectCategory, type ProjectDates, projectProgress, projectState, projectStateText} from '../lib/project-state';
+import {Cover} from './photo';
+
+export interface ProjectSummary extends ProjectDates { topicId: number; category: ProjectCategory; name: string; summary: string; cover: string | null }
+
+/** Thời gian đã qua, vẽ bằng 12 phím F. */
+export function ProgressRow({project, today}: {project: ProjectDates; today: string}) {
+  const progress = projectProgress(project, today);
+  if (progress === null) return null;
+  return <div className="frow" aria-hidden="true">{Array.from({length: 12}, (_, i) => <i key={i} className={i < Math.round(progress * 12) ? 'on' : undefined} />)}</div>;
+}
+
+export function ProjectCard({project: p, today}: {project: ProjectSummary; today: string}) {
+  const dates = [p.opensOn, p.closesOn].filter(d => d !== null).map(dayMonth).join(' – ');
+  return (
+    <article className={`s-${projectState(p, today)}`}>
+      <Cover file={p.cover} alt="" layout="TKL" />
+      <div>
+        <h3><Link to={projectPath(p.topicId)}>{p.name}</Link></h3>
+        <p>{p.summary}</p>
+        <p className="gb-state"><b>{projectStateText(p, today)}</b><span>{p.kind}, {categoryLabel[p.category].toLowerCase()}{dates && `, ${dates}`}</span></p>
+        <ProgressRow project={p} today={today} />
+      </div>
+    </article>
+  );
+}

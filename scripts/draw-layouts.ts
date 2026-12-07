@@ -1,7 +1,8 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {basename} from 'node:path';
+import sharp from 'sharp';
 import {HALF_TRANSFORM, KEY_COLORS, type Key, keyRects, KEYS, keyTone, type KeyTone, viewBox} from '../app/lib/keyboard-keys.ts';
-import {layoutDrawingUrl, LAYOUTS} from '../app/lib/layouts.ts';
+import {layoutDrawingUrl, LAYOUTS, layoutShareImageUrl} from '../app/lib/layouts.ts';
 
 /** Gộp các phím cùng màu thành một path cho file nhỏ. */
 const path = (keys: Key[], part: 'base' | 'top') => keys.map(k => {
@@ -25,6 +26,10 @@ for (const layout of LAYOUTS) {
   }).join('');
   const file = `public/layouts/${basename(layoutDrawingUrl(layout))}`;
   const [, , width, height] = viewBox(layout).split(' ');
-  writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox(layout)}">${draw(keys.filter(k => !k.half))}${halves}</svg>\n`);
-  console.log(file);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox(layout)}">${draw(keys.filter(k => !k.half))}${halves}</svg>\n`;
+  writeFileSync(file, svg);
+  const shareFile = `public/layouts/${basename(layoutShareImageUrl(layout))}`;
+  const drawing = await sharp(Buffer.from(svg), {density: 144}).resize({width: 960}).toBuffer();
+  await sharp({create: {width: 1200, height: 630, channels: 3, background: '#c3c5c4'}}).composite([{input: drawing}]).png({palette: true}).toFile(shareFile);
+  console.log(file, shareFile);
 }

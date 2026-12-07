@@ -49,9 +49,19 @@ export const projectStateText = (p: ProjectDates, today: string) => {
   }
 };
 
-const ORDER: ProjectState[] = ['open', 'soon', 'ic', 'closed', 'producing', 'shipped', 'cancelled'];
-/** Đang mở trước, trong cùng trạng thái thì ngày gần nhất trước, chưa có ngày xuống cuối. */
-export const sortProjects = <T extends ProjectDates>(projects: T[], today: string): T[] =>
-  projects.toSorted((a, b) =>
-    ORDER.indexOf(projectState(a, today)) - ORDER.indexOf(projectState(b, today))
-    || (a.closesOn ?? a.opensOn ?? '9').localeCompare(b.closesOn ?? b.opensOn ?? '9'));
+/** Thứ tự hiện trên trang IC / GB. */
+export const STATE_ORDER: ProjectState[] = ['open', 'soon', 'ic', 'closed', 'producing', 'shipped', 'cancelled'];
+/** Đang mở trước, trong cùng trạng thái thì ngày gần hôm nay nhất trước, chưa có ngày xuống cuối. */
+export const sortProjects = <T extends ProjectDates>(projects: T[], today: string): T[] => {
+  const order = (p: T) => STATE_ORDER.indexOf(projectState(p, today));
+  const distance = (p: T) => { const date = p.closesOn ?? p.opensOn; return date ? Math.abs(daysBetween(today, date)) : 1e9; };
+  return projects.toSorted((a, b) => order(a) - order(b) || distance(a) - distance(b));
+};
+
+/** GB đang chạy được mấy phần, từ 0 đến 1. Thiếu ngày hoặc không còn chạy thì null. */
+export const projectProgress = (p: ProjectDates, today: string) => {
+  const state = projectState(p, today);
+  if (!p.opensOn || !p.closesOn || (state !== 'open' && state !== 'soon')) return null;
+  const total = daysBetween(p.opensOn, p.closesOn);
+  return total > 0 ? Math.min(1, Math.max(0, daysBetween(p.opensOn, today) / total)) : null;
+};

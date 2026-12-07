@@ -86,6 +86,7 @@ export const dolchTheme = {
     "--color-background-surface": "#d9dbda",
     "--color-background-card": "#e6e8e7",
     "--color-background-muted": "#b2b5b5",
+    "--color-background-popover": "#e6e8e7",
     "--color-text-primary": "#1e2124",
     "--color-text-secondary": "#41474d",
     "--color-border": "#9da2a3",
@@ -93,7 +94,10 @@ export const dolchTheme = {
     "--color-border-control": "#5b646c",
     "--color-accent": "#a8232b",
     "--color-on-accent": "#ffffff",
-    "--color-text-accent": "#8d1a22"
+    "--color-text-accent": "#8d1a22",
+    "--color-error-muted": "#ecd6d6",
+    "--color-on-error-muted": "#8d1a22",
+    "--color-text-error": "#8d1a22"
   },
   components: {
     "heading": {

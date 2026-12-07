@@ -12,15 +12,17 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {LinkProvider} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {Theme} from '@astryxdesign/core/theme';
-import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {VStack} from '@astryxdesign/core/VStack';
 import type {ReactNode} from 'react';
-import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration} from 'react-router';
+import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation} from 'react-router';
 import type {Route} from './+types/root';
 import {RouterLink} from './components/router-link';
 import {dolchTheme} from './generated/dolch';
+import {NOT_FOUND_PATH} from './lib/links';
 
 export function Layout({children}: {children: ReactNode}) {
+  // Server tĩnh trả 404.html ở mọi đường dẫn lạ, nên script sẽ thấy URL khác với lúc xuất và vẽ sai trang.
+  const hasScripts = useLocation().pathname !== NOT_FOUND_PATH;
   // Theme tự gắn hai thuộc tính này khi JavaScript chạy; ghi sẵn để máy đang ở chế độ tối không thấy nền đen lúc đầu.
   return (
     <html lang="vi" data-theme="light" data-astryx-theme={dolchTheme.name}>
@@ -34,12 +36,10 @@ export function Layout({children}: {children: ReactNode}) {
       <body>
         <LinkProvider component={RouterLink}>
           <Theme theme={dolchTheme} mode="light">
-            <TopNav label="Chính" heading={<TopNavHeading heading="vozkeebs" headingHref="/" />} />
             {children}
           </Theme>
         </LinkProvider>
-        <ScrollRestoration />
-        <Scripts />
+        {hasScripts && <><ScrollRestoration /><Scripts /></>}
       </body>
     </html>
   );

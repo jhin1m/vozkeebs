@@ -1,47 +1,67 @@
-import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
-import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
-import {Text} from '@astryxdesign/core/Text';
-import {VStack} from '@astryxdesign/core/VStack';
+import {Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow} from '@astryxdesign/core/Table';
 import {data} from 'react-router';
+import {BoardInfo} from '../components/board-info';
+import {Gallery, toGalleryPhoto} from '../components/photo';
 import {findBoard} from '../db/boards';
 import {getDb} from '../db/client';
-import {imageUrl} from '../lib/image-url';
-import {layoutDrawingUrl, layoutLabel} from '../lib/layouts';
+import type {PRICE_SOURCES} from '../db/schema';
+import {dayMonthYear} from '../lib/date-text';
+import {layoutLabel} from '../lib/layouts';
+import {boardPath} from '../lib/links';
 import {changeText, rangeText} from '../lib/price';
+import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import type {Route} from './+types/board';
 
-export const meta: Route.MetaFunction = ({loaderData}) => [{title: loaderData ? `${loaderData.name} | vozkeebs` : 'Không có phím này | vozkeebs'}];
+export const meta: Route.MetaFunction = ({loaderData}) => seoTags(loaderData?.seo);
 
 export const loader = ({params}: Route.LoaderArgs) => {
   const board = findBoard(getDb(), params.slug);
   if (!board) throw data(null, {status: 404});
-  const {name, maker, layout, mounting, shipYears, notes, retail, market, change, images: [cover]} = board;
+  const {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, change, topicId, images, priceHistory} = board;
+  const prices = [retail && `retail ${rangeText(retail)}`, market && `giá chợ ${rangeText(market)}`, change !== null && `chênh ${changeText(change)}`].filter(Boolean).join(', ');
   return {
-    name, maker, layout, mounting, shipYears, notes, retail, market, change,
-    cover: cover ? {file: cover.largeFile, width: cover.width, height: cover.height, author: cover.author, sourceUrl: cover.sourceUrl} : null,
+    board: {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, topicId, photos: images.map(toGalleryPhoto)},
+    priceHistory: priceHistory.map(p => ({id: p.id, date: p.observedOn, market: rangeText([p.marketMin, p.marketMax]), source: p.source, url: p.evidenceUrl})).reverse(),
+    seo: {
+      title: `${name} của ${maker}`,
+      description: `Phím ${layoutLabel[layout]}, ${prices || 'chưa có giá'}. Mounting: ${mounting ?? 'chưa rõ'}.`,
+      url: siteUrl(boardPath(slug)),
+      image: images[0] ? photoForShare(images[0]) : drawingForShare(layout),
+    },
   };
 };
 
-export default function BoardPage({loaderData: b}: Route.ComponentProps) {
+const sourceLabel: Record<(typeof PRICE_SOURCES)[number], string> = {sheet: 'Sheet Endgame', submission: 'Người xem gửi', admin: 'Admin cập nhật'};
+
+function PriceHistory({points}: {points: Route.ComponentProps['loaderData']['priceHistory']}) {
   return (
-    <VStack as="main" gap={4} padding={4} maxWidth={960}>
-      <Link href="/">Tất cả phím</Link>
-      <Heading level={1}>{b.name}</Heading>
-      <Text>{b.maker}</Text>
-      {b.cover
-        ? <img src={imageUrl(b.cover.file)} width={b.cover.width} height={b.cover.height} alt={`${b.name} của ${b.maker}`} style={{maxWidth: '100%', height: 'auto'}} />
-        : <img src={layoutDrawingUrl(b.layout)} alt={`Hình vẽ layout ${layoutLabel[b.layout]}`} style={{maxWidth: '100%', height: 'auto'}} />}
-      {b.cover?.sourceUrl && <Text>Ảnh của {b.cover.author ?? 'designer'}. <Link href={b.cover.sourceUrl} isExternalLink newTabLabel="(mở tab mới)">Xem topic gốc</Link></Text>}
-      <MetadataList>
-        <MetadataListItem label="Retail">{rangeText(b.retail)}</MetadataListItem>
-        <MetadataListItem label="Giá chợ">{rangeText(b.market)}</MetadataListItem>
-        <MetadataListItem label="Chênh">{changeText(b.change)}</MetadataListItem>
-        <MetadataListItem label="Layout">{layoutLabel[b.layout]}</MetadataListItem>
-        <MetadataListItem label="Mounting">{b.mounting ?? 'Chưa rõ'}</MetadataListItem>
-        <MetadataListItem label="Trả hàng">{b.shipYears ?? 'Chưa rõ'}</MetadataListItem>
-      </MetadataList>
-      {b.notes.map(note => <Text key={note}>{note}</Text>)}
-    </VStack>
+    <section className="history">
+      <h2>Lịch sử giá chợ</h2>
+      <div className="panel pt">
+        <Table density="compact">
+          <TableHeader><TableRow><TableHeaderCell className="num">Ngày</TableHeaderCell><TableHeaderCell className="num">Giá chợ</TableHeaderCell><TableHeaderCell>Nguồn</TableHeaderCell></TableRow></TableHeader>
+          <TableBody>{points.map(p => (
+            <TableRow key={p.id}>
+              <TableCell className="num">{dayMonthYear(p.date)}</TableCell>
+              <TableCell className="num">{p.market}</TableCell>
+              <TableCell>{p.url ? <Link href={p.url} isExternalLink newTabLabel="(mở tab mới)">{sourceLabel[p.source]}</Link> : sourceLabel[p.source]}</TableCell>
+            </TableRow>))}</TableBody>
+        </Table>
+      </div>
+    </section>
+  );
+}
+
+export default function BoardPage({loaderData: {board, priceHistory}}: Route.ComponentProps) {
+  return (
+    <main className="wide">
+      <p className="back"><Link href="/">Tất cả phím</Link></p>
+      <article className="board">
+        <Gallery key={board.slug} photos={board.photos} name={board.name} layout={board.layout} topicId={board.topicId} />
+        <div className="board-side"><BoardInfo board={board} heading="h1" /></div>
+      </article>
+      {priceHistory.length > 1 && <PriceHistory points={priceHistory} />}
+    </main>
   );
 }

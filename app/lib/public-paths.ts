@@ -1,17 +1,19 @@
 import {eq, isNotNull, or} from 'drizzle-orm';
 import type {Db} from '../db/client.ts';
+import {listProjects} from '../db/projects.ts';
 import {articles, boards, images} from '../db/schema.ts';
+import {boardPath, BOARDS_JSON, NOT_FOUND_PATH, projectPath} from './links.ts';
 
-/**
- * Mọi đường dẫn được xuất ra bản tĩnh. Thêm trang công khai thì thêm một dòng ở đây.
- * Đường dẫn có đuôi (`/api/boards.json`, `/sitemap.xml`) được ghi nguyên; còn lại là trang, gồm HTML và dữ liệu chuyển trang.
- */
-const SOURCES: ((db: Db) => string[])[] = [
-  () => ['/'],
-  db => db.select({slug: boards.slug}).from(boards).where(eq(boards.isHidden, false)).all().map(b => `/phim/${b.slug}`),
+/** Trang cho người xem, cũng là nội dung sitemap. Thêm trang công khai thì thêm một dòng ở đây. */
+const PAGES: ((db: Db) => string[])[] = [
+  () => ['/', '/bang-gia', '/ic-gb'],
+  db => db.select({slug: boards.slug}).from(boards).where(eq(boards.isHidden, false)).all().map(b => boardPath(b.slug)),
+  db => listProjects(db).map(p => projectPath(p.topicId)),
 ];
+export const publicPagePaths = (db: Db) => PAGES.flatMap(source => source(db));
 
-export const publicPaths = (db: Db) => SOURCES.flatMap(source => source(db));
+/** Mọi đường dẫn được xuất ra bản tĩnh. Có đuôi thì ghi nguyên; còn lại là trang, gồm HTML và dữ liệu chuyển trang. */
+export const publicPaths = (db: Db) => [...publicPagePaths(db), BOARDS_JSON, '/sitemap.xml', '/robots.txt', NOT_FOUND_PATH];
 
 /** Ảnh của phím đang ẩn và bài nháp không ra bản tĩnh. */
 export const publicImageFiles = (db: Db) => {
