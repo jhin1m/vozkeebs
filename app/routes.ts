@@ -13,4 +13,15 @@ export default [
   route('api/boards.json', 'routes/api.boards.ts'),
   route('sitemap.xml', 'routes/sitemap.ts'),
   route('robots.txt', 'routes/robots.ts'),
+
+  // Mọi trang quản trị nằm trong route này: middleware của nó kiểm tra đăng nhập cho cả nhánh.
+  route('admin', 'routes/admin/layout.tsx', [
+    index('routes/admin/queue.tsx'),
+    route('phim', 'routes/admin/boards.tsx'),
+    route('phim/:id', 'routes/admin/board-edit.tsx'),
+    route('ic-gb', 'routes/admin/projects.tsx'),
+    route('ic-gb/:id', 'routes/admin/project-edit.tsx'),
+    route('nhat-ky', 'routes/admin/log.tsx'),
+    route('anh/:file', 'routes/admin/image.ts'),
+  ]),
 ] satisfies RouteConfig;

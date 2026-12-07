@@ -1,0 +1,61 @@
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-6);
+  padding: var(--spacing-3) max(var(--spacing-4), (100% - 1200px) / 2 + var(--spacing-4)) 0;
+  background: var(--color-background-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.admin-header nav { min-width: 0; }
+@media (max-width: 719px) {
+  /* Bốn mục vừa đúng một hàng trên điện thoại khi thanh mục chạm hai mép màn hình. */
+  .admin-header nav { flex: 1 0 100%; margin-inline: calc(-1 * var(--spacing-3)); }
+}
+.admin-main { display: block; max-width: 1200px; margin-inline: auto; padding: var(--spacing-4); }
+.admin-footer { max-width: 1200px; margin-inline: auto; padding: var(--spacing-6) var(--spacing-4); }
+.admin-footer > * { display: block; }
+
+.admin-notice { position: sticky; top: var(--spacing-2); z-index: 2; }
+.admin-notice:empty { display: none; }
+
+.admin-columns { display: grid; gap: var(--spacing-8); }
+.admin-form-grid, .admin-compare, .admin-photos, .admin-prices { list-style: none; margin: 0; padding: 0; }
+.admin-form-grid { display: grid; gap: var(--spacing-4); align-items: start; }
+.admin-form-grid > li { min-width: 0; }
+
+.admin-compare { display: grid; gap: var(--spacing-4); }
+.admin-compare > li { display: grid; gap: var(--spacing-2); min-width: 0; }
+.admin-current { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-current > span { display: block; color: var(--color-text-secondary); }
+.admin-evidence { margin: var(--spacing-2) 0 0; padding-inline-start: var(--spacing-3); border-inline-start: 2px solid var(--color-border-emphasized); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+
+.admin-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--spacing-3); margin: 0; padding: 0; border: 0; }
+.admin-choices legend { padding: 0 0 var(--spacing-2); font-weight: 800; }
+.admin-choices label { display: grid; gap: var(--spacing-1); cursor: pointer; align-content: start; min-height: 44px; }
+.admin-choices .admin-choice-none { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--spacing-2); }
+.admin-choices img, .admin-photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-element); background: var(--color-background-muted); }
+.admin-choices label:has(input:checked) img { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.admin-choices input { width: 20px; height: 20px; vertical-align: middle; accent-color: var(--color-accent); }
+
+.admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--spacing-4); }
+.admin-photos > li { display: grid; gap: var(--spacing-2); align-content: start; min-width: 0; }
+.admin-photo-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-1); }
+
+.admin-prices > li { display: grid; grid-template-columns: 7em 1fr auto; gap: var(--spacing-3); padding-block: var(--spacing-2); border-top: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
+
+.admin-changes { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.admin-changes :is(th, td) { padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) 0; text-align: start; vertical-align: top; border-top: 1px solid var(--color-border); white-space: pre-line; overflow-wrap: anywhere; }
+.admin-changes thead th { border-top: 0; color: var(--color-text-secondary); }
+.admin-changes th:first-child { width: 28%; }
+.admin-changes ul { display: flex; flex-wrap: wrap; gap: var(--spacing-1); margin: 0; padding: 0; list-style: none; }
+.admin-changes img { display: block; width: 64px; height: 48px; object-fit: cover; border-radius: var(--radius-inner); }
+
+@media (min-width: 720px) {
+  .admin-form-grid { grid-template-columns: 1fr 1fr; }
+  .admin-form-grid > .is-wide { grid-column: 1 / -1; }
+  .admin-compare > li { grid-template-columns: 1fr 1fr; gap: var(--spacing-6); }
+}
+@media (min-width: 1000px) {
+  .admin-columns { grid-template-columns: 1fr 1fr; align-items: start; }
+}

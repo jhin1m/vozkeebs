@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {existsSync} from 'node:fs';
+import {copyFileSync, existsSync, mkdirSync, renameSync} from 'node:fs';
 import {mkdir, rename, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
@@ -18,4 +18,14 @@ export const storeImage = async (dir: string, large: Buffer, small: Buffer) => {
   await writeOnce(dir, files.largeFile, large);
   await writeOnce(dir, files.smallFile, small);
   return files;
+};
+
+/** Chép một file giữa hai thư mục ảnh. Trả về `false` khi nơi đến đã có sẵn. Chạy đồng bộ để dùng được trong transaction. */
+export const copyImage = (fromDir: string, toDir: string, file: string) => {
+  if (existsSync(join(toDir, file))) return false;
+  mkdirSync(toDir, {recursive: true});
+  const partial = join(toDir, `.${file}.${process.pid}`);
+  copyFileSync(join(fromDir, file), partial);
+  renameSync(partial, join(toDir, file));
+  return true;
 };

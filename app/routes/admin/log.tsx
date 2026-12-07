@@ -1,0 +1,102 @@
+import {Button} from '@astryxdesign/core/Button';
+import {Card} from '@astryxdesign/core/Card';
+import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {Heading} from '@astryxdesign/core/Heading';
+import {Link} from '@astryxdesign/core/Link';
+import {Pagination} from '@astryxdesign/core/Pagination';
+import {Text} from '@astryxdesign/core/Text';
+import {VStack} from '@astryxdesign/core/VStack';
+import {inArray} from 'drizzle-orm';
+import {Form, useNavigation} from 'react-router';
+import {ActionNotice} from '../../components/admin/action-notice';
+import {getDb} from '../../db/client';
+import {boards, projects, reviewItems} from '../../db/schema';
+import {adminContext} from '../../lib/access';
+import {readId, readPage, runAction} from '../../lib/admin-action';
+import {AUDIT_ACTIONS, type AuditAction, listAudit} from '../../lib/audit';
+import {describeChanges} from '../../lib/fields';
+import {adminImageUrl} from '../../lib/image-url';
+import {canRestore, restoreEntry} from '../../lib/restore';
+import {timeText} from '../../lib/time-text';
+import type {Route} from './+types/log';
+
+const PAGE_SIZE = 30;
+
+const readEntityFilter = (url: string) => {
+  const params = new URL(url).searchParams;
+  const type = (['board', 'project'] as const).find(t => t === params.get('loai'));
+  return type ? {type, id: readId(params.get('id'))} : undefined;
+};
+
+export const loader = ({request}: Route.LoaderArgs) => {
+  const db = getDb();
+  const entity = readEntityFilter(request.url);
+  const page = readPage(request.url);
+  const {entries, total} = listAudit(db, {...(entity ? {entity} : {}), limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE});
+  const idsOf = (type: string) => entries.filter(e => e.entityType === type).map(e => e.entityId);
+  const boardNames = new Map(db.select({id: boards.id, name: boards.name}).from(boards).where(inArray(boards.id, idsOf('board'))).all().map(b => [b.id, b.name]));
+  const projectNames = new Map(db.select({id: projects.id, name: projects.name}).from(projects).where(inArray(projects.id, idsOf('project'))).all().map(p => [p.id, p.name]));
+  const subjects = new Map(db.select({id: reviewItems.id, subject: reviewItems.subject}).from(reviewItems).where(inArray(reviewItems.id, idsOf('review'))).all().map(r => [r.id, r.subject]));
+  const targetOf = (type: string, id: number) => {
+    if (type === 'board') return {name: boardNames.get(id) ?? `Phím ${id}`, href: `/admin/phim/${id}`};
+    if (type === 'project') return {name: projectNames.get(id) ?? `IC/GB ${id}`, href: `/admin/ic-gb/${id}`};
+    return {name: `Đề xuất ${subjects.get(id) ?? id}`, href: null};
+  };
+  return {
+    entity: entity ? {...entity, name: targetOf(entity.type, entity.id).name} : null, page, total,
+    entries: entries.map(e => ({
+      id: e.id, actor: e.actor, at: e.createdAt, action: AUDIT_ACTIONS[e.action as AuditAction] ?? e.action,
+      target: targetOf(e.entityType, e.entityId), changes: describeChanges(e.before, e.after), canRestore: canRestore(e),
+      restoreLabel: e.entityType === 'review' ? 'Đưa lại vào hàng chờ' : 'Khôi phục giá trị trước',
+    })),
+  };
+};
+
+export const action = ({request, context}: Route.ActionArgs) => runAction(request, form => {
+  restoreEntry(getDb(), readId(form.get('id')), context.get(adminContext).email);
+  return 'Đã khôi phục. Lần khôi phục này cũng có trong nhật ký.';
+});
+
+const Photos = ({files}: {files: string[] | undefined}) => !!files?.length && (
+  <ul>{files.map(file => <li key={file}><img src={adminImageUrl(file)} alt="" loading="lazy" /></li>)}</ul>
+);
+
+export default function Log({loaderData: {entity, entries, page, total}, actionData}: Route.ComponentProps) {
+  const navigation = useNavigation();
+  const pageUrl = (p: number) => `/admin/nhat-ky?${new URLSearchParams({...(entity ? {loai: entity.type, id: String(entity.id)} : {}), trang: String(p)})}`;
+  return (
+    <VStack gap={4}>
+      <ActionNotice result={actionData} />
+      <Heading level={1}>{entity ? `Nhật ký: ${entity.name}` : 'Nhật ký'}</Heading>
+      {entity && <Link href="/admin/nhat-ky">Xem toàn bộ nhật ký</Link>}
+      {!entries.length && <EmptyState title="Chưa có thay đổi nào" />}
+      {entries.map(entry => (
+        <Card key={entry.id}>
+          <VStack gap={3}>
+            <VStack gap={1}>
+              <Heading level={2}>{entry.target.href ? <Link href={entry.target.href}>{entry.target.name}</Link> : entry.target.name}</Heading>
+              <Text color="secondary">{entry.action}, {entry.actor}, {timeText(entry.at)}</Text>
+            </VStack>
+            {entry.changes.length > 0 && (
+              <table className="admin-changes">
+                <thead><tr><th scope="col">Mục</th><th scope="col">Trước</th><th scope="col">Sau</th></tr></thead>
+                <tbody>
+                  {entry.changes.map(change => (
+                    <tr key={change.label}><th scope="row">{change.label}</th><td>{change.before ?? '–'}<Photos files={change.photos?.before} /></td><td>{change.after ?? '–'}<Photos files={change.photos?.after} /></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {entry.canRestore && (
+              <Form method="post" preventScrollReset>
+                <input type="hidden" name="id" value={entry.id} />
+                <Button type="submit" size="sm" label={entry.restoreLabel} isDisabled={navigation.state !== 'idle'} isLoading={navigation.formData?.get('id') === String(entry.id)} />
+              </Form>
+            )}
+          </VStack>
+        </Card>
+      ))}
+      {total > PAGE_SIZE && <Pagination label="Trang" page={page} totalItems={total} pageSize={PAGE_SIZE} onChange={() => {}} getPageHref={pageUrl} />}
+    </VStack>
+  );
+}

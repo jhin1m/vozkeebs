@@ -12,6 +12,10 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Trang công khai mới cần thêm vào cả `app/routes.ts` (trong `public-layout`) và `app/lib/public-paths.ts`; mục trên thanh điều hướng nằm ở `NAV` trong `app/components/public-frame.tsx`.
 - Bản tĩnh không biết `?...` và có thể được xuất từ hôm trước: bộ lọc đọc bằng `useUrlFilters`, ngày hôm nay bằng `useVietnamToday`, đừng đọc thẳng lúc vẽ.
 - `SITE_URL` là địa chỉ công khai cho sitemap và thẻ chia sẻ (mặc định `http://localhost:5290`). `CONTACT_URL` (`https:` hoặc `mailto:`) là nơi nhận yêu cầu gỡ ảnh ở chân trang. Đổi một trong hai thì phải xuất lại.
+- Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction` để có giới hạn dung lượng. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
+- Ghi phím, IC/GB, giá và ảnh qua `app/lib/edit.ts` hoặc `app/lib/review.ts`: ở đó dữ liệu, mốc giá, nhật ký và lệnh xuất lại trang đi cùng nhau. Nơi khác ghi dữ liệu công khai thì gọi `requestExport()` sau khi ghi xong.
+- Đề xuất vào hàng chờ phải đúng schema trong `app/lib/proposals.ts`, ảnh kèm theo lưu vào `pendingImagesDir`.
+- Component chỉ import giá trị từ module không dùng `node:`; hằng số của module server thì trả qua loader.
 - `site` là symlink tới một bản trong `site-releases/`. Container cần mount thư mục cha chứa cả hai.
 
 <!-- ASTRYX:START -->

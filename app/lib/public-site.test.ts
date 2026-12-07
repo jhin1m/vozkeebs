@@ -30,11 +30,13 @@ beforeAll(async () => {
   const photo = (name: string) => ({largeFile: `${name}-lg.webp`, smallFile: `${name}-sm.webp`, width: 1200, height: 800});
   db.insert(images).values([{boardId: shown!.id, ...photo('anh-hien')}, {boardId: hidden.id, ...photo('bi-mat')}]).run();
   db.insert(projects).values({topicId: 111, kind: 'GB', category: 'keycap', name: 'GMK Đã Duyệt', opensOn: '2026-12-01', closesOn: '2026-12-31'}).run();
-  db.insert(reviewItems).values({kind: 'crawl', subject: 'crawl:999', proposal: {topicId: 999, name: 'GMK Bí Mật', summary: 'bí mật'}}).run();
+  const hiddenProject = db.insert(projects).values({topicId: 999, kind: 'GB', category: 'keycap', name: 'GMK Bí Mật', isHidden: true}).returning().get();
+  db.insert(images).values({projectId: hiddenProject.id, ...photo('gb-bi-mat')}).run();
+  db.insert(reviewItems).values({kind: 'crawl', subject: 'crawl:998', proposal: {topicId: 998, name: 'GMK Bí Mật', summary: 'bí mật'}}).run();
 
   mkdirSync(join(root, 'client'));
   mkdirSync(join(root, 'data/images'));
-  for (const name of ['anh-hien', 'bi-mat']) for (const size of ['lg', 'sm']) writeFileSync(join(root, `data/images/${name}-${size}.webp`), '');
+  for (const name of ['anh-hien', 'bi-mat', 'gb-bi-mat']) for (const size of ['lg', 'sm']) writeFileSync(join(root, `data/images/${name}-${size}.webp`), '');
 
   vite = await createServer({server: {middlewareMode: true, hmr: false, ws: false}, logLevel: 'error'});
   handler = createRequestHandler(await vite.ssrLoadModule('virtual:react-router/server-build') as ServerBuild, 'production');
@@ -51,18 +53,18 @@ afterAll(async () => {
   rmSync(root, {recursive: true, force: true});
 });
 
-test('phím đang ẩn và IC/GB chưa duyệt không có trong bất cứ file nào', () => {
+test('phím, IC/GB đang ẩn và IC/GB chưa duyệt không có trong bất cứ file nào', () => {
   const files = readdirSync(join(root, 'site/'), {recursive: true, encoding: 'utf8'});
   const texts = files.filter(f => ['.html', '.data', '.json', '.xml', '.txt'].includes(extname(f)));
   expect(texts).toEqual(expect.arrayContaining(['index.html', 'bang-gia.html', 'ic-gb.html', 'phim/phim-hien.html', 'ic-gb/111.html', 'api/boards.json', 'sitemap.xml', 'robots.txt', '404.html']));
-  expect(files.filter(f => /bi-mat|999/.test(f))).toEqual([]);
-  expect(texts.filter(f => /bí mật|bi-mat|\b999\b/i.test(site(f)))).toEqual([]);
+  expect(files.filter(f => /bi-mat|99[89]/.test(f))).toEqual([]);
+  expect(texts.filter(f => /bí mật|bi-mat|\b99[89]\b/i.test(site(f)))).toEqual([]);
   expect(site('index.html')).toContain('Phím Hiện');
   expect(site('ic-gb.html')).toContain('GMK Đã Duyệt');
 });
 
 test('gọi thẳng vào app cũng không mở được mục chưa công khai', async () => {
-  for (const path of ['/phim/phim-bi-mat', '/phim/phim-bi-mat.data', '/ic-gb/999', '/ic-gb/abc', '/khong-co']) {
+  for (const path of ['/phim/phim-bi-mat', '/phim/phim-bi-mat.data', '/ic-gb/999', '/ic-gb/999.data', '/ic-gb/998', '/ic-gb/abc', '/khong-co']) {
     const response = await handler(new Request(`http://localhost${path}`));
     expect([path, response.status]).toEqual([path, 404]);
     expect(await response.text()).not.toContain('Bí Mật');

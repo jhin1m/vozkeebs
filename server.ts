@@ -2,9 +2,13 @@ import {createRequestHandler} from '@react-router/express';
 import express from 'express';
 import {createServer} from 'node:http';
 import type {ServerBuild} from 'react-router';
+import {assertSafeEnv} from './app/lib/access.ts';
+import {exportApp} from './app/lib/export-app.ts';
+import {createExportScheduler, requestExport, setExportScheduler} from './app/lib/export-scheduler.ts';
 import {IMAGE_BASE} from './app/lib/image-url.ts';
 import {clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
 
+assertSafeEnv();
 const isProduction = process.env.NODE_ENV === 'production';
 const port = Number(process.env.PORT ?? 5290);
 const host = process.env.HOST ?? '127.0.0.1';
@@ -17,7 +21,13 @@ app.use(IMAGE_BASE, express.static(imagesDir, {immutable: true, maxAge: '1y', in
 if (isProduction) {
   app.use('/assets', express.static(`${clientDir}/assets`, {immutable: true, maxAge: '1y'}));
   app.use(express.static(clientDir, {maxAge: '1h', redirect: false}));
-  app.use(createRequestHandler({build: await import(serverBuildFile) as ServerBuild}));
+  const build: ServerBuild = await import(serverBuildFile);
+  // Cloudflare nhận https rồi chuyển vào bằng http, nên React Router tưởng form của chính trang này đến từ nơi khác.
+  const publicHost = process.env.SITE_URL && new URL(process.env.SITE_URL).host;
+  app.use(createRequestHandler({build: {...build, allowedActionOrigins: [...(build.allowedActionOrigins || []), ...(publicHost ? [publicHost] : [])]}}));
+  setExportScheduler(createExportScheduler(() => exportApp(build)));
+  // Bản build mới, hoặc thay đổi chưa kịp xuất trước khi app tắt.
+  requestExport();
 } else {
   const vite = await import('vite');
   // HMR dùng chung cổng với app, không mở thêm cổng riêng.
