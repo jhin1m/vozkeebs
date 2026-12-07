@@ -42,3 +42,42 @@ Kiểm tra sau khi làm xong:
 ### Thêm hoặc bớt admin
 
 Sửa danh sách email trong policy ở bước 4, không phải khởi động lại app. Khi bớt người, thu hồi luôn phiên của họ trong Zero Trust. Token đã cấp vẫn dùng được cho tới khi hết hạn nếu người đó gọi thẳng được vào app, nên đừng đặt session duration quá dài.
+
+## Crawler IC/GB
+
+`crawler/` đọc board 70 và 132 của geekhack 3 giờ một lần, nhờ DeepSeek soạn nháp rồi ghi từng mục vào `outbox/`. App nhập outbox vào hàng chờ khi khởi động và sau đó 5 phút một lần; nhập tay bằng `npm run outbox:import`. Không có gì lên web khi chưa được duyệt.
+
+Crawler chạy trong container `vozkeebs-crawler` trên NAS, thư mục `/opt/docker/vozkeebs-crawler`. Trạng thái và outbox nằm trong `data/` của thư mục đó. Xoá `data/state.sqlite` thì crawler đọc lại mọi topic từ đầu.
+
+| Việc | Lệnh, chạy trên NAS trong thư mục trên |
+|---|---|
+| Xem nhật ký | `docker logs --tail 50 vozkeebs-crawler` |
+| Dừng hẳn | `docker compose stop` |
+| Chạy lại | `docker compose up -d` |
+| Chạy ngay một lượt | `docker exec vozkeebs-crawler python crawl.py --once` |
+
+Cập nhật mã từ máy dev:
+
+```sh
+rsync -a --exclude tests --exclude __pycache__ --exclude .env --exclude data crawler/ nas:/opt/docker/vozkeebs-crawler/
+ssh nas 'cd /opt/docker/vozkeebs-crawler && docker compose up -d --build'
+```
+
+Key DeepSeek nằm trong `.env` cạnh `compose.yaml`, quyền 600, một dòng `DEEPSEEK_API_KEY=...`. Model và số lần gọi tối đa mỗi lượt đặt trong `compose.yaml`.
+
+### Lấy dữ liệu về khi web chưa chạy trên NAS
+
+```sh
+./scripts/pull-outbox.sh
+```
+
+Lệnh này không xoá gì trên NAS và chạy lại không tạo mục trùng. Crawler tự xoá mục quá 90 ngày, nên mục không được kéo về trước đó sẽ mất.
+
+Khi app chạy cùng máy với crawler thì đặt `OUTBOX_DIR` trỏ vào `data/outbox` của crawler, và cho app quyền ghi ở đó.
+
+### Khi hàng chờ cảnh báo
+
+- Thất bại nhiều lần hoặc quá lâu không chạy được: xem nhật ký của container.
+- geekhack trả về 0 topic: thử mở board trên trình duyệt. Nếu vẫn xem được thì trang đã đổi cấu trúc, sửa `crawler/geekhack.py`.
+- DeepSeek lỗi `HTTP 402` là hết tiền, `HTTP 401` là sai key. Sửa xong crawler tự đọc lại các mục còn thiếu.
+- Mục lỗi khi nhập nằm trong `.failed` của outbox, mỗi mục có một file `.txt` ghi lý do. Xoá cả hai rồi kéo lại nếu muốn thử lại.

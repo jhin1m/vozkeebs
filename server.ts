@@ -6,6 +6,7 @@ import {assertSafeEnv} from './app/lib/access.ts';
 import {exportApp} from './app/lib/export-app.ts';
 import {createExportScheduler, requestExport, setExportScheduler} from './app/lib/export-scheduler.ts';
 import {IMAGE_BASE} from './app/lib/image-url.ts';
+import {startOutboxImport} from './app/lib/import-outbox.ts';
 import {clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
 
 assertSafeEnv();
@@ -37,4 +38,7 @@ if (isProduction) {
 }
 
 server.on('error', error => { throw error; });
-server.listen(port, host, () => console.log(`vozkeebs: http://localhost:${port}`));
+server.listen(port, host, () => {
+  console.log(`vozkeebs: http://localhost:${port}`);
+  startOutboxImport();
+});

@@ -16,6 +16,7 @@
     "db:migrate": "node scripts/migrate.ts",
     "seed": "node scripts/seed.ts",
     "sheet:diff": "node scripts/sheet-diff.ts",
+    "outbox:import": "node scripts/import-outbox.ts",
     "layouts": "node scripts/draw-layouts.ts",
     "export": "NODE_ENV=production node scripts/export.ts",
     "serve:site": "node scripts/serve-site.ts"

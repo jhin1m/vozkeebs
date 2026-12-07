@@ -155,7 +155,7 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
 };
 
 /** Xoá ảnh chờ duyệt khi không còn đề xuất đang chờ nào giữ nó: hai người có thể gửi cùng một ảnh. */
-const releasePending = (db: Db, item: ReviewRow, dir: string) => {
+export const releasePending = (db: Db, item: Pick<ReviewRow, 'kind' | 'proposal'>, dir: string) => {
   const files = pendingFiles(item);
   if (!files.length) return;
   const held = new Set(db.select().from(reviewItems).where(and(eq(reviewItems.status, 'pending'), inArray(reviewItems.kind, ['crawl', 'photo']))).all().flatMap(pendingFiles));

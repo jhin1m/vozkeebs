@@ -7,6 +7,8 @@ export const dbFile = join(dataDir, 'vozkeebs.sqlite');
 export const imagesDir = join(dataDir, 'images');
 /** Ảnh chờ duyệt, chỉ admin xem được qua /admin/anh. */
 export const pendingImagesDir = join(dataDir, 'pending-images');
+/** Nơi crawler để mục mới và file trạng thái. Khi chạy cùng máy, trỏ biến này vào `data/outbox` của crawler. */
+export const outboxDir = resolve(process.env.OUTBOX_DIR ?? join(dataDir, 'outbox'));
 
 /** `siteDir` là symlink trỏ vào một bản trong `<siteDir>-releases/`, nên hai đường dẫn phải nằm cùng ổ. */
 export const siteDir = resolve(process.env.SITE_DIR ?? 'site');

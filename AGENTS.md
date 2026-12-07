@@ -13,6 +13,8 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction` để có giới hạn dung lượng. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
 - Ghi phím, IC/GB, giá và ảnh qua `app/lib/edit.ts` hoặc `app/lib/review.ts`: ở đó dữ liệu, mốc giá, nhật ký và lệnh xuất lại trang đi cùng nhau. Nơi khác ghi dữ liệu công khai thì gọi `requestExport()` sau khi ghi xong.
 - Đề xuất vào hàng chờ phải đúng schema trong `app/lib/proposals.ts`, ảnh kèm theo lưu vào `pendingImagesDir`.
+- `crawler/` là chương trình Python riêng, chỉ nói chuyện với app qua thư mục outbox. Kiểm tra: `uv run --no-project --python 3.13 --with-requirements crawler/requirements-dev.txt pytest crawler/tests`. Đổi prompt hoặc model thì chạy lại `crawler/compare_dates.py`. Đổi hình dạng `item.json` thì sửa cả `itemSchema` trong `app/lib/import-outbox.ts`.
+- `app/lib/import-outbox.ts` chỉ được ghi `review_items`, không ghi `projects`.
 - Component chỉ import giá trị từ module không dùng `node:`; hằng số của module server thì trả qua loader.
 - `site` là symlink tới một bản trong `site-releases/`. Container cần mount thư mục cha chứa cả hai.
 
