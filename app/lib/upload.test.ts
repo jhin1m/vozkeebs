@@ -1,9 +1,10 @@
-import {existsSync, mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import sharp from 'sharp';
 import {afterEach, beforeEach, expect, test, vi} from 'vitest';
-import {filesIn, readForm, saveUpload} from './upload.ts';
+import {assertRoom, filesIn, readForm, saveUpload, withForm} from './upload.ts';
+import {MAX_PHOTOS} from './upload-limits.ts';
 
 let dir: string;
 beforeEach(() => {
@@ -12,7 +13,7 @@ beforeEach(() => {
 });
 afterEach(() => { rmSync(dir, {recursive: true, force: true}); vi.restoreAllMocks(); });
 
-const file = (bytes: Buffer | string, name = 'anh.jpg') => new File([bytes as never], name, {type: 'image/jpeg'});
+const file = (bytes: Buffer | string, name = 'anh.jpg') => ({name, bytes: Buffer.from(bytes)});
 const blank = (width: number, height: number) => sharp({create: {width, height, channels: 3, background: '#a8232b'}});
 
 test('ảnh lưu thành WebP 1600 và 600, xoay đúng chiều, không còn EXIF hay GPS', async () => {
@@ -50,6 +51,21 @@ test('ảnh nhẹ nhưng bung ra quá nhiều điểm ảnh bị từ chối', a
   await expect(saveUpload(file(await blank(10, 10).png().toBuffer()), dir)).resolves.toMatchObject({width: 10});
 }, 30_000);
 
+test('ảnh đủ ít điểm ảnh nhưng tốn quá nhiều bộ nhớ khi mở ra bị từ chối', async () => {
+  const deep = await sharp({create: {width: 6000, height: 6000, channels: 4, background: '#a8232b'}}).toColourspace('rgb16').png({progressive: true}).toBuffer();
+  expect(await sharp(deep).metadata()).toMatchObject({channels: 4, depth: 'ushort'});
+  await expect(saveUpload(file(deep), dir)).rejects.toThrow('quá nặng khi mở ra');
+  await expect(saveUpload(file(await blank(7000, 6000).jpeg({progressive: true, chromaSubsampling: '4:4:4'}).toBuffer()), dir)).rejects.toThrow('quá nặng khi mở ra');
+  expect(readdirSync(dir)).toEqual([]);
+}, 30_000);
+
+test('ảnh 48 MP của điện thoại vẫn nhận, kể cả JPEG progressive', async () => {
+  for (const progressive of [false, true]) {
+    const photo = await blank(8064, 6048).jpeg({progressive}).withMetadata({orientation: 6}).toBuffer();
+    expect(await saveUpload(file(photo), dir)).toMatchObject({width: 1200, height: 1600});
+  }
+}, 30_000);
+
 test('file nặng hơn 15 MB bị từ chối', async () => {
   await expect(saveUpload(file(Buffer.alloc(15 * 1024 * 1024 + 1)), dir)).rejects.toThrow('nặng hơn 15 MB');
 });
@@ -65,15 +81,72 @@ test('đọc form dừng ngay khi vượt giới hạn, kể cả khi không kha
   await expect(readForm(declared)).rejects.toMatchObject({status: 413});
 });
 
+const post = (body: BodyInit, type?: string) => new Request('http://localhost/', {method: 'POST', body, ...(type ? {headers: {'Content-Type': type}} : {})});
+
 test('đọc đúng form thường và form có file; form hỏng báo lỗi 400', async () => {
   const body = new FormData();
-  body.set('ten', 'Phím Đồng');
-  body.append('photos', file('abc', 'a.jpg'));
-  body.append('photos', new File([], ''));
-  const form = await readForm(new Request('http://localhost/', {method: 'POST', body}), {images: 1});
-  expect(form.get('ten')).toBe('Phím Đồng');
-  expect(filesIn(form, 'photos').map(f => f.name)).toEqual(['a.jpg']);
-  expect((await readForm(new Request('http://localhost/', {method: 'POST', body: new URLSearchParams({a: '1'})}))).get('a')).toBe('1');
-  await expect(readForm(new Request('http://localhost/', {method: 'POST', body: 'x', headers: {'Content-Type': 'multipart/form-data'}}))).rejects.toMatchObject({status: 400});
-  expect(existsSync(join(dir, 'a.jpg'))).toBe(false);
+  const bytes = Buffer.from([0, 13, 10, 45, 45, 120, 255, 13, 10]);
+  body.set('ten', 'Phím Đồng\r\n--dòng hai');
+  body.set('trong', '');
+  body.append('photos', new File([bytes], 'ảnh "một".jpg', {type: 'image/jpeg'}));
+  body.append('khac', new File(['x'], 'b.jpg'));
+  const form = await readForm(post(body), {images: 1});
+  expect([...form]).toEqual([['ten', 'Phím Đồng\r\n--dòng hai'], ['trong', '']]);
+  expect(filesIn(form, 'photos').map(f => [f.name, f.bytes])).toEqual([['ảnh %22một%22.jpg', bytes]]);
+  expect((await readForm(post(new URLSearchParams({a: 'Đ & 1'})))).get('a')).toBe('Đ & 1');
+
+  const whole = Buffer.from(await post(body, 'multipart/form-data; boundary=x').arrayBuffer());
+  const boundary = whole.toString('latin1', 2, whole.indexOf('\r\n'));
+  const type = `multipart/form-data; boundary=${boundary}`;
+  expect((await readForm(post(whole, type))).get('trong')).toBe('');
+  // Người gửi ngắt kết nối giữa chừng thì phần đã nhận chỉ là một nửa form.
+  for (const length of [0, 1, 20, 90, whole.length - 60, whole.length - boundary.length - 5]) await expect(readForm(post(whole.subarray(0, length), type)), String(length)).rejects.toMatchObject({status: 400});
+  for (const wrong of ['multipart/form-data', 'multipart/form-data; boundary=khac', 'text/plain', 'application/json']) await expect(readForm(post(whole, wrong)), wrong).rejects.toMatchObject({status: 400});
+});
+
+test('75 MB chỉ dành cho ảnh: nhiều ô, ô chữ dài và tên file dài đều bị từ chối', async () => {
+  const limits = {images: MAX_PHOTOS};
+  const type = 'multipart/form-data; boundary=x';
+  const part = (header: string, body = '') => `--x\r\nContent-Disposition: form-data; ${header}\r\n\r\n${body}\r\n`;
+  const heavy = 300 * 1024;
+  await expect(readForm(post('a&'.repeat(heavy / 2), 'application/x-www-form-urlencoded'), limits)).rejects.toMatchObject({status: 413});
+  await expect(readForm(post(`${part('name="a"').repeat(101)}--x--`, type), limits)).rejects.toMatchObject({status: 413});
+  await expect(readForm(post(`${part('name="a"; filename="f"').repeat(101)}--x--`, type), limits)).rejects.toMatchObject({status: 413});
+  await expect(readForm(post(`${part('name="a"', 'x'.repeat(heavy / 2)).repeat(2)}--x--`, type), limits)).rejects.toMatchObject({status: 413});
+  await expect(readForm(post(`${part(`name="a"; filename="${'%0A'.repeat(2000)}"`, 'x')}--x--`, type), limits)).rejects.toMatchObject({status: 400});
+  // Trình duyệt gửi một file rỗng không tên khi không chọn gì.
+  const good = await readForm(post(`${part('name="a"; filename=""')}${part('name="a"; filename="f"', 'x'.repeat(heavy))}--x--`, type), limits);
+  expect([[...good], filesIn(good, 'a').map(f => [f.name, f.bytes.length])]).toEqual([[], [['f', heavy]]]);
+});
+
+test('mỗi lúc chỉ xử lý một form có ảnh; form thường không bị chặn, xong hay lỗi đều trả chỗ', async () => {
+  const limits = {images: MAX_PHOTOS};
+  const big = () => {
+    const body = new FormData();
+    body.append('photos', new File([new Uint8Array(300 * 1024)], 'a.jpg'));
+    return post(body);
+  };
+  const declared = () => new Request('http://localhost/', {method: 'POST', body: big().body, duplex: 'half', headers: {'Content-Type': 'multipart/form-data; boundary=x', 'Content-Length': '400000'}} as RequestInit);
+  const busy = {status: 503, message: expect.stringContaining('Chờ một phút')};
+  for (const outcome of ['xong', 'lỗi']) {
+    let finish!: () => void;
+    const gate = new Promise<void>(done => { finish = done; });
+    const first = withForm(big(), limits, async () => {
+      await gate;
+      if (outcome === 'lỗi') throw new Error(outcome);
+      return outcome;
+    });
+    await expect(withForm(big(), limits, () => 'không tới đây')).rejects.toMatchObject(busy);
+    const refused = declared();
+    expect(() => assertRoom(refused)).toThrow('Chờ một phút');
+    await expect(withForm(refused, limits, () => 'không tới đây')).rejects.toMatchObject(busy);
+    expect(refused.bodyUsed).toBe(false);
+    expect(await withForm(post(new URLSearchParams({a: '1'})), limits, form => form.get('a'))).toBe('1');
+    finish();
+    expect(await first.catch((error: Error) => error.message)).toBe(outcome);
+    expect(() => assertRoom(declared())).not.toThrow();
+  }
+  // Form hỏng cũng trả chỗ.
+  await expect(withForm(declared(), limits, () => null)).rejects.toMatchObject({status: 400});
+  expect(await withForm(big(), limits, () => 'nhận')).toBe('nhận');
 });

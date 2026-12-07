@@ -16,7 +16,7 @@ import {countSubmission, DAILY_LIMIT, ipHashKey} from './rate-limit.ts';
 import {check, pricePointSchema, webUrl} from './records.ts';
 import {enqueueReview, removeUnheldFiles} from './review.ts';
 import {turnstileKeys, verifyTurnstile} from './turnstile.ts';
-import {filesIn, saveUpload} from './upload.ts';
+import {filesIn, saveUpload, type SentForm} from './upload.ts';
 import {MAX_PHOTOS} from './upload-limits.ts';
 import {UserError} from './user-error.ts';
 
@@ -105,7 +105,7 @@ const receivePrice = (db: Db, board: Board, form: FormData) => {
   enqueue(db, 'price', board, {marketMin: usd, marketMax: usd, observedOn, evidenceUrl, ...original}, priceFlags(usd, known));
 };
 
-const receivePhotos = async (db: Db, board: Board, form: FormData, dir: string) => {
+const receivePhotos = async (db: Db, board: Board, form: SentForm, dir: string) => {
   const {author} = check(photoForm, {author: form.get('author'), allowed: form.get('allowed')}, CHECK_FIELDS);
   const files = filesIn(form, 'photos');
   if (!files.length) throw new UserError(CHECK_FIELDS, {fields: {photos: 'Chọn ít nhất một ảnh'}});
@@ -128,7 +128,7 @@ const receivePhotos = async (db: Db, board: Board, form: FormData, dir: string) 
 };
 
 /** Kiểm tra nội dung form rồi đưa vào hàng chờ. Chỉ gọi sau `admitSubmission`. */
-export const receiveSubmission = async (db: Db, form: FormData, dir = pendingImagesDir) => {
+export const receiveSubmission = async (db: Db, form: SentForm, dir = pendingImagesDir) => {
   const slug = form.get('board');
   const board = typeof slug === 'string' && db.select().from(boards).where(and(eq(boards.slug, slug), eq(boards.isHidden, false))).get();
   if (!board) throw new UserError(CHECK_FIELDS, {fields: {board: 'Chọn một phím trong danh sách'}});

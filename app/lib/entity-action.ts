@@ -4,7 +4,7 @@ import {addImages, arrangeImages, type Editable, IMAGE_MOVES, saveEntity} from '
 import {type FieldName, readFields} from './fields.ts';
 import {articleImagesDir, imagesDir} from './paths.ts';
 import {check, webUrl} from './records.ts';
-import {filesIn, saveUpload} from './upload.ts';
+import {filesIn, saveUpload, type SentForm} from './upload.ts';
 import {MAX_PHOTOS} from './upload-limits.ts';
 import {UserError} from './user-error.ts';
 
@@ -18,7 +18,7 @@ const readCredit = (type: Editable, form: FormData) => {
 };
 
 /** Tải ảnh lên, xếp lại và xoá ảnh, giống nhau ở mọi trang sửa. */
-export const editPhotos = async (db: Db, type: Editable, id: number, form: FormData, actor: string): Promise<string> => {
+export const editPhotos = async (db: Db, type: Editable, id: number, form: SentForm, actor: string): Promise<string> => {
   switch (form.get('intent')) {
     case 'upload': {
       const files = filesIn(form, 'photos');
@@ -40,7 +40,7 @@ export const editPhotos = async (db: Db, type: Editable, id: number, form: FormD
 };
 
 /** Các thao tác giống nhau giữa trang sửa phím và trang sửa IC/GB. */
-export const editEntity = (db: Db, type: 'board' | 'project', id: number, names: readonly FieldName[], form: FormData, actor: string): Promise<string> | string => {
+export const editEntity = (db: Db, type: 'board' | 'project', id: number, names: readonly FieldName[], form: SentForm, actor: string): Promise<string> | string => {
   if (form.get('intent') !== 'save') return editPhotos(db, type, id, form, actor);
   return saveEntity(db, type, id, readFields(form, names), {updatedAt: String(form.get('updatedAt')), actor}) ? 'Đã lưu.' : 'Không có gì thay đổi.';
 };

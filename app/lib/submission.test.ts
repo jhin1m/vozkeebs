@@ -254,6 +254,18 @@ test('báo giá VND: chưa có tỷ giá thì từ chối, có rồi thì lưu s
   expect(db.select().from(boards).where(eq(boards.id, 1)).get()).toMatchObject({marketMin: 550, marketMax: 550});
 });
 
+test('admin sửa số USD lúc nhận thì mốc giá không còn mang số VND của người gửi', async () => {
+  saveExchangeRate(db, {vndPerUsd: 26_000}, AN);
+  for (const i of [1, 2]) expect((await send(price({amount: '65000000', currency: 'VND'}), {ip: `203.0.113.${i}`})).status).toBe(200);
+  const [kept, edited] = items();
+  approveReview(db, kept!.id, AN, {values: {marketMin: 2500, marketMax: 2500}});
+  approveReview(db, edited!.id, AN, {values: {marketMin: 250, marketMax: 250}});
+  expect(db.select().from(pricePoints).all()).toMatchObject([
+    {marketMin: 2500, originalAmount: 65_000_000, originalCurrency: 'VND', exchangeRate: 26_000},
+    {marketMin: 250, originalAmount: null, originalCurrency: null, exchangeRate: null},
+  ]);
+});
+
 test('báo giá sai bị từ chối, link bằng chứng không chứa được mã hay tên miền giả', async () => {
   saveExchangeRate(db, {vndPerUsd: 26_000}, AN);
   const wrong: Fields[] = [

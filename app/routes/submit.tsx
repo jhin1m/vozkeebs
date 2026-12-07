@@ -21,7 +21,7 @@ import {rangeText} from '../lib/price';
 import {vietnamToday} from '../lib/project-state';
 import {searchBoards} from '../lib/search';
 import {admitSubmission, receiveSubmission, submissionKeys} from '../lib/submission';
-import {readForm, skipForm} from '../lib/upload';
+import {assertRoom, skipForm, withForm} from '../lib/upload';
 import {MAX_IMAGE_BYTES, MAX_PHOTOS} from '../lib/upload-limits';
 import {UserError} from '../lib/user-error';
 import type {Route} from './+types/submit';
@@ -36,16 +36,19 @@ export const loader = () => {
 };
 export const shouldRevalidate = () => false;
 
+const LIMITS = {images: MAX_PHOTOS};
 interface Result { ok: boolean; message: string; fields: Record<string, string> }
 
 export const action = async ({request, context}: Route.ActionArgs) => {
   const db = getDb();
   try {
+    // Trước cả lúc tính lượt, để gặp lúc đông không mất một trong 10 lần gửi của ngày.
+    assertRoom(request);
     await admitSubmission(db, request, context.get(socketAddressContext));
-    await receiveSubmission(db, await readForm(request, {images: MAX_PHOTOS}));
+    await withForm(request, LIMITS, form => receiveSubmission(db, form));
     return data<Result>({ok: true, message: '', fields: {}});
   } catch (error) {
-    if (!request.bodyUsed) void skipForm(request, {images: MAX_PHOTOS});
+    if (!request.bodyUsed) void skipForm(request, LIMITS);
     if (!(error instanceof UserError)) throw error;
     return data<Result>({ok: false, message: error.message, fields: error.fields}, {status: error.status});
   }

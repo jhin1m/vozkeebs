@@ -287,6 +287,8 @@ def _add_title_dates(claims, doubts, title):
 # --- Các trường còn lại ----------------------------------------------------------------------------------------------
 
 _URL = re.compile(r"https?:|www\.|\b[\w-]+\.(?:com|net|org|io|gg|co|xyz|design|shop|store|club|me|ly)\b", re.I)
+# Có hơn nghìn đuôi tên miền, mà tên người cũng viết kiểu này ("zetina.kb"), nên chỉ nhắc admin chứ không bỏ tóm tắt.
+_DOMAIN = re.compile(r"\b[\w-]+(?:\.[\w-]+)*\.[^\W\d_]{2,}\b")
 
 
 def _digits(text):
@@ -347,8 +349,11 @@ def build(raw, title, author, passages, links):
     if _URL.search(summary):
         summary = ""
         flags.append(("summary", "Bỏ tóm tắt vì có link"))
-    elif _digits(summary) - _digits(source):
-        flags.append(("summary", "Tóm tắt có con số không thấy trong bài"))
+    else:
+        if domain := _DOMAIN.search(summary):
+            flags.append(("summary", f"Tóm tắt có chữ giống tên miền: {domain[0][:80]}"))
+        if _digits(summary) - _digits(source):
+            flags.append(("summary", "Tóm tắt có con số không thấy trong bài"))
 
     prices = []
     for price in raw["prices"]:

@@ -7,14 +7,15 @@ import http.client
 import ipaddress
 import socket
 import ssl
+import threading
 import time
 from urllib.parse import quote, urljoin, urlsplit
 
 USER_AGENT = "Mozilla/5.0 (compatible; keyboard-catalog/1.0)"
 MAX_REDIRECTS = 5
 _TLS = ssl.create_default_context()
-# Các dải này gói một địa chỉ IPv4 bất kỳ bên trong, nên có thể dẫn về mạng nội bộ.
-_WRAPPED_V4 = [ipaddress.ip_network(n) for n in ("64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32", "::/96")]
+# Python coi các dải này là công khai, nhưng chúng gói một địa chỉ IPv4 bất kỳ bên trong, hoặc là mạng nội bộ kiểu cũ (fec0::/10).
+_PRIVATE_V6 = [ipaddress.ip_network(n) for n in ("64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32", "::/96", "::ffff:0:0:0/96", "fec0::/10")]
 
 
 class FetchError(Exception):
@@ -33,7 +34,7 @@ def is_public(address):
     if ip.version == 6:
         if ip.ipv4_mapped:
             ip = ip.ipv4_mapped
-        elif any(ip in net for net in _WRAPPED_V4):
+        elif any(ip in net for net in _PRIVATE_V6):
             return False
     return ip.is_global and not ip.is_multicast
 
@@ -50,14 +51,26 @@ def resolve(host, port):
     return sorted(addresses, key=lambda a: ":" in a)
 
 
-def _connect(host, port, timeout):
+def _connect(host, port, timeout, ends_at):
     last = None
     for address in resolve(host, port):
+        # Một tên miền có thể trỏ tới hàng trăm địa chỉ không trả lời.
+        left = ends_at - time.monotonic()
+        if left <= 0:
+            raise FetchError("tải quá lâu")
         try:
-            return socket.create_connection((address, port), timeout=timeout)
+            return socket.create_connection((address, port), timeout=min(timeout, left))
         except OSError as error:
             last = error
     raise FetchError(f"không kết nối được: {type(last).__name__}")
+
+
+def _cut(sock):
+    try:
+        # Hàm của lớp gốc: `SSLSocket.shutdown` còn xoá trạng thái TLS mà luồng kia đang dùng.
+        socket.socket.shutdown(sock, socket.SHUT_RDWR)
+    except OSError:
+        pass  # Đã đóng từ trước.
 
 
 def _split(url):
@@ -75,15 +88,26 @@ def _split(url):
 
 
 def fetch(url, *, max_bytes, timeout=30, deadline=90, data=None, headers=None):
-    """Trả về `(nội dung, header)`. Quá dung lượng, quá giờ hay mã khác 200 đều là `FetchError`."""
+    """Trả về `(nội dung, header)`. Quá dung lượng, quá giờ hay mã khác 200 đều là `FetchError`.
+
+    `timeout` tính lại sau mỗi byte nhận được, nên `deadline` mới là giới hạn thật: tới giờ thì kết nối bị cắt, dù đang ở
+    bước bắt tay TLS, đọc header hay đọc nội dung.
+    """
     ends_at = time.monotonic() + deadline
     for _ in range(MAX_REDIRECTS + 1):
         parts, port, target = _split(url)
-        connection = http.client.HTTPConnection(parts.hostname, port, timeout=timeout)
+        connection = sock = timer = None
         try:
-            connection.sock = _connect(parts.hostname, port, timeout)
+            connection = http.client.HTTPConnection(parts.hostname, port, timeout=timeout)
+            sock = _connect(parts.hostname, port, timeout, ends_at)
             if parts.scheme == "https":
-                connection.sock = _TLS.wrap_socket(connection.sock, server_hostname=parts.hostname)
+                sock = _TLS.wrap_socket(sock, server_hostname=parts.hostname, do_handshake_on_connect=False)
+            timer = threading.Timer(max(0, ends_at - time.monotonic()), _cut, [sock])
+            timer.daemon = True
+            timer.start()
+            if parts.scheme == "https":
+                sock.do_handshake()
+            connection.sock = sock
             connection.request("POST" if data is not None else "GET", target, body=data,
                                headers={"Host": parts.netloc, "User-Agent": USER_AGENT, "Accept-Encoding": "identity", **(headers or {})})
             response = connection.getresponse()
@@ -99,12 +123,21 @@ def fetch(url, *, max_bytes, timeout=30, deadline=90, data=None, headers=None):
                 body += chunk
                 if len(body) > max_bytes:
                     raise Refused("quá nặng")
-                if time.monotonic() > ends_at:
-                    raise FetchError("tải quá lâu")
+            # Không khai độ dài thì kết nối bị cắt trông giống như đã nhận đủ.
+            if time.monotonic() >= ends_at:
+                raise FetchError("tải quá lâu")
             return bytes(body), response.headers
+        except http.client.InvalidURL:
+            raise Refused("link hỏng") from None
         except (OSError, http.client.HTTPException, ValueError) as error:
+            if time.monotonic() >= ends_at:
+                raise FetchError("tải quá lâu") from None
             # Không đưa nội dung lỗi gốc ra ngoài: nó có thể chứa header đã gửi.
             raise FetchError(f"lỗi mạng: {type(error).__name__}") from None
         finally:
-            connection.close()
+            if timer:
+                timer.cancel()
+            for opened in (connection, sock):
+                if opened:
+                    opened.close()
     raise Refused("chuyển hướng quá nhiều lần")
