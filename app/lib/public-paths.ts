@@ -16,7 +16,7 @@ export const publicPagePaths = (db: Db) => PAGES.flatMap(source => source(db));
 /** Mọi đường dẫn được xuất ra bản tĩnh. Có đuôi thì ghi nguyên; còn lại là trang, gồm HTML và dữ liệu chuyển trang. */
 export const publicPaths = (db: Db) => [...publicPagePaths(db), BOARDS_JSON, '/sitemap.xml', '/robots.txt', NOT_FOUND_PATH];
 
-/** Ảnh của phím và IC/GB đang hiện. */
+/** Ảnh của phím và IC/GB đang hiện, nằm ở `imagesDir`. */
 export const publicImageFiles = (db: Db) => {
   const rows = db.select({large: images.largeFile, small: images.smallFile}).from(images)
     .leftJoin(boards, eq(images.boardId, boards.id))

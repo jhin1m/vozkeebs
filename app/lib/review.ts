@@ -147,8 +147,10 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
     case 'price': {
       const boardId = requireBoard(item);
       const {marketMin, marketMax, ...point} = check(pricePointSchema, fillRange(values, 'marketMin', 'marketMax'));
-      const {originalAmount, originalCurrency, exchangeRate} = parsed.proposal;
-      recordPrice(tx, boardId, {...point, marketMin: marketMin!, marketMax: marketMax!, source: 'submission', originalAmount, originalCurrency, exchangeRate}, by);
+      const {originalAmount, originalCurrency, exchangeRate, ...sent} = parsed.proposal;
+      // Admin sửa số USD thì số tiền gốc không còn là nguồn của giá này. Số người gửi báo vẫn nằm trong đề xuất.
+      const original = marketMin === sent.marketMin && marketMax === sent.marketMax ? {originalAmount, originalCurrency, exchangeRate} : {};
+      recordPrice(tx, boardId, {...point, marketMin: marketMin!, marketMax: marketMax!, source: 'submission', ...original}, by);
       return {boardId};
     }
   }

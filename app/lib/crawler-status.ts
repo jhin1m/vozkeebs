@@ -2,7 +2,7 @@ import {readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {z} from 'zod';
 import {FAILED, readPlainFile} from './import-outbox.ts';
-import {outboxDir} from './paths.ts';
+import {outboxDir, outboxDoneDir} from './paths.ts';
 import {timeText} from './time-text.ts';
 
 const HOUR = 3_600_000;
@@ -19,10 +19,10 @@ const statusSchema = z.object({
 });
 
 /** Những điều admin cần biết về crawler, hiện trên đầu hàng chờ. Rỗng khi mọi thứ bình thường. */
-export const crawlerWarnings = async (now = Date.now(), outbox = outboxDir): Promise<string[]> => {
+export const crawlerWarnings = async (now = Date.now(), outbox = outboxDir, done = outboxDoneDir): Promise<string[]> => {
   const warnings: string[] = [];
-  const failed = (await readdir(join(outbox, FAILED)).catch(() => [])).filter(name => name.endsWith('.txt')).length;
-  if (failed) warnings.push(`${failed} mục từ crawler bị lỗi khi nhập. Lý do nằm trong thư mục ${FAILED} của outbox.`);
+  const failed = (await readdir(join(done, FAILED)).catch(() => [])).length;
+  if (failed) warnings.push(`${failed} mục từ crawler bị lỗi khi nhập. Lý do nằm trong thư mục outbox-done/${FAILED}.`);
 
   let raw: string;
   try {

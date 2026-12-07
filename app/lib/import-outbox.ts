@@ -1,28 +1,28 @@
-import {and, desc, eq} from 'drizzle-orm';
-import {constants} from 'node:fs';
-import {lstat, mkdir, open, readdir, realpath, rename, rm, writeFile} from 'node:fs/promises';
+import {and, desc, eq, gte, ne} from 'drizzle-orm';
+import {constants, existsSync} from 'node:fs';
+import {lstat, mkdir, open, readdir, realpath, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {z} from 'zod';
 import {type Db, getDb} from '../db/client.ts';
-import {projects, reviewItems} from '../db/schema.ts';
-import {outboxDir, pendingImagesDir} from './paths.ts';
+import {auditLog, projects, reviewItems} from '../db/schema.ts';
+import {outboxDir, outboxDoneDir, pendingImagesDir} from './paths.ts';
 import {type CrawlProposal, crawlProposalSchema, parseProposal, pendingFiles, type PendingPhoto} from './proposals.ts';
 import {enqueueReview, removeUnheldFiles} from './review.ts';
-import {saveUpload} from './upload.ts';
+import {saveUpload, type Upload} from './upload.ts';
 import {MAX_PHOTOS} from './upload-limits.ts';
 import {UserError} from './user-error.ts';
 
 // Crawler đọc nội dung do người lạ viết, nên outbox được coi như dữ liệu từ ngoài gửi vào.
-// Module này chỉ ghi `review_items` và ảnh chờ duyệt, không bao giờ ghi `projects`.
+// Module này chỉ ghi `review_items` và ảnh chờ duyệt, không bao giờ ghi `projects`. Nó chỉ đọc outbox, không sửa hay xoá gì ở đó.
 
 const MAX_ITEM_BYTES = 256 * 1024;
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_ENTRIES = 500;
 /** `<topic>-<lần thứ mấy của topic>-<mã nội dung>`, nên xếp theo tên là đúng thứ tự crawler đã ghi. */
 const ENTRY_NAME = /^(\d{1,9})-(\d{4,6})-[0-9a-f]{12}$/;
-/** File rỗng mang tên mục đã nhập, để kéo lại hay chép lại outbox không nhập lần nữa. */
-const IMPORTED = '.imported';
-export const FAILED = '.failed';
+/** Hai thư mục trong `outboxDoneDir`, mỗi mục đã xử lý là một file mang tên mục. File trong `failed` ghi lý do; xoá nó thì mục được nhập lại. */
+const IMPORTED = 'imported';
+export const FAILED = 'failed';
 
 /** Những trường web theo dõi sau khi mục đã lên trang. Tên và tóm tắt là câu chữ của admin, crawler không đề nghị sửa. */
 const TRACKED = ['kind', 'opensOn', 'closesOn'] as const;
@@ -70,8 +70,8 @@ const readEntry = async (dir: string, name: string) => {
   if (!(await lstat(dir)).isDirectory()) throw new BadEntry('không phải thư mục thường');
   const item = itemSchema.parse(JSON.parse((await readPlainFile(join(dir, 'item.json'), MAX_ITEM_BYTES)).toString('utf8')));
   if (item.topicId !== Number(parts[1]) || item.rev !== Number(parts[2])) throw new BadEntry('tên mục không khớp nội dung');
-  const photos: File[] = [];
-  for (const file of new Set(item.photos)) photos.push(new File([new Uint8Array(await readPlainFile(join(dir, file), MAX_PHOTO_BYTES))], file));
+  const photos: Upload[] = [];
+  for (const file of new Set(item.photos)) photos.push({name: file, bytes: await readPlainFile(join(dir, file), MAX_PHOTO_BYTES)});
   return {item, photos};
 };
 
@@ -82,8 +82,14 @@ const decidedItems = (db: Db, topicId: number, status: 'approved' | 'rejected') 
   db.select().from(reviewItems).where(and(eq(reviewItems.subject, subjectOf(topicId)), eq(reviewItems.status, status))).orderBy(desc(reviewItems.id)).all()
     .flatMap(row => {
       const parsed = parseProposal(row);
-      return parsed?.kind === 'crawl' ? [{proposal: parsed.proposal, flags: row.flags}] : [];
+      return parsed?.kind === 'crawl' ? [{proposal: parsed.proposal, flags: row.flags, reviewedAt: row.reviewedAt ?? ''}] : [];
     });
+
+/** Trường này có được sửa tay hay khôi phục sau lần duyệt đó không. */
+const isEditedSince = (db: Db, projectId: number, key: Tracked, reviewedAt: string) =>
+  db.select({after: auditLog.after}).from(auditLog)
+    .where(and(eq(auditLog.entityType, 'project'), eq(auditLog.entityId, projectId), ne(auditLog.action, 'approve'), gte(auditLog.createdAt, reviewedAt))).all()
+    .some(({after}) => after && key in after);
 
 /** So mục của crawler với web và với những gì admin đã quyết. `null` khi không có gì mới để hỏi. */
 const draftProposal = (db: Db, item: OutboxItem): Draft | null => {
@@ -108,7 +114,9 @@ const draftProposal = (db: Db, item: OutboxItem): Draft | null => {
     const lastSeen = approved.find(a => key in a.proposal.fields);
     if (value !== null) {
       // Admin có thể đã nhận đề xuất này sau khi sửa lại ngày; khi đó đừng đề nghị lại giá trị họ vừa bỏ.
-      if (value !== current && value !== lastSeen?.proposal.fields[key]) changed[key] = value;
+      // Nhưng nếu trường được sửa sau lần duyệt thì giá trị cũ trong bài lại là tin mới, ví dụ GB gia hạn rồi rút lại.
+      const isSettled = lastSeen && value === lastSeen.proposal.fields[key] && !isEditedSince(db, project.id, key, lastSeen.reviewedAt);
+      if (value !== current && !isSettled) changed[key] = value;
     } else if (item.uncertain.includes(key) && current !== null && !flagsOf(key).every(text => lastSeen?.flags.includes(text))) {
       // Bài có nhắc ngày khác nhưng không đọc chắc được: giữ ngày đang có trong ô để admin xem cờ rồi tự sửa.
       changed[key] = current;
@@ -134,6 +142,8 @@ const importEntry = async (db: Db, {item, photos}: Awaited<ReturnType<typeof rea
   const proposal = {...draft.proposal, photos: stored};
   try {
     for (const photo of photos) stored.push(await saveUpload(photo, pendingDir));
+    // Ảnh trùng với file cũ thì dùng lại file đó, và nó có thể vừa bị dọn. Từ đây tới lúc tạo mục không có await, nên không ai chen vào xoá được.
+    if (pendingFiles({kind: 'crawl', proposal}).some(file => !existsSync(join(pendingDir, file)))) throw new Error('ảnh vừa bị dọn khỏi thư mục chờ duyệt');
     const outcome = enqueueReview(db, {kind: 'crawl', subject: subjectOf(item.topicId), projectId: draft.projectId, proposal, flags: draft.flags, identity: draft.identity});
     if (outcome === 'added') return 'added';
   } catch (error) {
@@ -148,37 +158,32 @@ const exists = (path: string) => lstat(path).then(() => true, () => false);
 
 export interface OutboxResult { added: number; unchanged: number; failed: number; postponed: number }
 
-/** Nhập mọi mục đang nằm trong outbox. Mục hỏng được chuyển vào `.failed`, các mục khác vẫn nhập bình thường. */
-export const importOutbox = async (db: Db, {outbox = outboxDir, pending = pendingImagesDir} = {}): Promise<OutboxResult> => {
+/** Nhập mọi mục chưa xử lý trong outbox. Mục hỏng được ghi vào `failed`, các mục khác vẫn nhập bình thường. */
+export const importOutbox = async (db: Db, {outbox = outboxDir, pending = pendingImagesDir, done = outboxDoneDir} = {}): Promise<OutboxResult> => {
   const result: OutboxResult = {added: 0, unchanged: 0, failed: 0, postponed: 0};
   if (!await exists(outbox)) return result;
   const root = await realpath(outbox);
-  for (const dir of [IMPORTED, FAILED]) await mkdir(join(root, dir), {recursive: true});
-  const names = (await readdir(root)).filter(name => !name.startsWith('.') && name !== 'status.json').sort().slice(0, MAX_ENTRIES);
+  const handled = new Set<string>();
+  for (const dir of [IMPORTED, FAILED]) {
+    await mkdir(join(done, dir), {recursive: true});
+    for (const name of await readdir(join(done, dir))) handled.add(name);
+  }
+  const names = (await readdir(root)).filter(name => !name.startsWith('.') && name !== 'status.json' && !handled.has(name)).sort().slice(0, MAX_ENTRIES);
 
   for (const name of names) {
     const dir = join(root, name);
-    const marker = join(root, IMPORTED, name);
-    const finish = async () => {
-      await writeFile(marker, '');
-      await rm(dir, {recursive: true, force: true});
-    };
     const reject = async (error: unknown) => {
-      // Lệnh nhập tay chạy cùng lúc với app có thể đã xử lý xong mục này.
+      // Crawler tự xoá mục quá cũ.
       if (!await exists(dir)) return;
       const reason = error instanceof z.ZodError ? error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ') : (error as Error).message;
-      const target = join(root, FAILED, name);
-      await rename(dir, await exists(target) ? `${target}.${Date.now()}` : target);
-      await writeFile(`${target}.txt`, `${reason}\n`);
+      await writeFile(join(done, FAILED, name), `${reason}\n`);
       console.warn(`Mục ${JSON.stringify(name)} trong outbox bị lỗi: ${reason.slice(0, 500)}`);
       result.failed++;
     };
 
     try {
-      if (await exists(marker)) {
-        await finish();
-        continue;
-      }
+      // Lệnh nhập tay chạy cùng lúc với app có thể vừa xử lý xong mục này.
+      if (await exists(join(done, IMPORTED, name))) continue;
       let entry;
       try {
         entry = await readEntry(dir, name);
@@ -193,7 +198,7 @@ export const importOutbox = async (db: Db, {outbox = outboxDir, pending = pendin
         await reject(error);
         continue;
       }
-      await finish();
+      await writeFile(join(done, IMPORTED, name), '');
     } catch (error) {
       // Database bận, đĩa đầy: không phải lỗi của mục này, lần sau thử lại.
       console.error(`Chưa nhập được mục ${JSON.stringify(name)}:`, error);

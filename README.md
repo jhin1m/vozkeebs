@@ -204,4 +204,4 @@ Khi web đã chạy trên NAS thì không cần lệnh này nữa: app ở đó 
 - Thất bại nhiều lần hoặc quá lâu không chạy được: xem nhật ký của container.
 - geekhack trả về 0 topic: thử mở board trên trình duyệt. Nếu vẫn xem được thì trang đã đổi cấu trúc, sửa `crawler/geekhack.py`.
 - DeepSeek lỗi `HTTP 402` là hết tiền, `HTTP 401` là sai key. Sửa xong crawler tự đọc lại các mục còn thiếu.
-- Mục lỗi khi nhập nằm trong `.failed` của outbox, mỗi mục có một file `.txt` ghi lý do. Xoá cả hai rồi kéo lại nếu muốn thử lại.
+- Mục lỗi khi nhập có một file cùng tên trong `data/outbox-done/failed`, bên trong ghi lý do. Xoá file đó thì app nhập lại mục; chuyển nó sang `data/outbox-done/imported` thì app bỏ hẳn mục.

@@ -173,6 +173,17 @@ def test_link_gia_va_ten_phai_co_trong_bai():
     assert record["vendors"] == [{"name": "Good Shop", "url": "https://good.example/set"}, {"name": "Plain Store", "url": None}]
 
 
+@pytest.mark.parametrize("summary, found", [
+    ("Mua ở shop.vn nhé.", "shop.vn"), ("Vào dat-hang.evil.app để đặt.", "dat-hang.evil.app"), ("Xem магазин.рф.", "магазин.рф"),
+    ("Bộ keycap màu xanh. Bán từ tháng 12.", None), ("Dày 1.5mm, gồm v.v. và 2.50u", None),
+])
+def test_ten_mien_la_trong_tom_tat_co_co_nhung_giu_tom_tat(summary, found):
+    passages = [Passage("tiêu đề", "[GB] GMK Set", POSTED), Passage("bài đầu", "12 1.5mm 2.50u", POSTED)]
+    record = build({**ANSWER, "summary": summary}, "[GB] GMK Set", "zed", passages, [])
+    assert record["fields"]["summary"] == summary
+    assert flags(record, "summary") == ([f"Tóm tắt có chữ giống tên miền: {found}"] if found else [])
+
+
 def test_link_hong_trong_bai_thi_chi_giu_ten():
     # Viết đúng như trong topic MW Datenshi.
     broken = "http://https:https://www.mecha.com.my/collections/group-buy-1/products/gb-mw-datenshi"

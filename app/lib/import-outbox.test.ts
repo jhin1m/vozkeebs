@@ -1,6 +1,6 @@
 import {eq} from 'drizzle-orm';
 import {execFileSync} from 'node:child_process';
-import {cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, truncateSync, writeFileSync} from 'node:fs';
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, truncateSync, utimesSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import sharp from 'sharp';
@@ -8,20 +8,33 @@ import {afterEach, beforeEach, expect, test, vi} from 'vitest';
 import type {Db} from '../db/client.ts';
 import {openMigratedDb} from '../db/migrate.ts';
 import {projects, reviewItems} from '../db/schema.ts';
+import {cleanUp} from './clean-up.ts';
 import {crawlerWarnings} from './crawler-status.ts';
+import {saveEntity} from './edit.ts';
 import {importOutbox} from './import-outbox.ts';
 import {approveReview, rejectReview} from './review.ts';
 import {describeItem} from './review-view.ts';
 
+const saved = vi.hoisted(() => ({then: () => {}}));
+vi.mock(import('./upload.ts'), async original => {
+  const real = await original();
+  return {...real, saveUpload: async (...args) => {
+    const photo = await real.saveUpload(...args);
+    saved.then();
+    return photo;
+  }};
+});
+
 const AN = 'an@example.com';
 let db: Db;
 let root: string;
-let dirs: {outbox: string; pending: string};
+let dirs: {outbox: string; pending: string; done: string};
 let photo: Buffer;
 
 beforeEach(async () => {
   root = mkdtempSync(join(tmpdir(), 'vozkeebs-outbox-'));
-  dirs = {outbox: join(root, 'outbox'), pending: join(root, 'pending')};
+  dirs = {outbox: join(root, 'outbox'), pending: join(root, 'pending'), done: join(root, 'done')};
+  saved.then = () => {};
   mkdirSync(dirs.outbox);
   mkdirSync(join(root, 'approved'));
   db = openMigratedDb(':memory:');
@@ -58,22 +71,23 @@ test('topic mới vào hàng chờ kèm ảnh đã xử lý lại, chưa có gì
   const view = describeItem(db, added!, dirs.pending);
   expect(view).toMatchObject({title: 'GMK 200', isNew: true, flags: ['Ngày đóng lệch nhau'], photoMode: 'cover'});
   expect(view.photos).toHaveLength(1);
-  const saved = readFileSync(join(dirs.pending, view.photos[0]!.largeFile));
-  expect(saved.includes('bi-mat')).toBe(false);
-  expect(existsSync(dir)).toBe(false);
+  const large = readFileSync(join(dirs.pending, view.photos[0]!.largeFile));
+  expect(large.includes('bi-mat')).toBe(false);
+  // Outbox là của crawler: app chỉ đọc, và nhớ mục đã nhập ở chỗ khác.
+  expect(readdirSync(dirs.outbox)).toEqual([nameOf(200, 1)]);
+  expect(readdirSync(dir).sort()).toEqual(['1.webp', 'item.json']);
 });
 
 test('nhập lại cùng một mục không thêm gì, kể cả khi mục đã được duyệt', async () => {
-  const dir = put(200, 1);
-  cpSync(dir, join(root, 'copy'), {recursive: true});
+  put(200, 1);
   await run();
-  const again = () => { cpSync(join(root, 'copy'), dir, {recursive: true}); return run(); };
-  expect((await again()).added).toBe(0);
+  const nothing = {added: 0, unchanged: 0, failed: 0, postponed: 0};
+  expect(await run()).toEqual(nothing);
   approve(queue()[0]!.id);
-  expect((await again()).added).toBe(0);
+  expect(await run()).toEqual(nothing);
   // Mất cả dấu đã nhập thì so với database vẫn không trùng.
-  rmSync(join(dirs.outbox, '.imported'), {recursive: true});
-  expect(await again()).toMatchObject({added: 0, unchanged: 1});
+  rmSync(dirs.done, {recursive: true});
+  expect(await run()).toMatchObject({added: 0, unchanged: 1});
   expect(db.select().from(reviewItems).all()).toHaveLength(1);
 });
 
@@ -107,6 +121,54 @@ test('admin nhận nhưng sửa lại ngày thì không bị hỏi lại ngày v
   expect((await run()).added).toBe(1);
 });
 
+test('ngày quay về giá trị đã duyệt sau khi admin sửa tay thì phải hỏi lại', async () => {
+  put(200, 1);
+  await run();
+  approve(queue()[0]!.id);
+  const gb = () => db.select().from(projects).where(eq(projects.topicId, 200)).get()!;
+  const edit = (values: Record<string, unknown>) => saveEntity(db, 'project', gb().id, values, {updatedAt: gb().updatedAt, actor: AN});
+  edit({closesOn: '2026-12-31'});
+  put(200, 2, {fields: {closesOn: '2026-12-31'}});
+  expect((await run()).added).toBe(0);
+  put(200, 3);
+  expect((await run()).added).toBe(1);
+  expect(queue()[0]).toMatchObject({proposal: {change: 'update', fields: {closesOn: '2026-12-20'}}});
+  approve(queue()[0]!.id, {closesOn: '2026-12-21'});
+  // Sửa trường khác không làm ngày thành chuyện mới.
+  edit({name: 'Tên admin đặt'});
+  put(200, 4, {title: 'Tiêu đề khác'});
+  expect((await run()).added).toBe(0);
+});
+
+test('ảnh dùng lại file cũ mà file đó bị dọn giữa chừng thì mục để lần sau, không mất ảnh', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const dir = put(200, 1, {photos: ['1.webp', '2.webp']});
+  writeFileSync(join(dir, '1.webp'), photo);
+  writeFileSync(join(dir, '2.webp'), await sharp({create: {width: 800, height: 600, channels: 3, background: 'red'}}).webp().toBuffer());
+  await run();
+  rejectReview(db, queue()[0]!.id, AN, {pending: dirs.pending, approved: join(root, 'approved')});
+  db.delete(reviewItems).run();
+  rmSync(dirs.done, {recursive: true});
+  // Ảnh đã nằm sẵn từ lâu và không ai giữ; lượt dọn chạy ngay sau khi ảnh đầu được dùng lại.
+  saved.then = () => {
+    saved.then = () => {};
+    for (const file of readdirSync(dirs.pending)) utimesSync(join(dirs.pending, file), 1, 1);
+    expect(cleanUp(db, dirs.pending).files).toBe(2);
+  };
+  expect(await run()).toEqual({added: 0, unchanged: 0, failed: 0, postponed: 1});
+  expect([queue(), readdirSync(dirs.pending)]).toEqual([[], []]);
+  expect(await run()).toEqual({added: 1, unchanged: 0, failed: 0, postponed: 0});
+  expect(describeItem(db, queue()[0]!, dirs.pending).photos).toHaveLength(2);
+});
+
+test('link của vendor hiện kèm tên miền thật', async () => {
+  put(200, 1, {vendors: [{name: 'NovelKeys', url: 'https://evil.example/novelkeys.com'}, {name: 'Shop', url: null}]});
+  await run();
+  expect(describeItem(db, queue()[0]!, dirs.pending).facts.filter(f => f.label === 'Vendor')).toEqual([
+    {label: 'Vendor', text: 'NovelKeys (evil.example)', href: 'https://evil.example/novelkeys.com'}, {label: 'Vendor', text: 'Shop'},
+  ]);
+});
+
 test('topic đã bỏ qua chỉ được hỏi lại khi loại hoặc ngày đổi', async () => {
   put(200, 1);
   await run();
@@ -136,7 +198,7 @@ test('bản đầy đủ thay bản chỉ có tiêu đề', async () => {
   expect(queue()[0]).toMatchObject({flags: [], proposal: {fields: {closesOn: '2026-12-20'}}});
 });
 
-test('mục hỏng hoặc có ý xấu bị chuyển riêng, mục khác vẫn vào', async () => {
+test('mục hỏng hoặc có ý xấu bị ghi riêng, mục khác vẫn vào', async () => {
   const secret = join(root, 'secret');
   mkdirSync(secret);
   writeFileSync(join(secret, '1.webp'), photo);
@@ -169,11 +231,41 @@ test('mục hỏng hoặc có ý xấu bị chuyển riêng, mục khác vẫn v
 
   expect(await run()).toEqual({added: 1, unchanged: 0, failed: 14, postponed: 0});
   expect(queue().map(row => row.subject)).toEqual(['crawl:400']);
-  expect(readdirSync(dirs.outbox).filter(name => !name.startsWith('.'))).toEqual([]);
+  expect(readdirSync(join(dirs.done, 'failed'))).toHaveLength(14);
+  expect(readFileSync(join(dirs.done, 'failed', nameOf(304, 1)), 'utf8')).toContain('không khớp nội dung');
   expect(existsSync(join(secret, '1.webp')) && existsSync(join(secret, 'item.json'))).toBe(true);
   expect(existsSync(dirs.pending) ? readdirSync(dirs.pending) : []).toEqual([]);
   expect(await run()).toEqual({added: 0, unchanged: 0, failed: 0, postponed: 0});
-  expect((await crawlerWarnings(Date.now(), dirs.outbox))[0]).toContain('14 mục từ crawler bị lỗi');
+  expect((await crawlerWarnings(Date.now(), dirs.outbox, dirs.done))[0]).toContain('14 mục từ crawler bị lỗi');
+  // Xoá lý do thì mục được thử lại.
+  put(500, 1, {status: 'x'});
+  await run();
+  writeFileSync(join(dirs.outbox, nameOf(500, 1), 'item.json'), JSON.stringify(item(500, 1)));
+  expect((await run()).added).toBe(0);
+  rmSync(join(dirs.done, 'failed', nameOf(500, 1)));
+  expect((await run()).added).toBe(1);
+});
+
+test('symlink đặt sẵn trong outbox không làm app ghi hay chuyển file ra chỗ khác', async () => {
+  const precious = join(root, 'vozkeebs.sqlite');
+  const folder = join(root, 'images');
+  mkdirSync(folder);
+  writeFileSync(precious, 'dữ liệu thật');
+  const [good, bad] = [nameOf(200, 1), nameOf(201, 1)];
+  put(200, 1);
+  mkdirSync(join(dirs.outbox, bad));
+  for (const dir of ['.imported', 'imported']) {
+    mkdirSync(join(dirs.outbox, dir));
+    for (const name of [good, bad]) symlinkSync(precious, join(dirs.outbox, dir, name));
+  }
+  for (const dir of ['.failed', 'failed']) symlinkSync(folder, join(dirs.outbox, dir));
+  symlinkSync(precious, join(folder, `${bad}.txt`));
+  writeFileSync(join(dirs.outbox, 'x.html'), '<script>');
+  const before = readdirSync(dirs.outbox);
+  expect((await run()).added).toBe(1);
+  expect(readFileSync(precious, 'utf8')).toBe('dữ liệu thật');
+  expect(readdirSync(folder)).toEqual([`${bad}.txt`]);
+  expect(readdirSync(dirs.outbox)).toEqual(before);
 });
 
 test('mục đang ghi dở không bị đọc', async () => {
@@ -188,11 +280,11 @@ const NOW = Date.parse('2026-12-08T12:00:00Z');
 const healthy = {version: 1, lastRunAt: '2026-12-08T11:00:00Z', lastSuccessAt: '2026-12-08T11:00:00Z', consecutiveFailures: 0, topics: {70: 42, 132: 49}, error: null, llmError: null};
 const warn = (status: unknown) => {
   writeFileSync(join(dirs.outbox, 'status.json'), typeof status === 'string' ? status : JSON.stringify(status));
-  return crawlerWarnings(NOW, dirs.outbox);
+  return crawlerWarnings(NOW, dirs.outbox, dirs.done);
 };
 
 test('cảnh báo theo trạng thái crawler', async () => {
-  expect(await crawlerWarnings(NOW, dirs.outbox)).toEqual(['Crawler chưa chạy xong lượt nào, hoặc dữ liệu chưa được kéo về máy này.']);
+  expect(await crawlerWarnings(NOW, dirs.outbox, dirs.done)).toEqual(['Crawler chưa chạy xong lượt nào, hoặc dữ liệu chưa được kéo về máy này.']);
   expect(await warn(healthy)).toEqual([]);
   expect(await warn({...healthy, consecutiveFailures: 2, error: 'mất mạng'})).toEqual([]);
   expect(await warn({...healthy, consecutiveFailures: 3, error: 'mất mạng'})).toEqual(['Crawler thất bại 3 lần liên tiếp: mất mạng.']);

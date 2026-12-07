@@ -12,7 +12,7 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Trang công khai mới cần thêm vào cả `app/routes.ts` (trong `public-layout`) và `app/lib/public-paths.ts`; mục trên thanh điều hướng nằm ở `NAV` trong `app/components/public-frame.tsx`.
 - Bản tĩnh không biết `?...` và có thể được xuất từ hôm trước: bộ lọc đọc bằng `useUrlFilters`, ngày hôm nay bằng `useVietnamToday`, đừng đọc thẳng lúc vẽ.
 - `SITE_URL` là địa chỉ công khai cho sitemap và thẻ chia sẻ (mặc định `http://localhost:5290`). `CONTACT_URL` (`https:` hoặc `mailto:`) là nơi nhận yêu cầu gỡ ảnh ở chân trang. Đổi một trong hai thì phải xuất lại.
-- Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction` để có giới hạn dung lượng. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
+- Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction`, nơi khác qua `withForm`, không gọi `request.formData()`: hai hàm này giữ app trong 1 GB bộ nhớ bằng cách giới hạn từng phần của form và mỗi lúc chỉ nhận một form có ảnh. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
 - Ghi phím, IC/GB, giá và ảnh qua `app/lib/edit.ts` hoặc `app/lib/review.ts`: ở đó dữ liệu, mốc giá, nhật ký và lệnh xuất lại trang đi cùng nhau. Nơi khác ghi dữ liệu công khai thì gọi `requestExport()` sau khi ghi xong.
 - Đề xuất vào hàng chờ phải đúng schema trong `app/lib/proposals.ts`, ảnh kèm theo lưu vào `pendingImagesDir`.
 - Bài viết ghi qua `app/lib/article-edit.ts`. Markdown chỉ đổi thành HTML ở `app/lib/markdown.ts`; trang đọc, xem trước và kiểm tra khi lưu dùng chung hàm đó. `[[slug]]` là thẻ phím, dựng lại ở mỗi lần xuất.
@@ -21,7 +21,7 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - `/gui` là trang động, không thêm vào `public-paths.ts`. Caddy chỉ chuyển vào app những đường dẫn trong `@app` của `Caddyfile`, nên trang động mới phải có ở đó, cả bản `.data`. Link tới nó đi qua `RouterLink` để tải cả trang. `admitSubmission` (Origin, giới hạn, Turnstile) phải chạy trước khi đọc form.
 - File trong `pendingImagesDir` có thể được nhiều đề xuất dùng chung: xoá bằng `removeUnheldFiles`. `clean-up.ts` dọn file không ai giữ sau một ngày.
 - `crawler/` là chương trình Python riêng, chỉ nói chuyện với app qua thư mục outbox. Kiểm tra: `uv run --no-project --python 3.13 --with-requirements crawler/requirements-dev.txt pytest crawler/tests`. Đổi prompt hoặc model thì chạy lại `crawler/compare_dates.py`. Đổi hình dạng `item.json` thì sửa cả `itemSchema` trong `app/lib/import-outbox.ts`.
-- `app/lib/import-outbox.ts` chỉ được ghi `review_items`, không ghi `projects`.
+- `app/lib/import-outbox.ts` chỉ được ghi `review_items`, không ghi `projects`. Nó chỉ đọc outbox; mục đã xử lý được ghi trong `data/outbox-done`.
 - Component chỉ import giá trị từ module không dùng `node:`; hằng số của module server thì trả qua loader.
 - `npm run backup` và `npm run restore` nằm ở `app/lib/backup.ts`. Thêm thư mục dữ liệu mới thì thêm vào `IMAGE_DIRS` ở đó. `db:migrate` tự chụp database trước khi đổi; migration chỉ thêm, để bản image trước vẫn chạy được.
 - `.dockerignore` chặn tất cả rồi mới cho từng mục: file mới ở gốc repo mà app cần thì phải thêm vào đó. Trang tải thứ gì từ tên miền khác thì sửa CSP trong `Caddyfile`.

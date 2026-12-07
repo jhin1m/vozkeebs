@@ -5,7 +5,7 @@ import warnings
 
 from PIL import Image
 
-from net import FetchError, fetch
+from net import fetch
 
 MAX_PHOTOS = 5
 # Logo, banner và ảnh lỗi chiếm một phần, nên thử nhiều hơn số cần lấy.
@@ -54,7 +54,8 @@ def collect(urls, geekhack, get=fetch, clock=time.monotonic):
             on_forum = url.startswith("https://geekhack.org/")
             raw = geekhack.download(url, MAX_BYTES) if on_forum else get(url, max_bytes=MAX_BYTES, timeout=15, deadline=40)[0]
             photo = shrink(raw)
-        except (FetchError, BadImage):
+        except Exception:
+            # Link và file do người lạ đưa: hỏng kiểu gì cũng chỉ bỏ tấm này, không dừng cả lượt chạy.
             continue
         if photo not in photos:
             photos.append(photo)

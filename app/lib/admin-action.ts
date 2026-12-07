@@ -1,5 +1,5 @@
 import {data} from 'react-router';
-import {readForm} from './upload.ts';
+import {type SentForm, skipForm, withForm} from './upload.ts';
 import {UserError} from './user-error.ts';
 
 export interface ActionResult {
@@ -13,14 +13,17 @@ export interface ActionResult {
 }
 
 /** Đọc form rồi chạy một thao tác ghi; lỗi do người dùng thành thông báo trên trang, lỗi khác vẫn là lỗi 500. `work` trả về câu báo thành công. */
-export const runAction = async (request: Request, work: (form: FormData, intent: string) => Promise<string> | string, limits: {images?: number} = {}) => {
+export const runAction = async (request: Request, work: (form: SentForm, intent: string) => Promise<string> | string, limits: {images?: number} = {}) => {
   const source = {intent: '', id: ''};
   try {
-    const form = await readForm(request, limits);
-    source.intent = String(form.get('intent') ?? '');
-    source.id = String(form.get('id') ?? '');
-    return data<ActionResult>({ok: true, message: await work(form, source.intent), fields: {}, ...source});
+    const message = await withForm(request, limits, form => {
+      source.intent = String(form.get('intent') ?? '');
+      source.id = String(form.get('id') ?? '');
+      return work(form, source.intent);
+    });
+    return data<ActionResult>({ok: true, message, fields: {}, ...source});
   } catch (error) {
+    if (!request.bodyUsed) void skipForm(request, limits);
     if (!(error instanceof UserError)) throw error;
     return data<ActionResult>({ok: false, message: error.message, fields: error.fields, ...source}, {status: error.status});
   }

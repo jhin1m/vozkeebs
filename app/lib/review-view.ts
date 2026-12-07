@@ -85,7 +85,8 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     photoMode = 'cover';
     facts.push({label: 'Topic gốc', text: `geekhack ${proposal.topicId}`, href: topicUrl(proposal.topicId)});
     if (proposal.price) facts.push({label: 'Giá trong bài', text: proposal.price});
-    for (const vendor of proposal.vendors) facts.push({label: 'Vendor', text: vendor.name, ...(vendor.url ? {href: vendor.url} : {})});
+    // AI ghép tên với link, nên admin cần thấy link thật sự dẫn tới đâu.
+    for (const {name, url} of proposal.vendors) facts.push({label: 'Vendor', ...(url ? {text: `${name} (${new URL(url).host})`, href: url} : {text: name})});
   }
   if (parsed.kind === 'photo') photoMode = 'many';
   if (parsed.kind === 'price' && board) {

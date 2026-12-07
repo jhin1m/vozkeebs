@@ -11,7 +11,7 @@ import {createExportScheduler, requestExport, setExportScheduler} from './app/li
 import {IMAGE_BASE} from './app/lib/image-url.ts';
 import {startOutboxImport} from './app/lib/import-outbox.ts';
 import {articleImagesDir, clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
-import {publicArticleImageFiles} from './app/lib/public-paths.ts';
+import {publicArticleImageFiles, publicImageFiles} from './app/lib/public-paths.ts';
 
 assertSafeEnv();
 const isProduction = process.env.NODE_ENV === 'production';
@@ -23,9 +23,11 @@ const getLoadContext = (request: express.Request) => withSocketAddress(request.s
 const app = express();
 const server = createServer(app);
 app.disable('x-powered-by');
-app.use(IMAGE_BASE, express.static(imagesDir, {immutable: true, maxAge: '1y', index: false, redirect: false}), (request, response) => {
+// Hỏi database thay vì phục vụ cả thư mục: ảnh của phím đã ẩn và ảnh đã gỡ vẫn nằm trên đĩa để còn khôi phục.
+app.use(IMAGE_BASE, (request, response) => {
   const file = request.path.slice(1);
-  if (publicArticleImageFiles(getDb()).includes(file)) response.sendFile(file, {root: articleImagesDir, maxAge: '1h'});
+  if (publicImageFiles(getDb()).includes(file)) response.sendFile(file, {root: imagesDir, immutable: true, maxAge: '1y'});
+  else if (publicArticleImageFiles(getDb()).includes(file)) response.sendFile(file, {root: articleImagesDir, maxAge: '1h'});
   else response.sendStatus(404);
 });
 

@@ -1,6 +1,7 @@
 import io
 import socket
 import threading
+import time
 
 import pytest
 from PIL import Image
@@ -34,7 +35,8 @@ def internet(monkeypatch):
         def serve():
             theirs.recv(65536)
             try:
-                theirs.sendall(sites[address[0]])
+                for part in (sites[address[0]] if callable(sites[address[0]]) else lambda: [sites[address[0]]])():
+                    theirs.sendall(part)
             except OSError:
                 pass
             theirs.close()
@@ -54,6 +56,7 @@ def ok(body):
     ("127.0.0.1", False), ("10.0.0.5", False), ("172.17.0.1", False), ("192.168.1.1", False), ("100.104.110.93", False),
     ("169.254.169.254", False), ("0.0.0.0", False), ("224.0.0.1", False), ("::1", False), ("fe80::1", False), ("fd00::1", False),
     ("::ffff:192.168.1.1", False), ("64:ff9b::c0a8:101", False), ("2002:c0a8:101::1", False),
+    ("::ffff:0:192.168.1.1", False), ("fec0::1", False),
 ])
 def test_chi_dia_chi_cong_khai(address, expected):
     assert is_public(address) is expected
@@ -97,6 +100,70 @@ def test_gioi_han_dung_luong_ca_khi_khong_khai_truoc(reply, internet):
     internet[0]["a.example"], internet[1]["151.101.1.1"] = ["151.101.1.1"], reply
     with pytest.raises(Refused):
         fetch("http://a.example/x.png", max_bytes=50)
+
+
+def drip(start, byte):
+    def parts():
+        yield start
+        while True:
+            time.sleep(0.05)
+            yield byte
+    return parts
+
+
+@pytest.mark.parametrize("url, reply", [
+    ("http://a.example/x.png", drip(b"HTTP/1.1 200 OK\r\nX-A: ", b"a")),
+    ("http://a.example/x.png", drip(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n", b"0")),
+    ("http://a.example/x.png", drip(b"HTTP/1.1 200 OK\r\n\r\n", b"a")),
+    ("http://a.example/x.png", drip(b"HTTP/1.1 200 OK\r\nContent-Length: 900\r\n\r\n", b"a")),
+    ("https://a.example/x.png", drip(b"\x16\x03\x03\x40\x00", b"\x00")),
+], ids=["header", "do-dai-khuc", "noi-dung", "noi-dung-co-khai-do-dai", "bat-tay-tls"])
+def test_tra_loi_nho_giot_bi_cat_dung_gio(url, reply, internet):
+    internet[0]["a.example"], internet[1]["151.101.1.1"] = ["151.101.1.1"], reply
+    started = time.monotonic()
+    with pytest.raises(FetchError, match="tải quá lâu"):
+        fetch(url, max_bytes=1000, timeout=0.3, deadline=0.6)
+    assert 0.5 < time.monotonic() - started < 2
+
+
+def test_gioi_han_gio_tinh_chung_cho_moi_chang_va_moi_dia_chi(internet, monkeypatch):
+    dns, sites, reached = internet
+    dns["a.example"] = ["151.101.1.1"]
+
+    def slow_redirect():
+        time.sleep(0.25)
+        yield b"HTTP/1.1 302 Found\r\nLocation: http://a.example/x\r\nContent-Length: 0\r\n\r\n"
+    sites["151.101.1.1"] = slow_redirect
+    with pytest.raises(FetchError, match="tải quá lâu"):
+        fetch("http://a.example/x.png", max_bytes=10, timeout=5, deadline=0.6)
+    assert len(reached) == 3
+
+    waits = []
+
+    def unreachable(address, timeout):
+        waits.append(timeout)
+        time.sleep(timeout)
+        raise TimeoutError
+    monkeypatch.setattr(net.socket, "create_connection", unreachable)
+    dns["a.example"] = [f"151.101.1.{i}" for i in range(1, 200)]
+    with pytest.raises(FetchError, match="tải quá lâu"):
+        fetch("http://a.example/x.png", max_bytes=10, timeout=0.2, deadline=0.5)
+    assert len(waits) == 3 and sum(waits) < 0.6
+
+
+@pytest.mark.parametrize("url", ["http://exa mple/x.png", "http://a\x7f.example/x.png", "http://[::1/x.png"])
+def test_link_hong_la_refused(url, internet):
+    with pytest.raises(Refused, match="link hỏng"):
+        fetch(url, max_bytes=10)
+    assert internet[2] == []
+
+
+def test_mot_anh_loi_kieu_gi_cung_chi_bo_anh_do():
+    def get(url, **_):
+        if url == "http://x/1":
+            raise RuntimeError("lỗi chưa lường tới")
+        return picture(900, 600), {}
+    assert len(collect(["http://x/1", "http://x/2"], None, get)) == 1
 
 
 def test_ma_loi_http(internet):

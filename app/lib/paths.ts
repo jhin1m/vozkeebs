@@ -9,6 +9,8 @@ export const imagesDir = join(dataDir, 'images');
 export const pendingImagesDir = join(dataDir, 'pending-images');
 /** Nơi crawler để mục mới và file trạng thái. Khi chạy cùng máy, trỏ biến này vào `data/outbox` của crawler. */
 export const outboxDir = resolve(process.env.OUTBOX_DIR ?? join(dataDir, 'outbox'));
+/** Sổ ghi mục outbox nào đã xử lý. Nằm ngoài outbox vì crawler ghi được ở đó: nó đặt sẵn một symlink là app ghi đè file khác. */
+export const outboxDoneDir = join(dataDir, 'outbox-done');
 
 /** Ảnh của bài viết, cả nháp lẫn đã đăng. Chỉ ảnh của bài đã đăng mới ra ngoài, nên không để chung với `imagesDir`. */
 export const articleImagesDir = join(dataDir, 'article-images');
