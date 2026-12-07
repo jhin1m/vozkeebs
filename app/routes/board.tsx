@@ -1,3 +1,4 @@
+import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
 import {Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow} from '@astryxdesign/core/Table';
 import {data} from 'react-router';
@@ -9,7 +10,7 @@ import {getDb} from '../db/client';
 import type {PRICE_SOURCES} from '../db/schema';
 import {dayMonthYear} from '../lib/date-text';
 import {layoutLabel} from '../lib/layouts';
-import {articlePath, boardPath} from '../lib/links';
+import {articlePath, boardPath, submitPath} from '../lib/links';
 import {changeText, rangeText} from '../lib/price';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import type {Route} from './+types/board';
@@ -61,7 +62,7 @@ export default function BoardPage({loaderData: {board, priceHistory, articles}}:
       <p className="back"><Link href="/">Tất cả phím</Link></p>
       <article className="board">
         <Gallery key={board.slug} photos={board.photos} name={board.name} layout={board.layout} topicId={board.topicId} />
-        <div className="board-side"><BoardInfo board={board} heading="h1" /></div>
+        <div className="board-side"><BoardInfo board={board} heading="h1" /><div><Button label="Gửi ảnh hoặc báo giá" variant="primary" href={submitPath(board.slug)} /></div></div>
       </article>
       {priceHistory.length > 1 && <PriceHistory points={priceHistory} />}
       {articles.length > 0 && (

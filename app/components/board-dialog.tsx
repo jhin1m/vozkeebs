@@ -3,7 +3,7 @@ import {Dialog} from '@astryxdesign/core/Dialog';
 import {useEffect} from 'react';
 import {useFetcher} from 'react-router';
 import {type BoardSummary, shortName} from '../lib/board-summary';
-import {boardPath} from '../lib/links';
+import {boardPath, submitPath} from '../lib/links';
 import type {loader} from '../routes/board';
 import {BoardInfo} from './board-info';
 import {Cover, Gallery} from './photo';
@@ -23,6 +23,7 @@ export function BoardDialog({board, onClose}: {board: BoardSummary | null; onClo
             ? <Gallery key={board.slug} photos={full.photos} name={full.name} layout={full.layout} topicId={full.topicId} />
             : <div className="gallery"><Cover file={board.cover} alt={board.name} layout={board.layout} isEager /></div>}
           {full ? <BoardInfo board={full} heading="h2" /> : <h2>{board.name}</h2>}
+          <div><Button label="Gửi ảnh hoặc báo giá" href={submitPath(board.slug)} /></div>
         </article>
       </>}
     </Dialog>

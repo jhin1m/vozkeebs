@@ -10,6 +10,8 @@ export default [
     route('ic-gb/:topic', 'routes/project.tsx'),
     route('bai-viet', 'routes/articles.tsx'),
     route('bai-viet/:slug', 'routes/article.tsx'),
+    // Trang động: app trả lời, không xuất ra bản tĩnh.
+    route('gui', 'routes/submit.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
   route('api/boards.json', 'routes/api.boards.ts'),
@@ -27,6 +29,7 @@ export default [
     route('bai-viet/:id', 'routes/admin/article-edit.tsx'),
     route('bai-viet/:id/xem-truoc', 'routes/admin/article-preview.ts'),
     route('nhat-ky', 'routes/admin/log.tsx'),
+    route('ty-gia', 'routes/admin/exchange-rate.tsx'),
     route('anh/:file', 'routes/admin/image.ts'),
   ]),
 ] satisfies RouteConfig;

@@ -17,7 +17,7 @@ export const AUDIT_ACTIONS = {
   unpublish: 'Gỡ bài viết',
 } as const;
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
-export type EntityType = 'board' | 'project' | 'article' | 'review';
+export type EntityType = 'board' | 'project' | 'article' | 'review' | 'settings';
 
 interface AuditEntry {
   actor: string;
