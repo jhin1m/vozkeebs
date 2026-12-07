@@ -1,6 +1,7 @@
 import {asc, desc, eq} from 'drizzle-orm';
 import type {Db} from '../db/client.ts';
-import {boards, images, type PRICE_SOURCES, pricePoints, projects} from '../db/schema.ts';
+import {articles, boards, images, type PRICE_SOURCES, pricePoints, projects} from '../db/schema.ts';
+import {checkArticle} from './article-rules.ts';
 import {type AuditAction, type Tx, writeAudit} from './audit.ts';
 import {requestExport} from './export-scheduler.ts';
 import type {Values} from './fields.ts';
@@ -8,24 +9,28 @@ import {vietnamToday} from './project-state.ts';
 import {boardSchema, check, checkPairs, fillRange, pricePointSchema, projectSchema} from './records.ts';
 import {UserError} from './user-error.ts';
 
-// Mọi thay đổi phím, IC/GB, giá và ảnh đi qua đây, để dữ liệu, mốc giá và nhật ký luôn ghi cùng nhau.
+// Mọi thay đổi phím, IC/GB, bài viết, giá và ảnh đi qua đây, để dữ liệu, mốc giá và nhật ký luôn ghi cùng nhau.
 
-export type Editable = 'board' | 'project';
+export type Editable = 'board' | 'project' | 'article';
 type ImageRow = typeof images.$inferSelect;
 export type ImageRef = Pick<ImageRow, 'largeFile' | 'smallFile' | 'width' | 'height' | 'author' | 'sourceUrl'>;
 type PricePoint = Omit<typeof pricePoints.$inferInsert, 'id' | 'boardId' | 'createdAt'>;
 interface By { actor: string; action: AuditAction }
 
-const MISSING: Record<Editable, string> = {board: 'Không có phím này.', project: 'Không có IC/GB này.'};
+const MISSING: Record<Editable, string> = {board: 'Không có phím này.', project: 'Không có IC/GB này.', article: 'Không có bài viết này.'};
 const PRICE_PAIRS = [['retailMin', 'retailMax'], ['marketMin', 'marketMax']] as const;
 
-const ownedBy = (type: Editable, id: number) => eq(type === 'board' ? images.boardId : images.projectId, id);
+const TABLES = {board: boards, project: projects, article: articles};
+const OWNERS = {board: 'boardId', project: 'projectId', article: 'articleId'} as const;
+
+const ownedBy = (type: Editable, id: number) => eq(images[OWNERS[type]], id);
 export const imagesOf = (db: Db | Tx, type: Editable, id: number) =>
   db.select().from(images).where(ownedBy(type, id)).orderBy(asc(images.position), asc(images.id)).all();
 const toRef = ({largeFile, smallFile, width, height, author, sourceUrl}: ImageRow): ImageRef => ({largeFile, smallFile, width, height, author, sourceUrl});
 
 const findRow = (tx: Db | Tx, type: Editable, id: number) => {
-  const row = type === 'board' ? tx.select().from(boards).where(eq(boards.id, id)).get() : tx.select().from(projects).where(eq(projects.id, id)).get();
+  const table = TABLES[type];
+  const row = tx.select().from(table).where(eq(table.id, id)).get();
   if (!row) throw new UserError(MISSING[type], {status: 404});
   return row;
 };
@@ -39,7 +44,7 @@ export const replaceImages = (tx: Tx, type: Editable, id: number, list: ImageRef
     const rowId = existing.get(image.largeFile);
     existing.delete(image.largeFile);
     if (rowId !== undefined) tx.update(images).set({position}).where(eq(images.id, rowId)).run();
-    else tx.insert(images).values({...image, position, ...(type === 'board' ? {boardId: id} : {projectId: id})}).run();
+    else tx.insert(images).values({...image, position, [OWNERS[type]]: id}).run();
   });
   for (const rowId of existing.values()) tx.delete(images).where(eq(images.id, rowId)).run();
 };
@@ -62,10 +67,11 @@ export const applyPatch = (tx: Tx, type: Editable, id: number, patch: Values & {
   // Hai đầu khoảng giá ghi cùng nhau, để khôi phục không trả về nửa khoảng.
   for (const pair of PRICE_PAIRS) if (pair.some(key => keys.has(key))) pair.forEach(key => keys.add(key));
   checkPairs(next);
+  if (type === 'article') checkArticle(tx, id, current, next);
 
   const changed = [...keys];
   const {images: list, ...fields} = pick(next, changed) as Values & {images?: ImageRef[]};
-  const table = type === 'board' ? boards : projects;
+  const table = TABLES[type];
   tx.update(table).set({...fields, updatedAt: new Date().toISOString()}).where(eq(table.id, id)).run();
   if (list) replaceImages(tx, type, id, list);
   if (keys.has('marketMin') && next.marketMin !== null && point !== null) {
@@ -106,7 +112,7 @@ export const commit = <T>(db: Db, work: (tx: Tx) => T): T => {
 const SCHEMAS = {board: boardSchema.omit({marketMin: true, marketMax: true}).partial(), project: projectSchema.partial()};
 
 /** Lưu form sửa. `updatedAt` là bản admin đang nhìn; đã có người sửa sau đó thì từ chối thay vì ghi đè. */
-export const saveEntity = (db: Db, type: Editable, id: number, values: Values, {updatedAt, actor}: {updatedAt: string; actor: string}) => {
+export const saveEntity = (db: Db, type: keyof typeof SCHEMAS, id: number, values: Values, {updatedAt, actor}: {updatedAt: string; actor: string}) => {
   const patch = check(SCHEMAS[type], fillRange(values, 'retailMin', 'retailMax'));
   return commit(db, tx => {
     if (readEntity(tx, type, id).updatedAt !== updatedAt) {

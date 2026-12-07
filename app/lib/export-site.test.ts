@@ -20,7 +20,7 @@ const run = (text: string, over: Partial<Parameters<typeof exportSite>[0]> = {})
     return pathname.startsWith('/hong') ? new Response('lỗi', {status: 500}) : new Response(`${text} ${pathname}`);
   },
   paths: ['/', '/phim/a', '/api/boards.json'],
-  clientDir: join(root, 'client'), imagesDir: join(root, 'images'), imageFiles: ['a-lg.webp'],
+  clientDir: join(root, 'client'), images: [{dir: join(root, 'images'), files: ['a-lg.webp']}],
   siteDir: join(root, 'site'), origin: 'http://localhost', ...over,
 });
 const read = (file: string) => readFileSync(join(root, 'site', file), 'utf8');
@@ -41,7 +41,7 @@ test('trang có HTML và dữ liệu chuyển trang, file có đuôi ghi nguyên
 test('lỗi giữa chừng giữ nguyên bản đang chạy và không để lại rác', async () => {
   await run('tốt');
   await expect(run('mới', {paths: ['/', '/hong']})).rejects.toThrow('/hong: HTTP 500');
-  await expect(run('mới', {imageFiles: ['khong-co.webp']})).rejects.toThrow('ENOENT');
+  await expect(run('mới', {images: [{dir: join(root, 'images'), files: ['khong-co.webp']}]})).rejects.toThrow('ENOENT');
   expect(read('index.html')).toBe('tốt /');
   expect(releases()).toHaveLength(1);
 });

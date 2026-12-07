@@ -9,8 +9,8 @@ export interface ExportOptions {
   paths: string[];
   /** Thư mục client đã build: script, CSS, font và `public/`. */
   clientDir: string;
-  imagesDir: string;
-  imageFiles: string[];
+  /** Thư mục nguồn và những file được phép ra ngoài. */
+  images: {dir: string; files: string[]}[];
   siteDir: string;
   origin: string;
   keep?: number;
@@ -28,6 +28,8 @@ const filesFor = (path: string): {url: string; file: string}[] => {
 const placeImage = async (from: string, to: string) => {
   // Ảnh không bao giờ bị sửa tại chỗ, nên hard link an toàn và ba bản xuất không nhân ba dung lượng.
   await link(from, to).catch(async (error: NodeJS.ErrnoException) => {
+    // Cùng một ảnh có thể nằm ở cả phím lẫn bài viết; tên tính từ nội dung nên hai file như nhau.
+    if (error.code === 'EEXIST') return;
     if (error.code !== 'EXDEV' && error.code !== 'EPERM' && error.code !== 'ENOTSUP') throw error;
     await copyFile(from, to, constants.COPYFILE_FICLONE);
   });
@@ -60,7 +62,7 @@ export const exportSite = async (options: ExportOptions) => {
     await mkdir(releases, {recursive: true});
     await cp(options.clientDir, draft, {recursive: true});
     await mkdir(join(draft, IMAGE_BASE), {recursive: true});
-    for (const file of options.imageFiles) await placeImage(join(options.imagesDir, file), join(draft, IMAGE_BASE, file));
+    for (const {dir, files} of options.images) for (const file of files) await placeImage(join(dir, file), join(draft, IMAGE_BASE, file));
     for (const path of options.paths) {
       for (const {url, file} of filesFor(path)) {
         const target = join(draft, file);
@@ -79,5 +81,5 @@ export const exportSite = async (options: ExportOptions) => {
   await symlink(relative(dirname(siteDir), join(releases, name)), nextLink);
   await rename(nextLink, siteDir);
   await prune(releases, basename(await readlink(siteDir)), keep);
-  return {release: join(releases, name), pages: options.paths.length, images: options.imageFiles.length};
+  return {release: join(releases, name), pages: options.paths.length, images: options.images.reduce((sum, {files}) => sum + files.length, 0)};
 };

@@ -12,9 +12,12 @@ export const AUDIT_ACTIONS = {
   approve: 'Nhận đề xuất',
   reject: 'Bỏ qua đề xuất',
   restore: 'Khôi phục',
+  create: 'Tạo bài viết',
+  publish: 'Đăng bài viết',
+  unpublish: 'Gỡ bài viết',
 } as const;
 export type AuditAction = keyof typeof AUDIT_ACTIONS;
-export type EntityType = 'board' | 'project' | 'review';
+export type EntityType = 'board' | 'project' | 'article' | 'review';
 
 interface AuditEntry {
   actor: string;

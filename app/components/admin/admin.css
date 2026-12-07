@@ -9,8 +9,12 @@
 }
 .admin-header nav { min-width: 0; }
 @media (max-width: 719px) {
-  /* Bốn mục vừa đúng một hàng trên điện thoại khi thanh mục chạm hai mép màn hình. */
-  .admin-header nav { flex: 1 0 100%; margin-inline: calc(-1 * var(--spacing-3)); }
+  /* Năm mục vừa một hàng trên màn hình 360px. */
+  .admin-header nav { flex: 1 0 100%; }
+  .admin-header .astryx-tab-strip { gap: 0; }
+  .admin-header .astryx-tab { padding-inline: 0; }
+  .admin-header .astryx-tab > span { padding-inline: var(--spacing-1-5); }
+  .admin-header .astryx-tab, .admin-header .astryx-tab * { font-size: 14px; }
 }
 .admin-main { display: block; max-width: 1200px; margin-inline: auto; padding: var(--spacing-4); }
 .admin-footer { max-width: 1200px; margin-inline: auto; padding: var(--spacing-6) var(--spacing-4); }
@@ -58,4 +62,14 @@
 }
 @media (min-width: 1000px) {
   .admin-columns { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.admin-article { display: grid; gap: var(--spacing-8); }
+.admin-article > * { min-width: 0; }
+.admin-article-preview > div:last-child { margin-top: var(--spacing-4); }
+.admin-article textarea { resize: vertical; }
+@media (min-width: 1000px) {
+  .admin-article { grid-template-columns: 1fr 1fr; align-items: start; }
+  /* Bản xem trước đứng yên và cuộn riêng, để luôn nằm cạnh chỗ đang viết. */
+  .admin-article-preview { grid-area: 1 / 2 / span 2; position: sticky; top: var(--spacing-4); max-height: calc(100dvh - var(--spacing-8)); overflow-y: auto; padding-inline-end: var(--spacing-3); }
 }

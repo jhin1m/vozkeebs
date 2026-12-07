@@ -15,6 +15,9 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction` để có giới hạn dung lượng. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
 - Ghi phím, IC/GB, giá và ảnh qua `app/lib/edit.ts` hoặc `app/lib/review.ts`: ở đó dữ liệu, mốc giá, nhật ký và lệnh xuất lại trang đi cùng nhau. Nơi khác ghi dữ liệu công khai thì gọi `requestExport()` sau khi ghi xong.
 - Đề xuất vào hàng chờ phải đúng schema trong `app/lib/proposals.ts`, ảnh kèm theo lưu vào `pendingImagesDir`.
+- Bài viết ghi qua `app/lib/article-edit.ts`. Markdown chỉ đổi thành HTML ở `app/lib/markdown.ts`; trang đọc, xem trước và kiểm tra khi lưu dùng chung hàm đó. `[[slug]]` là thẻ phím, dựng lại ở mỗi lần xuất.
+- Ảnh của bài viết nằm ở `data/article-images`, không phải `data/images`, vì ảnh của bài nháp không được ra ngoài. Ảnh đầu tiên là ảnh bìa, cột `articles.cover_image_id` không dùng tới.
+- `npm run articles:import` nạp `content/*.md` thành bài nháp. Bài đã nạp một lần thì sửa trên web, sửa file không còn tác dụng.
 - Component chỉ import giá trị từ module không dùng `node:`; hằng số của module server thì trả qua loader.
 - `site` là symlink tới một bản trong `site-releases/`. Container cần mount thư mục cha chứa cả hai.
 

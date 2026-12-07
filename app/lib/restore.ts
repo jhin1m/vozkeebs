@@ -6,10 +6,12 @@ import {auditLog, reviewItems} from '../db/schema.ts';
 import {type Tx, writeAudit} from './audit.ts';
 import {applyPatch, commit, type Editable, type ImageRef, readEntity} from './edit.ts';
 import type {Values} from './fields.ts';
-import {imagesDir} from './paths.ts';
+import {articleImagesDir, imagesDir} from './paths.ts';
 import {UserError} from './user-error.ts';
 
 type AuditRow = typeof auditLog.$inferSelect;
+
+const RESTORABLE: readonly string[] = ['board', 'project', 'article'] satisfies Editable[];
 
 const has = (list: ImageRef[], image: ImageRef) => list.some(other => other.largeFile === image.largeFile);
 
@@ -20,7 +22,7 @@ export const undoImageChange = (before: ImageRef[], after: ImageRef[], current: 
 ];
 
 export const canRestore = ({entityType, action, before}: Pick<AuditRow, 'entityType' | 'action' | 'before'>) =>
-  before !== null && (entityType === 'board' || entityType === 'project' || (entityType === 'review' && action === 'reject'));
+  before !== null && (RESTORABLE.includes(entityType) || (entityType === 'review' && action === 'reject'));
 
 const requeue = (tx: Tx, entry: AuditRow, actor: string) => {
   const item = tx.select().from(reviewItems).where(eq(reviewItems.id, entry.entityId)).get();
@@ -36,7 +38,7 @@ const requeue = (tx: Tx, entry: AuditRow, actor: string) => {
  * Trả các trường trong một dòng nhật ký về giá trị trước đó. Giá chợ quay về bằng cách thêm một mốc giá mới mang giá trị cũ,
  * ngày hôm nay, vì mốc đã ghi không được sửa. Nếu trước đó chưa có giá thì chỉ xoá giá hiện tại.
  */
-export const restoreEntry = (db: Db, entryId: number, actor: string, filesDir = imagesDir) =>
+export const restoreEntry = (db: Db, entryId: number, actor: string, filesDir?: string) =>
   commit(db, tx => {
     const entry = tx.select().from(auditLog).where(eq(auditLog.id, entryId)).get();
     if (!entry || !canRestore(entry)) throw new UserError('Dòng nhật ký này không khôi phục được.', {status: 404});
@@ -48,7 +50,8 @@ export const restoreEntry = (db: Db, entryId: number, actor: string, filesDir = 
     const patch: Values & {images?: ImageRef[]} = {...entry.before};
     if (patch.images) {
       patch.images = undoImageChange(patch.images, (entry.after?.images ?? []) as ImageRef[], readEntity(tx, type, entry.entityId).images);
-      if (patch.images.some(image => !existsSync(join(filesDir, image.largeFile)) || !existsSync(join(filesDir, image.smallFile)))) {
+      const dir = filesDir ?? (type === 'article' ? articleImagesDir : imagesDir);
+      if (patch.images.some(image => !existsSync(join(dir, image.largeFile)) || !existsSync(join(dir, image.smallFile)))) {
         throw new UserError('File ảnh không còn trên máy nên không khôi phục được.', {status: 409});
       }
     }

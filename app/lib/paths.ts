@@ -8,6 +8,9 @@ export const imagesDir = join(dataDir, 'images');
 /** Ảnh chờ duyệt, chỉ admin xem được qua /admin/anh. */
 export const pendingImagesDir = join(dataDir, 'pending-images');
 
+/** Ảnh của bài viết, cả nháp lẫn đã đăng. Chỉ ảnh của bài đã đăng mới ra ngoài, nên không để chung với `imagesDir`. */
+export const articleImagesDir = join(dataDir, 'article-images');
+
 /** `siteDir` là symlink trỏ vào một bản trong `<siteDir>-releases/`, nên hai đường dẫn phải nằm cùng ổ. */
 export const siteDir = resolve(process.env.SITE_DIR ?? 'site');
 export const clientDir = resolve('build/client');

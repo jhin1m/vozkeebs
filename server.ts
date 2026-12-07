@@ -2,11 +2,13 @@ import {createRequestHandler} from '@react-router/express';
 import express from 'express';
 import {createServer} from 'node:http';
 import type {ServerBuild} from 'react-router';
+import {getDb} from './app/db/client.ts';
 import {assertSafeEnv} from './app/lib/access.ts';
 import {exportApp} from './app/lib/export-app.ts';
 import {createExportScheduler, requestExport, setExportScheduler} from './app/lib/export-scheduler.ts';
 import {IMAGE_BASE} from './app/lib/image-url.ts';
-import {clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
+import {articleImagesDir, clientDir, imagesDir, serverBuildFile} from './app/lib/paths.ts';
+import {publicArticleImageFiles} from './app/lib/public-paths.ts';
 
 assertSafeEnv();
 const isProduction = process.env.NODE_ENV === 'production';
@@ -16,7 +18,11 @@ const host = process.env.HOST ?? '127.0.0.1';
 const app = express();
 const server = createServer(app);
 app.disable('x-powered-by');
-app.use(IMAGE_BASE, express.static(imagesDir, {immutable: true, maxAge: '1y', index: false, redirect: false}), (_request, response) => { response.sendStatus(404); });
+app.use(IMAGE_BASE, express.static(imagesDir, {immutable: true, maxAge: '1y', index: false, redirect: false}), (request, response) => {
+  const file = request.path.slice(1);
+  if (publicArticleImageFiles(getDb()).includes(file)) response.sendFile(file, {root: articleImagesDir, maxAge: '1h'});
+  else response.sendStatus(404);
+});
 
 if (isProduction) {
   app.use('/assets', express.static(`${clientDir}/assets`, {immutable: true, maxAge: '1y'}));

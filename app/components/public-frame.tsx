@@ -11,6 +11,7 @@ const NAV = [
   {href: '/', label: 'Phím', section: '/phim/'},
   {href: '/bang-gia', label: 'Bảng giá'},
   {href: '/ic-gb', label: 'IC / GB', section: '/ic-gb/'},
+  {href: '/bai-viet', label: 'Bài viết', section: '/bai-viet/'},
 ];
 
 /** Khung của mọi trang công khai. `/admin` có khung riêng. */

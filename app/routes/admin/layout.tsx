@@ -28,7 +28,8 @@ export const loader = ({context}: Route.LoaderArgs) => ({
 
 const TABS = [
   {href: '/admin', label: 'Hàng chờ'}, {href: '/admin/phim', label: 'Phím'},
-  {href: '/admin/ic-gb', label: 'IC / GB'}, {href: '/admin/nhat-ky', label: 'Nhật ký'},
+  {href: '/admin/ic-gb', label: 'IC / GB'}, {href: '/admin/bai-viet', label: 'Bài viết'},
+  {href: '/admin/nhat-ky', label: 'Nhật ký'},
 ];
 
 const siteText = (site: ExportStatus | null) => {

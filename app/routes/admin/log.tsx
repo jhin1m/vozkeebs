@@ -10,7 +10,7 @@ import {inArray} from 'drizzle-orm';
 import {Form, useNavigation} from 'react-router';
 import {ActionNotice} from '../../components/admin/action-notice';
 import {getDb} from '../../db/client';
-import {boards, projects, reviewItems} from '../../db/schema';
+import {articles, boards, projects, reviewItems} from '../../db/schema';
 import {adminContext} from '../../lib/access';
 import {readId, readPage, runAction} from '../../lib/admin-action';
 import {AUDIT_ACTIONS, type AuditAction, listAudit} from '../../lib/audit';
@@ -24,7 +24,7 @@ const PAGE_SIZE = 30;
 
 const readEntityFilter = (url: string) => {
   const params = new URL(url).searchParams;
-  const type = (['board', 'project'] as const).find(t => t === params.get('loai'));
+  const type = (['board', 'project', 'article'] as const).find(t => t === params.get('loai'));
   return type ? {type, id: readId(params.get('id'))} : undefined;
 };
 
@@ -36,10 +36,12 @@ export const loader = ({request}: Route.LoaderArgs) => {
   const idsOf = (type: string) => entries.filter(e => e.entityType === type).map(e => e.entityId);
   const boardNames = new Map(db.select({id: boards.id, name: boards.name}).from(boards).where(inArray(boards.id, idsOf('board'))).all().map(b => [b.id, b.name]));
   const projectNames = new Map(db.select({id: projects.id, name: projects.name}).from(projects).where(inArray(projects.id, idsOf('project'))).all().map(p => [p.id, p.name]));
+  const articleNames = new Map(db.select({id: articles.id, name: articles.title}).from(articles).where(inArray(articles.id, idsOf('article'))).all().map(a => [a.id, a.name]));
   const subjects = new Map(db.select({id: reviewItems.id, subject: reviewItems.subject}).from(reviewItems).where(inArray(reviewItems.id, idsOf('review'))).all().map(r => [r.id, r.subject]));
   const targetOf = (type: string, id: number) => {
     if (type === 'board') return {name: boardNames.get(id) ?? `Phím ${id}`, href: `/admin/phim/${id}`};
     if (type === 'project') return {name: projectNames.get(id) ?? `IC/GB ${id}`, href: `/admin/ic-gb/${id}`};
+    if (type === 'article') return {name: articleNames.get(id) ?? `Bài viết ${id}`, href: `/admin/bai-viet/${id}`};
     return {name: `Đề xuất ${subjects.get(id) ?? id}`, href: null};
   };
   return {

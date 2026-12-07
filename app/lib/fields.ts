@@ -1,6 +1,7 @@
 import {LAYOUTS, layoutLabel} from './layouts.ts';
 import {rangeText, toRange} from './price.ts';
 import type {ProjectCategory, ProjectKind, ProjectStage} from './project-state.ts';
+import {timeText} from './time-text.ts';
 
 // Mô tả các trường admin sửa được, dùng chung cho form, hàng chờ và nhật ký.
 
@@ -43,6 +44,10 @@ export const FIELDS = {
   closesOn: {label: 'Ngày đóng', input: 'date', isOptional: true},
   stage: {label: 'Giai đoạn', input: 'choice', options: options(stageLabel)},
   summary: {label: 'Tóm tắt', input: 'long', isOptional: true},
+  title: {label: 'Tiêu đề', input: 'text'},
+  body: {label: 'Nội dung', input: 'long'},
+  status: {label: 'Trạng thái', input: 'choice', options: options({draft: 'Nháp', published: 'Đã đăng'})},
+  publishedAt: {label: 'Ngày đăng', input: 'text'},
 } satisfies Record<string, Field>;
 export type FieldName = keyof typeof FIELDS;
 export type Values = Record<string, unknown>;
@@ -81,6 +86,7 @@ export const valueText = (name: string, value: unknown): string => {
   if (field?.input === 'flag') return value ? 'Có' : 'Không';
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return EMPTY;
   if (Array.isArray(value)) return value.join('\n');
+  if (name === 'publishedAt') return timeText(String(value));
   if (field?.input === 'choice') return field.options?.find(o => o.value === value)?.label ?? String(value);
   if (field?.input === 'date') return dateText(String(value));
   if (field?.label.endsWith('(USD)')) return rangeText([Number(value), Number(value)]);
@@ -90,6 +96,18 @@ export const valueText = (name: string, value: unknown): string => {
 const RANGES = [{label: 'Retail', min: 'retailMin', max: 'retailMax'}, {label: 'Giá chợ', min: 'marketMin', max: 'marketMax'}];
 /** `photos` là tên file bản nhỏ, để thấy được cả lần chỉ đổi thứ tự ảnh. */
 export interface Change { label: string; before: string | null; after: string | null; photos?: {before: string[]; after: string[]} }
+
+/** Chỉ giữ các dòng từ chỗ khác đầu tiên tới chỗ khác cuối cùng, vì nội dung bài viết dài nhiều trang. */
+const trimSameLines = (before: string, after: string): [string, string] => {
+  const [a, b] = [before.split('\n'), after.split('\n')];
+  const shorter = Math.min(a.length, b.length);
+  let start = 0;
+  while (start < shorter && a[start] === b[start]) start++;
+  let end = 0;
+  while (end < shorter - start && a.at(-1 - end) === b.at(-1 - end)) end++;
+  const show = (lines: string[]) => [...(start ? ['…'] : []), ...lines.slice(start, lines.length - end), ...(end ? ['…'] : [])].join('\n');
+  return [show(a), show(b)];
+};
 
 /** Các dòng "trước, sau" cho nhật ký. Hai đầu khoảng giá gộp thành một dòng. */
 export const describeChanges = (before: Values | null, after: Values | null): Change[] => {
@@ -108,6 +126,9 @@ export const describeChanges = (before: Values | null, after: Values | null): Ch
       const show = (v: Values) => `${(v.images as unknown[]).length} ảnh`;
       const files = (v: Values | null) => ((v?.images ?? []) as {smallFile: string}[]).map(image => image.smallFile);
       changes.push({label: 'Ảnh', before: text(before, key, show), after: text(after, key, show), photos: {before: files(before), after: files(after)}});
+    } else if (key === 'body' && before?.body && after?.body) {
+      const [was, is] = trimSameLines(String(before.body), String(after.body));
+      changes.push({label: FIELDS.body.label, before: was, after: is});
     } else if (fieldOf(key)) {
       const show = (v: Values) => valueText(key, v[key]);
       changes.push({label: fieldOf(key)!.label, before: text(before, key, show), after: text(after, key, show)});

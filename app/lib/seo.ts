@@ -6,7 +6,11 @@ import {type Layout, layoutShareImageUrl} from './layouts.ts';
 export const siteUrl = (path: string) => new URL(path, process.env.SITE_URL || 'http://localhost:5290').href;
 
 export interface SeoImage { url: string; width: number; height: number }
-export interface Seo { title: string; description: string; url: string; image: SeoImage }
+export interface Seo {
+  title: string; description: string; url: string; image: SeoImage;
+  /** Chỉ có ở bài viết: thời điểm đăng, ISO 8601. */
+  publishedAt?: string;
+}
 
 export const photoForShare = (image: {largeFile: string; width: number; height: number}): SeoImage =>
   ({url: siteUrl(imageUrl(image.largeFile)), width: image.width, height: image.height});
@@ -15,14 +19,15 @@ export const drawingForShare = (layout: Layout = '65'): SeoImage => ({url: siteU
 
 export const seoTags = (seo: Seo | undefined): MetaDescriptor[] => {
   if (!seo) return [{title: 'vozkeebs'}];
-  const {title, description, url, image} = seo;
+  const {title, description, url, image, publishedAt} = seo;
   return [
     {title: title === 'vozkeebs' ? title : `${title} | vozkeebs`},
     {name: 'description', content: description},
     {tagName: 'link', rel: 'canonical', href: url},
     {property: 'og:site_name', content: 'vozkeebs'},
     {property: 'og:locale', content: 'vi_VN'},
-    {property: 'og:type', content: 'website'},
+    {property: 'og:type', content: publishedAt ? 'article' : 'website'},
+    ...(publishedAt ? [{property: 'article:published_time', content: publishedAt}] : []),
     {property: 'og:title', content: title},
     {property: 'og:description', content: description},
     {property: 'og:url', content: url},

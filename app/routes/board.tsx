@@ -3,12 +3,13 @@ import {Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow} fro
 import {data} from 'react-router';
 import {BoardInfo} from '../components/board-info';
 import {Gallery, toGalleryPhoto} from '../components/photo';
+import {articlesAbout} from '../db/articles';
 import {findBoard} from '../db/boards';
 import {getDb} from '../db/client';
 import type {PRICE_SOURCES} from '../db/schema';
 import {dayMonthYear} from '../lib/date-text';
 import {layoutLabel} from '../lib/layouts';
-import {boardPath} from '../lib/links';
+import {articlePath, boardPath} from '../lib/links';
 import {changeText, rangeText} from '../lib/price';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import type {Route} from './+types/board';
@@ -23,6 +24,7 @@ export const loader = ({params}: Route.LoaderArgs) => {
   return {
     board: {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, topicId, photos: images.map(toGalleryPhoto)},
     priceHistory: priceHistory.map(p => ({id: p.id, date: p.observedOn, market: rangeText([p.marketMin, p.marketMax]), source: p.source, url: p.evidenceUrl})).reverse(),
+    articles: articlesAbout(getDb(), slug),
     seo: {
       title: `${name} của ${maker}`,
       description: `Phím ${layoutLabel[layout]}, ${prices || 'chưa có giá'}. Mounting: ${mounting ?? 'chưa rõ'}.`,
@@ -53,7 +55,7 @@ function PriceHistory({points}: {points: Route.ComponentProps['loaderData']['pri
   );
 }
 
-export default function BoardPage({loaderData: {board, priceHistory}}: Route.ComponentProps) {
+export default function BoardPage({loaderData: {board, priceHistory, articles}}: Route.ComponentProps) {
   return (
     <main className="wide">
       <p className="back"><Link href="/">Tất cả phím</Link></p>
@@ -62,6 +64,12 @@ export default function BoardPage({loaderData: {board, priceHistory}}: Route.Com
         <div className="board-side"><BoardInfo board={board} heading="h1" /></div>
       </article>
       {priceHistory.length > 1 && <PriceHistory points={priceHistory} />}
+      {articles.length > 0 && (
+        <section className="history">
+          <h2>Bài viết có nhắc tới phím này</h2>
+          <ul className="notes">{articles.map(a => <li key={a.slug}><Link href={articlePath(a.slug)} hasUnderline>{a.title}</Link></li>)}</ul>
+        </section>
+      )}
     </main>
   );
 }
