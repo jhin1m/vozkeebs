@@ -30,7 +30,7 @@ services:
       # Không tự tạo thư mục: Docker tạo bằng quyền root thì app không ghi được, và gõ sai đường dẫn sẽ ra web trống.
       - {type: bind, source: "${HOST_DATA_DIR:?}", target: /data, bind: {create_host_path: false}}
       - {type: bind, source: "${HOST_BACKUP_DIR:?}", target: /backups, bind: {create_host_path: false}}
-      - {type: bind, source: "${HOST_OUTBOX_DIR:?}", target: /outbox, bind: {create_host_path: false}}
+      - {type: bind, source: "${HOST_OUTBOX_DIR:?}", target: /outbox, read_only: true, bind: {create_host_path: false}}
     tmpfs: [/tmp]
     networks: [inner]
     mem_limit: 1g

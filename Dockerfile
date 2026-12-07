@@ -15,6 +15,8 @@ RUN npm run build
 FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=5290 \
     DATA_DIR=/data SITE_DIR=/data/public/site OUTBOX_DIR=/outbox BACKUP_DIR=/backups \
+    # Nhiều luồng giải mã ảnh làm glibc giữ lại bộ nhớ đã dùng xong; hai vùng là đủ và đỉnh RAM thấp hơn hẳn.
+    MALLOC_ARENA_MAX=2 \
     NPM_CONFIG_CACHE=/tmp/npm NPM_CONFIG_UPDATE_NOTIFIER=false
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

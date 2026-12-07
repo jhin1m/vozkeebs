@@ -44,7 +44,7 @@ Các lệnh Docker dưới đây đã chạy trên máy Mac, gồm cả image ch
    cp .env.example .env && chmod 600 .env
    ```
 
-3. Điền `.env`. `HOST_OUTBOX_DIR` đã trỏ sẵn vào outbox của crawler đang chạy; app đọc mục mới ở đó rồi xoá, nên cần quyền ghi. Phần `ACCESS_*` và `TURNSTILE_*` xem hai mục bên dưới.
+3. Điền `.env`. `HOST_OUTBOX_DIR` đã trỏ sẵn vào outbox của crawler đang chạy; app chỉ đọc ở đó. Phần `ACCESS_*` và `TURNSTILE_*` xem hai mục bên dưới.
 
 4. Dựng image, nạp dữ liệu rồi chạy:
 
@@ -108,7 +108,7 @@ Lịch mỗi đêm, thêm vào crontab của tài khoản uid 1000 trên NAS (ch
 ```
 
 - `.env` không nằm trong bản sao lưu, hãy giữ riêng một bản.
-- Mục của crawler được nhập sau bản sao lưu sẽ mất khỏi hàng chờ khi khôi phục, vì app xoá chúng khỏi outbox sau khi nhập.
+- Mục của crawler được nhập sau bản sao lưu sẽ mất khỏi hàng chờ khi khôi phục. Xoá `data/outbox-done/imported` trước khi bật lại app thì app nhập lại chúng từ outbox.
 - Các bản dùng chung file ảnh bằng hard link. Chép sang ổ khác bằng `rsync` thì thêm `-H` để không nặng gấp nhiều lần.
 
 ## Quản trị
