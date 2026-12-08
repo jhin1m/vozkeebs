@@ -8,9 +8,10 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {eq} from 'drizzle-orm';
-import {type MouseEvent, useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {data, Form, useBeforeUnload, useBlocker, useNavigation} from 'react-router';
 import {ActionNotice} from '../../components/admin/action-notice';
+import {openOutside} from '../../components/admin/open-outside';
 import {PhotoManager} from '../../components/admin/photo-manager';
 import {ArticleView} from '../../components/article';
 import {getDb} from '../../db/client';
@@ -89,15 +90,6 @@ const usePreview = (id: number, body: string, initial: ArticlePreview, photos: s
     return () => { clearTimeout(timer); abort.abort(); };
   }, [id, body, photos]);
   return {preview, isStale};
-};
-
-/** Link trong bản xem trước mở tab mới, để không rời trang đang viết dở. */
-const openOutside = (event: MouseEvent) => {
-  const link = (event.target as Element).closest('a');
-  if (!link || link.target === '_blank' || link.getAttribute('href')?.startsWith('#')) return;
-  event.preventDefault();
-  event.stopPropagation();
-  window.open(link.href, '_blank', 'noopener');
 };
 
 export default function ArticleEdit({loaderData, actionData}: Route.ComponentProps) {

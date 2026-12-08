@@ -1,9 +1,9 @@
-import {and, asc, count, desc, eq} from 'drizzle-orm';
+import {count, desc, eq} from 'drizzle-orm';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import type {Db} from '../db/client.ts';
 import {boards, pricePoints, projects, reviewItems} from '../db/schema.ts';
-import {type FieldName, fieldOf, inFieldOrder, valueText, type Values} from './fields.ts';
+import {type FieldName, fieldOf, inFieldOrder, isEmptyValue, valueText, type Values} from './fields.ts';
 import {topicUrl} from './geekhack.ts';
 import {linksIn} from './markdown.ts';
 import {pendingImagesDir} from './paths.ts';
@@ -21,28 +21,25 @@ export interface ReviewView {
   createdAt: string;
   flags: string[];
   isNew: boolean;
+  /** Một câu: đề xuất từ đâu tới và đăng thì web đổi gì. */
+  purpose: string;
+  /** Nơi đọc bản gốc, mở ra để đối chiếu. */
+  original: {label: string; href: string} | null;
   target: {label: string; href: string} | null;
   facts: Fact[];
-  /** `current` là `null` khi không có gì để so: mục mới, hoặc ảnh gửi thêm. */
+  /** `current` là `null` khi không có gì để so: mục mới, ô đang trống, hoặc ảnh gửi thêm. */
   fields: {name: FieldName; label: string; value: unknown; current: string | null; evidence: string | null}[];
   photos: PendingPhoto[];
   /** `cover`: chọn một ảnh bìa. `many`: chọn các ảnh được nhận. */
   photoMode: 'cover' | 'many' | null;
-  /** `null` khi đề xuất hỏng, chỉ bỏ qua được. */
+  /** `null` khi đề xuất hỏng, chỉ từ chối được. */
   approveLabel: string | null;
   rejectLabel: string;
+  /** Câu báo sau khi bấm từng nút. */
+  done: {approve: string; reject: string};
 }
 
-export const REVIEW_PAGE_SIZE = 20;
-
-export const countPending = (db: Db) => {
-  const rows = db.select({kind: reviewItems.kind, n: count()}).from(reviewItems).where(eq(reviewItems.status, 'pending')).groupBy(reviewItems.kind).all();
-  return Object.fromEntries(rows.map(r => [r.kind, r.n])) as Partial<Record<ReviewKind, number>>;
-};
-
-export const listPending = (db: Db, kind: ReviewKind | null, page: number) =>
-  db.select().from(reviewItems).where(and(eq(reviewItems.status, 'pending'), kind ? eq(reviewItems.kind, kind) : undefined))
-    .orderBy(asc(reviewItems.createdAt), asc(reviewItems.id)).limit(REVIEW_PAGE_SIZE).offset((page - 1) * REVIEW_PAGE_SIZE).all();
+export const countPending = (db: Db) => db.select({n: count()}).from(reviewItems).where(eq(reviewItems.status, 'pending')).get()!.n;
 
 const number = new Intl.NumberFormat('vi-VN');
 
@@ -53,8 +50,8 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
   const base = {id: item.id, kind: item.kind, createdAt: item.createdAt, flags: item.flags};
   if (!parsed) {
     return {
-      ...base, title: 'Đề xuất bị hỏng', isNew: false, target: null, facts: [{label: 'Dữ liệu', text: JSON.stringify(item.proposal).slice(0, 500)}],
-      fields: [], photos: [], photoMode: null, approveLabel: null, rejectLabel: 'Bỏ qua',
+      ...base, title: 'Đề xuất bị hỏng', isNew: false, target: null, original: null, purpose: 'Không đọc được nội dung nên không đăng được.', facts: [{label: 'Dữ liệu', text: JSON.stringify(item.proposal).slice(0, 500)}],
+      fields: [], photos: [], photoMode: null, approveLabel: null, rejectLabel: 'Từ chối', done: {approve: '', reject: 'Đã từ chối đề xuất bị hỏng.'},
     };
   }
 
@@ -65,15 +62,17 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
   let isNew = false;
   let evidence: Partial<Record<string, string>> = {};
   let photoMode: ReviewView['photoMode'] = null;
-  let [approveLabel, rejectLabel] = ['Nhận', 'Bỏ qua'];
+  let [approveLabel, rejectLabel] = ['Đăng lên web', 'Từ chối'];
+  let purpose = '';
+  let original: ReviewView['original'] = null;
 
   if (parsed.kind === 'sheet') {
+    purpose = {new: 'Bảng giá có phím mới. Đăng để thêm phím này vào web.', update: 'Bảng giá vừa đổi. Đăng để sửa phím này theo bảng giá.', missing: 'Phím này không còn trong bảng giá mới. Ẩn khỏi web hay giữ lại?'}[parsed.proposal.change];
     if (parsed.proposal.change === 'new') {
       isNew = true;
       title = parsed.proposal.board.name;
     } else if (parsed.proposal.change === 'missing') {
       [approveLabel, rejectLabel] = ['Ẩn phím', 'Giữ trên web'];
-      facts.push({label: 'Lý do', text: 'Phím này không còn trong sheet mới.'});
     }
   }
   if (parsed.kind === 'crawl') {
@@ -85,19 +84,25 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     target = project ? {label: 'Mở trang sửa IC / GB', href: `/admin/ic-gb/${project.id}`} : null;
     evidence = proposal.evidence;
     photoMode = 'cover';
-    facts.push({label: 'Topic gốc', text: `geekhack ${proposal.topicId}`, href: topicUrl(proposal.topicId)});
+    original = {label: 'Mở bài gốc trên geekhack', href: topicUrl(proposal.topicId)};
+    purpose = isNew ? 'Máy đọc từ geekhack. Đăng để thêm mục này vào trang IC / GB.' : 'Bài gốc trên geekhack vừa đổi. Đăng để sửa mục đang có trên web.';
     if (proposal.price) facts.push({label: 'Giá trong bài', text: proposal.price});
     // AI ghép tên với link, nên admin cần thấy link thật sự dẫn tới đâu.
     for (const {name, url} of proposal.vendors) facts.push({label: 'Vendor', ...(url ? {text: `${name} (${new URL(url).host})`, href: url} : {text: name})});
   }
   if (parsed.kind === 'profile') {
     const {sources, fields} = parsed.proposal;
+    purpose = 'Bài viết sẵn cho phím này. Đăng để thêm vào trang riêng của phím.';
     const link = (label: string, href: string) => facts.push({label, text: href, href});
     for (const [name, href] of inFieldOrder(sources)) link(`Nguồn: ${fieldOf(name)!.label}`, String(href));
     for (const href of linksIn(fields.intro ?? '')) link('Nguồn trong bài', href);
     for (const video of fields.videos ?? []) facts.push({label: 'Video', text: `${video.title} (${video.channel})`, href: videoUrl(video.id)});
   }
-  if (parsed.kind === 'photo') photoMode = 'many';
+  if (parsed.kind === 'photo') {
+    photoMode = 'many';
+    purpose = 'Người xem gửi ảnh. Đăng để thêm các ảnh được chọn vào phím này.';
+  }
+  if (parsed.kind === 'price') purpose = 'Người xem báo giá. Đăng để thêm vào lịch sử giá của phím này.';
   if (parsed.kind === 'price' && board) {
     const latest = db.select({observedOn: pricePoints.observedOn}).from(pricePoints).where(eq(pricePoints.boardId, board.id)).orderBy(desc(pricePoints.observedOn)).limit(1).get();
     const {originalAmount, originalCurrency, exchangeRate, evidenceUrl} = parsed.proposal;
@@ -105,17 +110,22 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     facts.push({label: 'Retail', text: rangeText(toRange(board.retailMin, board.retailMax))});
     if (originalAmount !== null) facts.push({label: 'Người gửi báo', text: `${number.format(originalAmount)} ${originalCurrency ?? ''}`.trim() + (exchangeRate ? `, quy đổi theo tỷ giá ${number.format(exchangeRate)}` : '')});
     if (evidenceUrl) facts.push({label: 'Bằng chứng', text: evidenceUrl, href: evidenceUrl});
-    if (latest && latest.observedOn > parsed.proposal.observedOn) facts.push({label: 'Lưu ý', text: 'Cũ hơn giá đang có, nên nhận thì chỉ thêm vào lịch sử giá.'});
+    if (latest && latest.observedOn > parsed.proposal.observedOn) facts.push({label: 'Lưu ý', text: 'Cũ hơn giá đang có, nên đăng thì chỉ thêm vào lịch sử giá.'});
   }
 
   const photos = 'photos' in parsed.proposal ? parsed.proposal.photos.filter(p => existsSync(join(pendingDir, p.smallFile)) && existsSync(join(pendingDir, p.largeFile))) : [];
+  const isRemoval = parsed.kind === 'sheet' && parsed.proposal.change === 'missing';
   return {
-    ...base, title, target, isNew, facts, approveLabel, rejectLabel, photos,
+    ...base, title, purpose, original, target, isNew, facts, approveLabel, rejectLabel, photos,
     photoMode: photos.length ? photoMode : null,
+    done: {
+      approve: `${isRemoval ? 'Đã ẩn khỏi web' : 'Đã đăng'}: ${title}.`,
+      reject: isRemoval ? `Giữ trên web: ${title}.` : `Đã từ chối: ${title}. ${parsed.kind === 'photo' ? 'Ảnh gửi kèm đã bị xoá.' : 'Muốn lấy lại thì vào Nhật ký.'}`,
+    },
     fields: inFieldOrder(proposedValues(parsed)).map(([name, value]) => ({
       name, value, evidence: evidence[name] ?? null,
       label: parsed.kind === 'photo' ? 'Ảnh của ai' : fieldOf(name)!.label,
-      current: isNew || parsed.kind === 'photo' ? null : valueText(name, current?.[name]),
+      current: isNew || parsed.kind === 'photo' || isEmptyValue(name, current?.[name]) ? null : valueText(name, current?.[name]),
     })),
   };
 };

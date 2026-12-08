@@ -65,7 +65,7 @@ export const proposedValues = (parsed: ParsedProposal): Values => {
   }
 };
 
-const STATUS_TEXT = {approved: 'nhận', rejected: 'bỏ qua'} as const;
+const STATUS_TEXT = {approved: 'đăng', rejected: 'từ chối'} as const;
 
 /** Giành quyền xử lý: chỉ người đầu tiên đổi được trạng thái, người sau nhận lỗi và không ghi gì. */
 const claim = (tx: Tx, id: number, status: 'approved' | 'rejected', actor: string): ReviewRow => {
@@ -86,7 +86,7 @@ const choosePhotos = (offered: PendingPhoto[], chosen: string[]) => chosen.map(f
 });
 
 const requireBoard = (item: ReviewRow) => {
-  if (item.boardId === null) throw new UserError('Đề xuất không gắn với phím nào. Hãy bỏ qua mục này.');
+  if (item.boardId === null) throw new UserError('Đề xuất không gắn với phím nào. Hãy từ chối mục này.');
   return item.boardId;
 };
 
@@ -121,7 +121,7 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
       const existing = tx.select({id: projects.id}).from(projects).where(eq(projects.topicId, topicId)).get();
       const covers = photos.map(photo => ({...photo, sourceUrl: topicUrl(topicId)}));
       if (change === 'new') {
-        if (existing) throw new UserError('Topic này đã có trên web. Hãy bỏ qua mục này rồi sửa ở trang IC / GB.', {status: 409});
+        if (existing) throw new UserError('Topic này đã có trên web. Hãy từ chối mục này rồi sửa ở trang IC / GB.', {status: 409});
         const fields = check(projectSchema.omit({stage: true, isHidden: true}), values);
         checkPairs(fields);
         const {id} = tx.insert(projects).values({...fields, topicId}).returning({id: projects.id}).get();
@@ -130,7 +130,7 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
         created('project', id, {...fields, images: list});
         return {projectId: id};
       }
-      if (!existing) throw new UserError('Topic này chưa có trên web nên không cập nhật được. Hãy bỏ qua mục này.', {status: 409});
+      if (!existing) throw new UserError('Topic này chưa có trên web nên không cập nhật được. Hãy từ chối mục này.', {status: 409});
       const current = readEntity(tx, 'project', existing.id);
       const fields = check(projectSchema.partial(), values);
       const author = (fields.author === undefined ? current.author : fields.author) as string | null;
@@ -145,7 +145,7 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
     }
     case 'photo': {
       const boardId = requireBoard(item);
-      if (!photos.length) throw new UserError('Chọn ít nhất một ảnh, hoặc bấm Bỏ qua.');
+      if (!photos.length) throw new UserError('Chọn ít nhất một ảnh, hoặc bấm Từ chối.');
       const {author} = check(projectSchema.pick({author: true}), values);
       applyPatch(tx, 'board', boardId, {images: appendImages(readEntity(tx, 'board', boardId).images, photos.map(p => ({...p, author})))}, by);
       return {boardId};
@@ -180,7 +180,7 @@ export const approveReview = (db: Db, id: number, actor: string, decision: Decis
     [item, target] = commit(db, tx => {
       const row = claim(tx, id, 'approved', actor);
       const parsed = parseProposal(row);
-      if (!parsed) throw new UserError('Dữ liệu đề xuất bị hỏng nên không nhận được. Hãy bỏ qua mục này.');
+      if (!parsed) throw new UserError('Dữ liệu đề xuất bị hỏng nên không đăng được. Hãy từ chối mục này.');
       const proposed = proposedValues(parsed);
       const values = Object.fromEntries(Object.entries(proposed).map(([key, value]) => [key, decision.values && key in decision.values ? decision.values[key] : value]));
 
@@ -206,7 +206,7 @@ export const approveReview = (db: Db, id: number, actor: string, decision: Decis
   return target;
 };
 
-/** Bỏ qua một đề xuất. Ảnh chờ duyệt của nó bị xoá ngay. */
+/** Từ chối một đề xuất. Ảnh chờ duyệt của nó bị xoá ngay. */
 export const rejectReview = (db: Db, id: number, actor: string, dirs = DIRS) => {
   const item = db.transaction(tx => {
     const row = claim(tx, id, 'rejected', actor);

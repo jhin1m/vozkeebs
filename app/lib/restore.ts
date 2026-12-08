@@ -26,7 +26,7 @@ export const canRestore = ({entityType, action, before}: Pick<AuditRow, 'entityT
 
 const requeue = (tx: Tx, entry: AuditRow, actor: string) => {
   const item = tx.select().from(reviewItems).where(eq(reviewItems.id, entry.entityId)).get();
-  if (item?.status !== 'rejected') throw new UserError('Đề xuất này không còn ở trạng thái bỏ qua.', {status: 409});
+  if (item?.status !== 'rejected') throw new UserError('Đề xuất này không còn ở trạng thái từ chối.', {status: 409});
   if (item.subject && tx.select({id: reviewItems.id}).from(reviewItems).where(and(eq(reviewItems.subject, item.subject), eq(reviewItems.status, 'pending'))).get()) {
     throw new UserError('Hàng chờ đã có đề xuất mới hơn cho mục này.', {status: 409});
   }

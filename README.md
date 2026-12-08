@@ -142,7 +142,7 @@ Kiểm tra sau khi làm xong:
 
 - Mở `/admin` trong cửa sổ ẩn danh phải ra trang đăng nhập của Cloudflare.
 - Trên NAS, `curl -I http://127.0.0.1:5291/admin` phải trả 403.
-- Đăng nhập rồi bấm "Bỏ qua" một mục ở hàng chờ. Báo lỗi 403 thì xem lại path `admin.data`.
+- Đăng nhập rồi bấm "Từ chối" một mục ở hàng chờ. Báo lỗi 403 thì xem lại path `admin.data`.
 
 ### Thêm hoặc bớt admin
 

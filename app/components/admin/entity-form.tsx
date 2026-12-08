@@ -23,17 +23,18 @@ export function EntityHeader({type, id, name, back, publicUrl}: {type: Editable;
   );
 }
 
-interface EntityFormProps { names: readonly FieldName[]; values: Record<string, unknown> & {updatedAt: string}; result: ActionResult | undefined }
+export interface FieldGroup { title: string; names: readonly FieldName[] }
+interface EntityFormProps { groups: readonly FieldGroup[]; values: Record<string, unknown> & {updatedAt: string}; result: ActionResult | undefined }
 
 /**
  * Form thông tin chính của phím hoặc IC/GB. Các ô dựng lại khi giá trị đã lưu đổi: thêm giá hay ảnh làm `updatedAt` mới theo,
  * nên ô còn giữ chữ cũ sẽ ghi đè phần người khác vừa duyệt mà không bị báo xung đột.
  */
 export function EntityForm(props: EntityFormProps) {
-  return <EntityFields key={JSON.stringify(props.names.map(name => props.values[name]))} {...props} />;
+  return <EntityFields key={JSON.stringify(props.groups.flatMap(group => group.names).map(name => props.values[name]))} {...props} />;
 }
 
-function EntityFields({names, values, result}: EntityFormProps) {
+function EntityFields({groups, values, result}: EntityFormProps) {
   const navigation = useNavigation();
   const isSaving = navigation.formData?.get('intent') === 'save';
   const errors = result?.intent === 'save' ? result.fields : {};
@@ -41,17 +42,21 @@ function EntityFields({names, values, result}: EntityFormProps) {
     <Form method="post" preventScrollReset>
       <input type="hidden" name="intent" value="save" />
       <input type="hidden" name="updatedAt" value={values.updatedAt} />
-      <VStack gap={4}>
-        <Heading level={2}>Thông tin</Heading>
-        <ul className="admin-form-grid">
-          {names.map(name => (
-            <li key={name} className={isWideField(name) ? 'is-wide' : undefined}>
-              <AdminField name={name} value={values[name]} error={errors[name]} />
-            </li>
-          ))}
-        </ul>
-        <HStack><Button type="submit" variant="primary" label="Lưu thông tin" isDisabled={navigation.state !== 'idle'} isLoading={isSaving} /></HStack>
+      <VStack gap={8}>
+        {groups.map(group => (
+          <VStack key={group.title} gap={4}>
+            <Heading level={2}>{group.title}</Heading>
+            <ul className="admin-form-grid">
+              {group.names.map(name => (
+                <li key={name} className={isWideField(name) ? 'is-wide' : undefined}>
+                  <AdminField name={name} value={values[name]} error={errors[name]} />
+                </li>
+              ))}
+            </ul>
+          </VStack>
+        ))}
       </VStack>
+      <footer className="admin-actions"><Button type="submit" variant="primary" label="Lưu thay đổi" isDisabled={navigation.state !== 'idle'} isLoading={isSaving} /></footer>
     </Form>
   );
 }

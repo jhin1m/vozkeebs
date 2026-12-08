@@ -44,7 +44,7 @@ export const crawlerWarnings = async (now = Date.now(), outbox = outboxDir, done
   if (consecutiveFailures >= 3) warnings.push(`Crawler thất bại ${consecutiveFailures} lần liên tiếp${error ? `: ${error}` : ''}.`);
   if (!lastSuccessAt) warnings.push('Crawler chưa có lần chạy nào thành công.');
   else if (now - Date.parse(lastSuccessAt) > STALE_AFTER) {
-    warnings.push(`Lần chạy thành công gần nhất là ${timeText(lastSuccessAt)}. Nếu máy này lấy dữ liệu bằng scripts/pull-outbox.sh, hãy chạy lại lệnh đó trước.`);
+    warnings.push(`Lần cuối lấy được tin là ${timeText(lastSuccessAt)}. Trên máy nhà, chạy scripts/pull-outbox.sh để lấy tin mới.`);
   }
   if (llmError) warnings.push(`DeepSeek đang lỗi (${llmError}), nên mục mới chỉ có tiêu đề và link.`);
   return warnings;

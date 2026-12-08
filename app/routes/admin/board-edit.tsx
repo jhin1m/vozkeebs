@@ -6,7 +6,7 @@ import {desc, eq} from 'drizzle-orm';
 import {data, Form, useNavigation} from 'react-router';
 import {ActionNotice} from '../../components/admin/action-notice';
 import {AdminField} from '../../components/admin/admin-field';
-import {EntityForm, EntityHeader} from '../../components/admin/entity-form';
+import {EntityForm, EntityHeader, type FieldGroup} from '../../components/admin/entity-form';
 import {PhotoManager} from '../../components/admin/photo-manager';
 import {getDb} from '../../db/client';
 import {boards, PRICE_SOURCES, pricePoints} from '../../db/schema';
@@ -20,7 +20,13 @@ import {vietnamToday} from '../../lib/project-state';
 import {MAX_PHOTOS} from '../../lib/upload-limits';
 import type {Route} from './+types/board-edit';
 
-const INFO = ['name', 'maker', 'layout', 'mounting', 'shipYears', 'topicId', 'retailMin', 'retailMax', 'notes', ...SPEC_FIELDS, 'videos', 'intro', 'isRare', 'isHidden'] as const satisfies FieldName[];
+const GROUPS: FieldGroup[] = [
+  {title: 'Thông tin chính', names: ['name', 'maker', 'layout', 'mounting', 'shipYears', 'topicId', 'retailMin', 'retailMax', 'notes', 'isRare']},
+  {title: 'Thông số thêm', names: SPEC_FIELDS},
+  {title: 'Giới thiệu và video', names: ['intro', 'videos']},
+  {title: 'Hiển thị', names: ['isHidden']},
+];
+const INFO = GROUPS.flatMap(group => group.names);
 const PRICE = ['marketMin', 'marketMax', 'observedOn', 'evidenceUrl'] as const satisfies FieldName[];
 const SOURCE_LABEL: Record<(typeof PRICE_SOURCES)[number], string> = {sheet: 'sheet', submission: 'người gửi', admin: 'admin'};
 
@@ -50,7 +56,7 @@ export default function BoardEdit({loaderData: {board, photos, prices, today}, a
       <ActionNotice result={actionData} />
       <EntityHeader type="board" id={board.id} name={board.name} back={{href: '/admin/phim', label: 'Tất cả phím'}} publicUrl={board.isHidden ? null : `/phim/${board.slug}`} />
       <section className="admin-columns">
-        <EntityForm key={board.id} names={INFO} values={board} result={actionData} />
+        <EntityForm key={board.id} groups={GROUPS} values={board} result={actionData} />
         <VStack gap={6}>
           <VStack gap={4}>
             <Heading level={2}>Giá chợ: {rangeText(toRange(board.marketMin, board.marketMax))}</Heading>

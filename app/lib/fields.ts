@@ -105,6 +105,7 @@ export const inputText = (name: FieldName, value: unknown): string => {
 };
 
 const EMPTY = 'Để trống';
+export const isEmptyValue = (name: string, value: unknown) => valueText(name, value) === EMPTY;
 export const valueText = (name: string, value: unknown): string => {
   const field = fieldOf(name);
   if (field?.input === 'flag') return value ? 'Có' : 'Không';

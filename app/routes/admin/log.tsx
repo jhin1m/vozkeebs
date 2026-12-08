@@ -1,5 +1,6 @@
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
@@ -18,6 +19,7 @@ import {AUDIT_ACTIONS, type AuditAction, listAudit} from '../../lib/audit';
 import {describeChanges} from '../../lib/fields';
 import {adminImageUrl} from '../../lib/image-url';
 import {canRestore, restoreEntry} from '../../lib/restore';
+import {describeItem} from '../../lib/review-view';
 import {timeText} from '../../lib/time-text';
 import type {Route} from './+types/log';
 
@@ -38,20 +40,23 @@ export const loader = ({request}: Route.LoaderArgs) => {
   const boardNames = new Map(db.select({id: boards.id, name: boards.name}).from(boards).where(inArray(boards.id, idsOf('board'))).all().map(b => [b.id, b.name]));
   const projectNames = new Map(db.select({id: projects.id, name: projects.name}).from(projects).where(inArray(projects.id, idsOf('project'))).all().map(p => [p.id, p.name]));
   const articleNames = new Map(db.select({id: articles.id, name: articles.title}).from(articles).where(inArray(articles.id, idsOf('article'))).all().map(a => [a.id, a.name]));
-  const subjects = new Map(db.select({id: reviewItems.id, subject: reviewItems.subject}).from(reviewItems).where(inArray(reviewItems.id, idsOf('review'))).all().map(r => [r.id, r.subject]));
+  const reviewNames = new Map(db.select().from(reviewItems).where(inArray(reviewItems.id, idsOf('review'))).all().map(item => [item.id, describeItem(db, item).title]));
   const targetOf = (type: string, id: number) => {
     if (type === 'board') return {name: boardNames.get(id) ?? `Phím ${id}`, href: `/admin/phim/${id}`};
     if (type === 'project') return {name: projectNames.get(id) ?? `IC/GB ${id}`, href: `/admin/ic-gb/${id}`};
     if (type === 'article') return {name: articleNames.get(id) ?? `Bài viết ${id}`, href: `/admin/bai-viet/${id}`};
     if (type === 'settings') return {name: 'Tỷ giá', href: '/admin/ty-gia'};
-    return {name: `Đề xuất ${subjects.get(id) ?? id}`, href: null};
+    return {name: reviewNames.get(id) ?? `Đề xuất ${id}`, href: null};
   };
   return {
     entity: entity ? {...entity, name: targetOf(entity.type, entity.id).name} : null, page, total,
     entries: entries.map(e => ({
       id: e.id, actor: e.actor, at: e.createdAt, action: AUDIT_ACTIONS[e.action as AuditAction] ?? e.action,
-      target: targetOf(e.entityType, e.entityId), changes: describeChanges(e.before, e.after), canRestore: canRestore(e),
-      restoreLabel: e.entityType === 'review' ? 'Đưa lại vào hàng chờ' : 'Khôi phục giá trị trước',
+      target: targetOf(e.entityType, e.entityId),
+      // Đề xuất chỉ đổi trạng thái, và tên thao tác đã nói điều đó.
+      changes: e.entityType === 'review' ? [] : describeChanges(e.before, e.after),
+      canRestore: canRestore(e),
+      restoreLabel: e.entityType === 'review' ? 'Đưa lại vào mục chờ duyệt' : 'Khôi phục giá trị trước',
     })),
   };
 };
@@ -97,7 +102,10 @@ export default function Log({loaderData: {entity, entries, page, total}, actionD
   return (
     <VStack gap={4}>
       <ActionNotice result={actionData} />
-      <Heading level={1}>{entity ? `Nhật ký: ${entity.name}` : 'Nhật ký'}</Heading>
+      <VStack gap={1}>
+        <Heading level={1}>{entity ? `Nhật ký: ${entity.name}` : 'Nhật ký'}</Heading>
+        <Text color="secondary">Mọi thay đổi trên web, mới nhất trước. Sửa nhầm thì bấm nút khôi phục ở dòng đó.</Text>
+      </VStack>
       {entity && <Link href="/admin/nhat-ky">Xem toàn bộ nhật ký</Link>}
       {!entries.length && <EmptyState title="Chưa có thay đổi nào" />}
       {entries.map(entry => (
@@ -108,14 +116,14 @@ export default function Log({loaderData: {entity, entries, page, total}, actionD
               <Text color="secondary">{entry.action}, {entry.actor}, {timeText(entry.at)}</Text>
             </VStack>
             {entry.changes.length > 0 && (
-              <table className="admin-changes">
+              <Collapsible trigger={`Xem thay đổi: ${entry.changes.map(change => change.label).join(', ')}`} defaultIsOpen={false}><table className="admin-changes">
                 <thead><tr><th scope="col">Mục</th><th scope="col">Trước</th><th scope="col">Sau</th></tr></thead>
                 <tbody>
                   {entry.changes.map(change => (
                     <tr key={change.label}><th scope="row">{change.label}</th><td>{change.before ?? '–'}<Photos files={change.photos?.before} /></td><td>{change.after ?? '–'}<Photos files={change.photos?.after} /></td></tr>
                   ))}
                 </tbody>
-              </table>
+              </table></Collapsible>
             )}
             {entry.canRestore && <Restore id={entry.id} label={entry.restoreLabel} />}
           </VStack>

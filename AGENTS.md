@@ -16,6 +16,7 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Bản tĩnh không biết `?...` và có thể được xuất từ hôm trước: bộ lọc đọc bằng `useUrlFilters`, ngày hôm nay bằng `useVietnamToday`, đừng đọc thẳng lúc vẽ.
 - `SITE_URL` là địa chỉ công khai cho sitemap và thẻ chia sẻ (mặc định `http://localhost:5290`). `CONTACT_URL` (`https:` hoặc `mailto:`) là nơi nhận yêu cầu gỡ ảnh ở chân trang. Đổi một trong hai thì phải xuất lại.
 - Trang quản trị là route con của `routes/admin/layout.tsx`, nơi kiểm tra đăng nhập. Action đọc form qua `runAction`, nơi khác qua `withForm`, không gọi `request.formData()`: hai hàm này giữ app trong 1 GB bộ nhớ bằng cách giới hạn từng phần của form và mỗi lúc chỉ nhận một form có ảnh. Chạy máy dev cần `DEV_ADMIN_EMAIL`, xem `README.md`.
+- Khung quản trị là `AppShell`; trang mới thêm vào `SECTIONS` trong `routes/admin/layout.tsx`. Trang chờ duyệt lấy nhóm, thứ tự và mục kế tiếp từ `app/lib/review-queue.ts`; loại đề xuất mới phải có nhóm ở đó và câu `purpose` trong `review-view.ts`.
 - Ghi phím, IC/GB, giá và ảnh qua `app/lib/edit.ts` hoặc `app/lib/review.ts`: ở đó dữ liệu, mốc giá, nhật ký và lệnh xuất lại trang đi cùng nhau. Nơi khác ghi dữ liệu công khai thì gọi `requestExport()` sau khi ghi xong.
 - Đề xuất vào hàng chờ phải đúng schema trong `app/lib/proposals.ts`, ảnh kèm theo lưu vào `pendingImagesDir`.
 - Bài viết ghi qua `app/lib/article-edit.ts`. Markdown chỉ đổi thành HTML ở `app/lib/markdown.ts`; trang đọc, xem trước và kiểm tra khi lưu dùng chung hàm đó. `[[slug]]` là thẻ phím, dựng lại ở mỗi lần xuất.

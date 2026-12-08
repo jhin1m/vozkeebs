@@ -19,7 +19,7 @@ export const vozkeebsTheme = defineTheme({
     '--color-background-popover': ['#ffffff', '#1b1c1f'], '--color-background-muted': ['#dcdcdf', '#2a2b2f'],
     '--color-text-primary': ['#18191b', '#f0f0f2'], '--color-text-secondary': ['#505258', '#b0b1b7'],
     '--color-border': ['#c9cacd', '#36383d'], '--color-border-emphasized': ['#6c6e75', '#8a8c94'], '--color-border-control': ['#6c6e75', '#8a8c94'],
-    '--color-accent': '#cf3418', '--color-on-accent': '#ffffff', '--color-text-accent': ['#b02a10', '#ff9479'],
+    '--color-accent': '#cf3418', '--color-accent-muted': ['#cf341826', '#cf341840'], '--color-on-accent': '#ffffff', '--color-text-accent': ['#b02a10', '#ff9479'],
     '--color-error-muted': ['#f9ddd6', '#4a1d13'], '--color-on-error-muted': ['#8f210c', '#ffc0ae'], '--color-text-error': ['#b02a10', '#ff9479'],
     '--color-text-info': ['#1c4ea3', '#9cc0ff'], '--color-text-success': ['#176237', '#78d6a9'], '--color-text-warning': ['#725402', '#f7c62f'],
     '--color-on-info-muted': ['#1c4ea3', '#c5dbff'], '--color-on-success-muted': ['#0d4f2a', '#b5ecd0'], '--color-on-warning-muted': ['#604700', '#fbe08d'],

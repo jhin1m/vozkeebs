@@ -1,6 +1,5 @@
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
-import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Form, useNavigation} from 'react-router';
@@ -23,9 +22,8 @@ export default function ExchangeRate({loaderData: {rate}, actionData}: Route.Com
   return (
     <VStack gap={4} align="start">
       <ActionNotice result={actionData} />
-      <Link href="/admin">Về hàng chờ</Link>
       <Heading level={1}>Tỷ giá</Heading>
-      <Text>Dùng để đổi báo giá bằng VND sang USD lúc nhận. Báo giá đã gửi giữ tỷ giá cũ.</Text>
+      <Text>Dùng để đổi báo giá bằng VND của người xem sang USD. Báo giá đã gửi giữ tỷ giá cũ.</Text>
       <Text color="secondary">{rate ? `Cập nhật lúc ${timeText(rate.updatedAt)}.` : 'Chưa có tỷ giá nên form chỉ nhận USD.'}</Text>
       <Form method="post">
         <VStack gap={4} align="start">

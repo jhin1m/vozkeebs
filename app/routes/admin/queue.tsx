@@ -2,73 +2,83 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
-import {Pagination} from '@astryxdesign/core/Pagination';
+import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {eq} from 'drizzle-orm';
 import {ActionNotice} from '../../components/admin/action-notice';
-import {AdminTabs} from '../../components/admin/admin-tabs';
-import {ReviewCard} from '../../components/admin/review-card';
+import {QueueList} from '../../components/admin/queue-list';
+import {ReviewDetail} from '../../components/admin/review-detail';
 import {getDb} from '../../db/client';
-import {REVIEW_KINDS, reviewItems} from '../../db/schema';
+import {reviewItems} from '../../db/schema';
 import {adminContext} from '../../lib/access';
-import {readId, readPage, runAction} from '../../lib/admin-action';
+import {readId, runAction} from '../../lib/admin-action';
 import {crawlerWarnings} from '../../lib/crawler-status';
-import {readExchangeRate} from '../../lib/exchange-rate';
 import {type FieldName, readFields} from '../../lib/fields';
-import {parseProposal, type ReviewKind} from '../../lib/proposals';
+import {vietnamToday} from '../../lib/project-state';
+import {parseProposal} from '../../lib/proposals';
 import {approveReview, proposedValues, rejectReview} from '../../lib/review';
-import {countPending, describeItem, listPending, REVIEW_PAGE_SIZE} from '../../lib/review-view';
+import {QUEUE_GROUPS, readQueue, rejectClosed} from '../../lib/review-queue';
+import {describeItem} from '../../lib/review-view';
 import {UserError} from '../../lib/user-error';
 import type {Route} from './+types/queue';
 
-const KIND_LABEL: Record<ReviewKind, string> = {crawl: 'Geekhack', sheet: 'Sheet', photo: 'Ảnh', price: 'Giá', profile: 'Giới thiệu phím'};
-
 export const loader = async ({request}: Route.LoaderArgs) => {
   const db = getDb();
-  const asked = new URL(request.url).searchParams.get('loai');
-  const kind = REVIEW_KINDS.find(k => k === asked) ?? null;
-  const counts = countPending(db);
-  const total = kind ? counts[kind] ?? 0 : Object.values(counts).reduce((sum, n) => sum + n, 0);
-  // Duyệt hết trang cuối thì lùi về trang còn mục.
-  const page = Math.min(readPage(request.url), Math.max(1, Math.ceil(total / REVIEW_PAGE_SIZE)));
-  return {crawler: await crawlerWarnings(), vndPerUsd: readExchangeRate(db)?.vndPerUsd ?? null, kind, total, page, pageSize: REVIEW_PAGE_SIZE, kinds: REVIEW_KINDS.map(k => ({kind: k, count: counts[k] ?? 0})), items: listPending(db, kind, page).map(item => describeItem(db, item))};
+  const asked = new URL(request.url).searchParams.get('muc');
+  const {groups, selected, isFound, total} = readQueue(db, asked === null ? null : readId(asked), vietnamToday());
+  return {crawler: await crawlerWarnings(), titles: QUEUE_GROUPS, groups, total, isFound, item: selected && describeItem(db, selected)};
 };
 
 export const action = ({request, context}: Route.ActionArgs) => runAction(request, (form, intent) => {
   const {email} = context.get(adminContext);
   const db = getDb();
+  if (intent === 'reject-closed') {
+    const rejected = rejectClosed(db, String(form.get('ids') ?? '').split(',').map(Number), email, vietnamToday());
+    return `Đã từ chối ${rejected} mục đã đóng. Muốn lấy lại mục nào thì vào Nhật ký.`;
+  }
   const id = readId(form.get('id'));
+  const item = db.select().from(reviewItems).where(eq(reviewItems.id, id)).get();
+  if (!item) throw new UserError('Không có đề xuất này.', {status: 404});
+  const {done} = describeItem(db, item);
   if (intent === 'reject') {
     rejectReview(db, id, email);
-    return 'Đã bỏ qua.';
+    return done.reject;
   }
   if (intent !== 'approve') throw new UserError('Không rõ thao tác này.');
-  const item = db.select().from(reviewItems).where(eq(reviewItems.id, id)).get();
-  const parsed = item && parseProposal(item);
+  const parsed = parseProposal(item);
   approveReview(db, id, email, {
     values: parsed ? readFields(form, Object.keys(proposedValues(parsed)) as FieldName[]) : {},
     photos: form.getAll('photo').filter((file): file is string => typeof file === 'string' && file !== ''),
   });
-  return 'Đã nhận.';
+  return done.approve;
 });
 
-const queueUrl = (kind: ReviewKind | null, page = 1) => {
-  const params = new URLSearchParams({...(kind ? {loai: kind} : {}), ...(page > 1 ? {trang: String(page)} : {})});
-  return `/admin${params.size ? `?${params}` : ''}`;
-};
+const itemUrl = (id: number) => `/admin?muc=${id}`;
+// `index` để form tới trang này chứ không tới layout cùng đường dẫn.
+const formUrl = (id: number | null) => `/admin?index${id === null ? '' : `&muc=${id}`}`;
 
-export default function Queue({loaderData: {crawler, vndPerUsd, kind, kinds, items, page, pageSize, total}, actionData}: Route.ComponentProps) {
+export default function Queue({loaderData: {crawler, titles, groups, total, isFound, item}, actionData}: Route.ComponentProps) {
   return (
-    <VStack gap={4}>
-      {crawler.length > 0 && <Banner status="warning" title="Crawler cần xem lại" description={crawler.join(' ')} />}
+    <section className="admin-queue" data-open={isFound && !!item}>
       <ActionNotice result={actionData} />
-      <Heading level={1}>Hàng chờ duyệt</Heading>
-      <AdminTabs label="Lọc theo loại" current={queueUrl(kind)}
-        tabs={[{href: queueUrl(null), label: 'Tất cả'}, ...kinds.map(k => ({href: queueUrl(k.kind), label: `${KIND_LABEL[k.kind]} (${k.count})`}))]} />
-      {(!kind || kind === 'price') && <Link href="/admin/ty-gia">{vndPerUsd ? `Tỷ giá: ${vndPerUsd.toLocaleString('vi-VN')} VND cho 1 USD` : 'Nhập tỷ giá để nhận báo giá bằng VND'}</Link>}
-      {!items.length && <EmptyState title="Không có gì chờ duyệt" description="Đề xuất mới từ geekhack, sheet, người gửi và bài giới thiệu viết sẵn sẽ hiện ở đây." />}
-      {items.map(item => <ReviewCard key={item.id} item={item} kindLabel={KIND_LABEL[item.kind]} result={actionData} />)}
-      {total > pageSize && <Pagination label="Trang" page={page} totalItems={total} pageSize={pageSize} onChange={() => {}} getPageHref={p => queueUrl(kind, p)} />}
-    </VStack>
+      <aside className="admin-queue-list" aria-label="Danh sách chờ duyệt">
+        <VStack gap={4}>
+          <VStack gap={1}>
+            <Heading level={1}>Chờ duyệt</Heading>
+            <Text color="secondary">{total ? `${total} mục chưa lên web. Chọn một mục, xem lại rồi đăng hoặc từ chối.` : 'Mục mới sẽ hiện ở đây trước khi lên web.'}</Text>
+          </VStack>
+          {crawler.length > 0 && <Banner status="warning" title="Có thể đang thiếu tin mới từ geekhack" description={crawler.join(' ')} isDismissable dismissLabel="Đóng thông báo" />}
+          <QueueList groups={groups} titles={titles} selectedId={item?.id ?? null} itemUrl={itemUrl} formUrl={formUrl(null)} />
+        </VStack>
+      </aside>
+      <section className="admin-queue-detail" aria-label="Mục đang xem">
+        <VStack gap={4}>
+          {item && <nav className="admin-queue-back"><Link href="/admin">Về danh sách</Link></nav>}
+          {item
+            ? <ReviewDetail key={item.id} item={item} formUrl={formUrl(item.id)} result={actionData} />
+            : <EmptyState title="Đã duyệt hết" description="Tin từ geekhack, ảnh và báo giá người xem gửi sẽ vào đây khi có." />}
+        </VStack>
+      </section>
+    </section>
   );
 }

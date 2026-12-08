@@ -89,8 +89,8 @@ test('bỏ qua: không đụng dữ liệu, không xuất lại, và đưa lại
 test('hai người cùng duyệt: người sau được báo, dữ liệu không ghi hai lần', () => {
   const id = add('price', {marketMin: 700, marketMax: 700, observedOn: '2026-12-08', evidenceUrl: null} satisfies PriceProposal);
   approveReview(db, id, AN, {}, dirs);
-  expect(() => approveReview(db, id, BINH, {values: {marketMin: 900, marketMax: 900}}, dirs)).toThrow(`Mục này đã được ${AN} nhận trước đó`);
-  expect(() => rejectReview(db, id, BINH, dirs)).toThrow(`Mục này đã được ${AN} nhận trước đó`);
+  expect(() => approveReview(db, id, BINH, {values: {marketMin: 900, marketMax: 900}}, dirs)).toThrow(`Mục này đã được ${AN} đăng trước đó`);
+  expect(() => rejectReview(db, id, BINH, dirs)).toThrow(`Mục này đã được ${AN} đăng trước đó`);
   expect(prices()).toHaveLength(2);
   expect(log()).toHaveLength(1);
   expect(item(id)).toMatchObject({status: 'approved', reviewedBy: AN});
@@ -98,7 +98,7 @@ test('hai người cùng duyệt: người sau được báo, dữ liệu không
 
   const other = add('sheet', {change: 'missing', slug: 'a'});
   rejectReview(db, other, BINH, dirs);
-  expect(() => approveReview(db, other, AN, {}, dirs)).toThrow(`${BINH} bỏ qua`);
+  expect(() => approveReview(db, other, AN, {}, dirs)).toThrow(`${BINH} từ chối`);
   expect(board().isHidden).toBe(false);
 });
 

@@ -3,7 +3,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {eq} from 'drizzle-orm';
 import {data} from 'react-router';
 import {ActionNotice} from '../../components/admin/action-notice';
-import {EntityForm, EntityHeader} from '../../components/admin/entity-form';
+import {EntityForm, EntityHeader, type FieldGroup} from '../../components/admin/entity-form';
 import {PhotoManager} from '../../components/admin/photo-manager';
 import {getDb} from '../../db/client';
 import {projects} from '../../db/schema';
@@ -11,12 +11,16 @@ import {adminContext} from '../../lib/access';
 import {readId, runAction} from '../../lib/admin-action';
 import {imagesOf} from '../../lib/edit';
 import {editEntity} from '../../lib/entity-action';
-import type {FieldName} from '../../lib/fields';
 import {topicUrl} from '../../lib/geekhack';
 import {MAX_PHOTOS} from '../../lib/upload-limits';
 import type {Route} from './+types/project-edit';
 
-const INFO = ['name', 'author', 'kind', 'category', 'opensOn', 'closesOn', 'stage', 'summary', 'isHidden'] as const satisfies FieldName[];
+const GROUPS: FieldGroup[] = [
+  {title: 'Thông tin chính', names: ['name', 'author', 'kind', 'category', 'summary']},
+  {title: 'Thời gian', names: ['opensOn', 'closesOn', 'stage']},
+  {title: 'Hiển thị', names: ['isHidden']},
+];
+const INFO = GROUPS.flatMap(group => group.names);
 
 export const loader = ({params}: Route.LoaderArgs) => {
   const db = getDb();
@@ -35,7 +39,7 @@ export default function ProjectEdit({loaderData: {project, photos}, actionData}:
       <EntityHeader type="project" id={project.id} name={project.name} back={{href: '/admin/ic-gb', label: 'Tất cả IC / GB'}} publicUrl={project.isHidden ? null : `/ic-gb/${project.topicId}`} />
       <Link href={topicUrl(project.topicId)} isExternalLink newTabLabel="(mở tab mới)">Topic gốc trên geekhack</Link>
       <section className="admin-columns">
-        <EntityForm key={project.id} names={INFO} values={project} result={actionData} />
+        <EntityForm key={project.id} groups={GROUPS} values={project} result={actionData} />
         <PhotoManager photos={photos} subject={project.name} />
       </section>
     </VStack>

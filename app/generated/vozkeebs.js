@@ -95,6 +95,7 @@ export const vozkeebsTheme = {
     "--color-border-emphasized": "light-dark(#6c6e75, #8a8c94)",
     "--color-border-control": "light-dark(#6c6e75, #8a8c94)",
     "--color-accent": "#cf3418",
+    "--color-accent-muted": "light-dark(#cf341826, #cf341840)",
     "--color-on-accent": "#ffffff",
     "--color-text-accent": "light-dark(#b02a10, #ff9479)",
     "--color-error-muted": "light-dark(#f9ddd6, #4a1d13)",
