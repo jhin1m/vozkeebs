@@ -31,12 +31,8 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
         <footer className="site-foot">
           <NameKeys />
           <div>
-            <p>Giá và thông tin phím lấy từ sheet Endgame, đã xin phép. Giá chỉ để tham khảo.</p>
-            <p>IC / GB và phần lớn ảnh lấy từ <Link href="https://geekhack.org/" isExternalLink newTabLabel="(mở tab mới)" hasUnderline>geekhack</Link>, bản quyền thuộc về người đăng. Tên tác giả và link gốc nằm dưới mỗi ảnh.</p>
-            <p>{contactUrl
-              ? <>Muốn gỡ ảnh của bạn? <Link href={contactUrl} hasUnderline>Nhắn cho vozkeebs</Link> kèm link trang có ảnh.</>
-              : 'Muốn gỡ ảnh của bạn? Địa chỉ liên hệ sẽ có ở đây khi web ra mắt.'}</p>
-            <p>vozkeebs không trực thuộc voz.</p>
+            <p>Giá tham khảo từ sheet Endgame. IC / GB và phần lớn ảnh từ <Link href="https://geekhack.org/" isExternalLink newTabLabel="(mở tab mới)" hasUnderline>geekhack</Link>, bản quyền thuộc về người đăng.</p>
+            <p>Không trực thuộc voz.{contactUrl && <> <Link href={contactUrl} hasUnderline>Yêu cầu gỡ ảnh</Link></>}</p>
           </div>
         </footer>
       </div>
