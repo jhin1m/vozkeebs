@@ -1,4 +1,5 @@
 import '../public.css';
+import '../motion.css';
 import {Outlet, useRouteLoaderData} from 'react-router';
 import {Problem} from '../components/problem';
 import {PublicFrame} from '../components/public-frame';

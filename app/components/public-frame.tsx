@@ -21,9 +21,9 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
     <InternationalizationProvider locale="vi-VN" messages={{'vi-VN': viVN}}>
       <div className="page">
         <header className="site-head">
-          <PageLink className="site-name" to="/">vozkeebs</PageLink>
+          <PageLink className="site-name" to="/" viewTransition>vozkeebs</PageLink>
           <nav aria-label="Chính">
-            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
+            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
           </nav>
         </header>
         {children}

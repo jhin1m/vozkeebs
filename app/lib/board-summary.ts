@@ -12,6 +12,8 @@ export interface BoardSummary {
   market: PriceRange | null;
   /** File ảnh bìa bản nhỏ. */
   cover: string | null;
+  /** Ảnh thứ hai bản nhỏ, hiện khi rê chuột vào thẻ. */
+  secondPhoto: string | null;
 }
 
 /** Bỏ phần chú thích trong ngoặc cho gọn danh sách. */

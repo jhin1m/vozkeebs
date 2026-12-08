@@ -74,7 +74,7 @@ afterAll(async () => {
 test('phím, IC/GB đang ẩn, IC/GB chưa duyệt và bài nháp không có trong bất cứ file nào', () => {
   const files = readdirSync(join(root, 'site/'), {recursive: true, encoding: 'utf8'});
   const texts = files.filter(f => ['.html', '.data', '.json', '.xml', '.txt'].includes(extname(f)));
-  expect(texts).toEqual(expect.arrayContaining(['index.html', 'bang-gia.html', 'ic-gb.html', 'phim/phim-hien.html', 'ic-gb/111.html', 'bai-viet.html', 'bai-viet/bai-da-dang.html', 'bai-viet/bai-da-dang.data', 'api/boards.json', 'sitemap.xml', 'robots.txt', '404.html']));
+  expect(texts).toEqual(expect.arrayContaining(['index.html', 'bang-gia.html', 'ic-gb.html', 'phim/phim-hien.html', 'ic-gb/111.html', 'bai-viet.html', 'bai-viet/bai-da-dang.html', 'bai-viet/bai-da-dang.data', 'api/boards.json', 'api/phim/phim-hien.json', 'sitemap.xml', 'robots.txt', '404.html']));
   expect(files.filter(f => /bi-mat|99[89]/.test(f))).toEqual([]);
   expect(texts.filter(f => /bí mật|bi-mat|\b99[89]\b/i.test(site(f)))).toEqual([]);
   expect(site('index.html')).toContain('Phím Hiện');
@@ -84,7 +84,7 @@ test('phím, IC/GB đang ẩn, IC/GB chưa duyệt và bài nháp không có tro
 });
 
 test('gọi thẳng vào app cũng không mở được mục chưa công khai', async () => {
-  for (const path of ['/phim/phim-bi-mat', '/phim/phim-bi-mat.data', '/ic-gb/999', '/ic-gb/999.data', '/ic-gb/998', '/ic-gb/abc', '/bai-viet/bai-bi-mat', '/bai-viet/bai-bi-mat.data', '/khong-co']) {
+  for (const path of ['/phim/phim-bi-mat', '/phim/phim-bi-mat.data', '/api/phim/phim-bi-mat.json', '/api/phim/phim-hien', '/ic-gb/999', '/ic-gb/999.data', '/ic-gb/998', '/ic-gb/abc', '/bai-viet/bai-bi-mat', '/bai-viet/bai-bi-mat.data', '/khong-co']) {
     const response = await handler(new Request(`http://localhost${path}`));
     expect([path, response.status]).toEqual([path, 404]);
     expect(await response.text()).not.toMatch(/bí mật/i);

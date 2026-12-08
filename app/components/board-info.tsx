@@ -4,12 +4,13 @@ import type {PriceRange} from '../lib/price';
 import {LayoutCap} from './layout-cap';
 import {PriceCompare} from './price-compare';
 
-export interface BoardDetails {
+interface Info {
   name: string; maker: string; layout: Layout; mounting: string | null; shipYears: string | null;
   notes: string[]; isRare: boolean; retail: PriceRange | null; market: PriceRange | null;
 }
 
-export function BoardInfo({board: b, heading: H}: {board: BoardDetails; heading: 'h1' | 'h2'}) {
+/** `pending`: mới có phần thông tin của danh sách, câu này hiện ở chỗ năm trả hàng. */
+export function BoardInfo({board: b, heading: H, pending}: {board: Info; heading: 'h1' | 'h2'; pending?: string | undefined}) {
   return (
     <div className="info">
       <div>
@@ -22,7 +23,7 @@ export function BoardInfo({board: b, heading: H}: {board: BoardDetails; heading:
       <MetadataList>
         <MetadataListItem label="Layout">{layoutLabel[b.layout]}</MetadataListItem>
         <MetadataListItem label="Mounting">{b.mounting ?? 'Chưa rõ'}</MetadataListItem>
-        <MetadataListItem label="Trả hàng">{b.shipYears ?? 'Chưa rõ'}</MetadataListItem>
+        <MetadataListItem label="Trả hàng">{pending ?? b.shipYears ?? 'Chưa rõ'}</MetadataListItem>
       </MetadataList>
     </div>
   );

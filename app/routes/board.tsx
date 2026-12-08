@@ -3,11 +3,12 @@ import {Link} from '@astryxdesign/core/Link';
 import {Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow} from '@astryxdesign/core/Table';
 import {data} from 'react-router';
 import {BoardInfo} from '../components/board-info';
-import {Gallery, toGalleryPhoto} from '../components/photo';
+import {Gallery} from '../components/photo';
 import {articlesAbout} from '../db/articles';
 import {findBoard} from '../db/boards';
 import {getDb} from '../db/client';
 import type {PRICE_SOURCES} from '../db/schema';
+import {toBoardDetails} from '../lib/board-details';
 import {dayMonthYear} from '../lib/date-text';
 import {layoutLabel} from '../lib/layouts';
 import {articlePath, boardPath, submitPath} from '../lib/links';
@@ -20,10 +21,10 @@ export const meta: Route.MetaFunction = ({loaderData}) => seoTags(loaderData?.se
 export const loader = ({params}: Route.LoaderArgs) => {
   const board = findBoard(getDb(), params.slug);
   if (!board) throw data(null, {status: 404});
-  const {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, change, topicId, images, priceHistory} = board;
+  const {slug, name, maker, layout, mounting, retail, market, change, images, priceHistory} = board;
   const prices = [retail && `retail ${rangeText(retail)}`, market && `giá chợ ${rangeText(market)}`, change !== null && changeVsRetail(change).toLowerCase()].filter(Boolean).join(', ');
   return {
-    board: {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, topicId, photos: images.map(toGalleryPhoto)},
+    board: toBoardDetails(board),
     priceHistory: priceHistory.map(p => ({id: p.id, date: p.observedOn, market: rangeText([p.marketMin, p.marketMax]), source: p.source, url: p.evidenceUrl})).reverse(),
     articles: articlesAbout(getDb(), slug),
     seo: {

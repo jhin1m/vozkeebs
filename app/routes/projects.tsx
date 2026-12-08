@@ -2,6 +2,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {KeyPicker} from '../components/key-picker';
 import {ProjectCard} from '../components/project-card';
 import {ProjectTimeline} from '../components/project-timeline';
+import {Signals} from '../components/signals';
 import {getDb} from '../db/client';
 import {listProjects} from '../db/projects';
 import {toParams} from '../lib/board-filters';
@@ -42,6 +43,7 @@ export default function Projects({loaderData}: Route.ComponentProps) {
   return (
     <main className="wide">
       <section className="band deck">
+        <Signals />
         <div className="deck-text">
           <h1>IC và GB trên geekhack</h1>
           <p>IC là hỏi ý kiến trước khi làm. GB là đặt mua chung, trả tiền trước rồi chờ sản xuất.</p>

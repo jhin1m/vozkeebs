@@ -1,4 +1,4 @@
-import {Link} from 'react-router';
+import {Link, useViewTransitionState} from 'react-router';
 import {dayMonth} from '../lib/date-text';
 import {projectPath} from '../lib/links';
 import {categoryLabel} from '../lib/project-labels';
@@ -23,11 +23,13 @@ export function ProgressRow({project, today}: {project: ProjectDates; today: str
 
 export function ProjectCard({project: p, today}: {project: ProjectSummary; today: string}) {
   const dates = [p.opensOn, p.closesOn].filter(d => d !== null).map(dayMonth).join(' – ');
+  // Chỉ thẻ đang mở mới mang tên này, để ảnh của nó phóng ra thành ảnh ở trang riêng.
+  const isOpening = useViewTransitionState(projectPath(p.topicId));
   return (
     <article className={projectClass(p, today)}>
-      <Cover file={p.cover} alt="" layout="TKL" />
+      <Cover file={p.cover} alt="" layout="TKL" style={isOpening ? {viewTransitionName: 'cover'} : undefined} />
       <div>
-        <h3><Link to={projectPath(p.topicId)}>{p.name}</Link></h3>
+        <h3><Link viewTransition to={projectPath(p.topicId)}>{p.name}</Link></h3>
         <p>{p.summary}</p>
         <p className="gb-state"><b>{projectStateText(p, today)}</b><span>{p.kind}, {categoryLabel[p.category].toLowerCase()}{dates && `, ${dates}`}</span></p>
         <ProgressRow project={p} today={today} />

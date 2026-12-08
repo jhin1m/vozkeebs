@@ -4,7 +4,7 @@ import {DEFAULT_SORT, readPriceFilters, sortByPrice, splitByPrice, writePriceFil
 import type {PriceRange} from './price.ts';
 
 const board = (name: string, retail: PriceRange | null, market: PriceRange | null): BoardSummary =>
-  ({slug: name, name, maker: 'm', layout: '60', mounting: null, retail, market, cover: null});
+  ({slug: name, name, maker: 'm', layout: '60', mounting: null, retail, market, cover: null, secondPhoto: null});
 const list = [board('Giảm', [200, 200], [100, 100]), board('Chỉ retail', [300, 300], null), board('Tăng', [100, 100], [300, 300]), board('Chỉ giá chợ', null, [500, 500]), board('Trống', null, null)];
 const names = (boards: BoardSummary[]) => boards.map(b => b.name);
 

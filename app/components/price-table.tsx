@@ -4,7 +4,9 @@ import {boardChange, type BoardSummary, shortName} from '../lib/board-summary';
 import {boardPath, SUBMIT_PATH} from '../lib/links';
 import {changeText, rangeText} from '../lib/price';
 import type {PriceSort, PriceSortKey} from '../lib/price-list';
+import type {OpenBoard} from '../lib/use-quick-view';
 import {LayoutCap} from './layout-cap';
+import {Cover} from './photo';
 import {onPlainClick} from './plain-click';
 import {changeClass} from './price-compare';
 
@@ -13,11 +15,11 @@ const COLUMNS: {key: PriceSortKey; label: string; className?: string}[] = [
   {key: 'cho', label: 'Giá chợ', className: 'pt-num pt-wide'}, {key: 'chenh', label: 'So với retail', className: 'pt-num'},
 ];
 
-interface RowProps { onOpen: (board: BoardSummary) => void }
+interface RowProps { onOpen: OpenBoard }
 
 /** `hasPrices` ghi hai giá dưới tên, chỉ hiện trên điện thoại vì ở đó không đủ chỗ cho hai cột giá. */
 const BoardName = ({board: b, hasPrices = false}: {board: BoardSummary; hasPrices?: boolean}) => (
-  <a className="pt-name" href={boardPath(b.slug)}><LayoutCap layout={b.layout} /><span>{shortName(b.name)}<small>{b.maker}</small>{hasPrices && <><small className="pt-narrow">Retail {rangeText(b.retail)}</small><small className="pt-narrow">Giá chợ {rangeText(b.market)}</small></>}</span></a>
+  <a className="pt-name" href={boardPath(b.slug)}><Cover file={b.cover} alt="" layout={b.layout} /><LayoutCap layout={b.layout} /><span>{shortName(b.name)}<small>{b.maker}</small>{hasPrices && <><small className="pt-narrow">Retail {rangeText(b.retail)}</small><small className="pt-narrow">Giá chợ {rangeText(b.market)}</small></>}</span></a>
 );
 
 export function PriceTable({boards, sort, onSort, onOpen}: RowProps & {boards: BoardSummary[]; sort: PriceSort; onSort: (sort: PriceSort) => void}) {
@@ -38,7 +40,7 @@ export function PriceTable({boards, sort, onSort, onOpen}: RowProps & {boards: B
         <TableBody>{boards.map(b => {
           const change = boardChange(b);
           return (
-            <TableRow key={b.slug} onClick={onPlainClick(() => onOpen(b))}>
+            <TableRow key={b.slug} onClick={onPlainClick(source => onOpen(b, source))}>
               <TableCell><BoardName board={b} hasPrices /></TableCell>
               <TableCell className="pt-num pt-wide">{rangeText(b.retail)}</TableCell>
               <TableCell className="pt-num pt-wide">{rangeText(b.market)}</TableCell>
@@ -57,7 +59,7 @@ export function MissingPrices({boards, isOpen, onOpen}: RowProps & {boards: Boar
     <details key={String(isOpen)} className="panel pt-missing" open={isOpen}>
       <summary>{boards.length} phím chưa đủ giá để so</summary>
       <ul>{boards.map(b => (
-        <li key={b.slug} onClick={onPlainClick(() => onOpen(b))}>
+        <li key={b.slug} onClick={onPlainClick(source => onOpen(b, source))}>
           <BoardName board={b} />
           <span>{b.retail ? `Retail ${rangeText(b.retail)}` : b.market ? `Giá chợ ${rangeText(b.market)}` : 'Chưa có giá'}</span>
         </li>))}</ul>

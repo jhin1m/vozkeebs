@@ -11,6 +11,7 @@ export const layoutShortLabel: Record<Layout, string> = {...layoutLabel, '1800':
 export const layoutClass = (layout: Layout) => `cap-${layout.toLowerCase()}`;
 
 export const layoutDrawingUrl = (layout: Layout) => `/layouts/${layout.toLowerCase()}.svg`;
-/** Bàn phím tách lớp, vẽ bằng scripts/draw-decor.ts. */
-export const EXPLODED_DRAWING_URL = '/layouts/exploded.svg';
+/** Các lớp của bàn phím tách lớp, từ dưới lên, vẽ bằng scripts/draw-decor.ts. */
+export const EXPLODED_LAYERS = ['case', 'pcb', 'plate', 'caps'] as const;
+export const explodedLayerUrl = (layer: (typeof EXPLODED_LAYERS)[number]) => `/layouts/exploded-${layer}.svg`;
 export const layoutShareImageUrl = (layout: Layout) => `/layouts/${layout.toLowerCase()}-share.png`;

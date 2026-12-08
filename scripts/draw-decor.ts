@@ -3,6 +3,7 @@ import {KEY_COLORS, type Key, KEYS, keyTone} from '../app/lib/keyboard-keys.ts';
 
 /**
  * Hình trang trí của trang công khai. Ba file mạch là mask: CSS tô màu theo theme, nên ở đây chỉ có nét.
+ * `signals.ts` là đường đi của các dây hàng, để tín hiệu chạy đúng trên nét mạch.
  * Mạch vẽ theo chân switch MX thật: phím cách nhau 19,05 mm, lỗ giữa 4 mm, hai chân hàn lệch nhau.
  */
 const n = (v: number) => Number(v.toFixed(1));
@@ -95,11 +96,13 @@ const WIDTH = 2560;
   const rows = b.matrix(-60, 38, 9, 9, (c, r) => c + stagger(r) < 8.9);
   // Dây hàng gom thành một bó, chạy chéo qua giữa trang tới chip bên phải.
   const chip = b.chip(2090, 300, 88, 9);
-  rows.forEach((y, i) => {
-    const lane = 250 + i * 11;
+  const signals = rows.map((y, i) => {
+    const lane = 250 + i * 11, before = b.traces.length;
     b.trace([0, y], [660, y]);
     b.jog([660, y], [1100, lane], 672 + Math.abs(i - 3) * 6);
     b.trace([1100, lane], [1480 - i * 4.6, lane], [1480 - i * 4.6 + Math.abs(chip.left[i]![1] - lane), chip.left[i]![1]], chip.left[i]!);
+    // Ba đoạn nối đuôi nhau, nên bỏ các lệnh nhấc bút ở giữa để thành một nét liền.
+    return b.traces.slice(before).replaceAll(/(?!^)M/g, 'L');
   });
   const right = b.matrix(2235, 38, 5, 9);
   right.forEach((y, i) => {
@@ -111,6 +114,7 @@ const WIDTH = 2560;
   chip.bottom.forEach(([x, y], i) => { const end = 420 + i * 22; b.trace([x, y], [x, end], [x - 30, end + 30]); b.via(x - 30, end + 30); });
   save('app/decor/pcb-lines.svg', svg(WIDTH, height, b.lines()));
   save('app/decor/pcb-pads.svg', svg(WIDTH, height, b.solder()));
+  save('app/decor/signals.ts', `// Tạo bằng scripts/draw-decor.ts, đừng sửa tay.\nexport const SIGNAL_BOX = '0 0 ${WIDTH} ${height}';\nexport const SIGNAL_PATHS = [\n${signals.map(d => `  '${d}',\n`).join('')}];\n`);
 }
 
 {
@@ -123,7 +127,7 @@ const WIDTH = 2560;
   save('app/decor/pcb-close.svg', svg(WIDTH, height, b.lines() + b.solder()));
 }
 
-/** Bàn phím 60% tách lớp, nhìn chéo: keycap, switch, plate, PCB, case. */
+/** Bàn phím 60% tách lớp, nhìn chéo. Mỗi lớp một file cùng khung hình, để CSS ráp vào và tách ra: case, PCB, plate kèm switch, keycap. */
 {
   const U = 30, cos = 0.9, sinX = 0.2, sinY = 0.46, skew = 0.52;
   const at = (x: number, y: number, z: number): Point => [(x * cos - y * skew) * U, (x * sinX + y * sinY) * U - z];
@@ -141,21 +145,23 @@ const WIDTH = 2560;
   const holes = (size: number, z: number) => keys.map(k => { const [x, y] = middle(k); return quad(x - size / 2, y - size / 2, size, size, z); }).join('');
 
   const caseZ = 0, pcbZ = 62, plateZ = 124, switchZ = 132, capZ = 206;
-  const body = fill('#b6b7ba', front(-0.5, -0.5, 16, 6, -34, caseZ)) + fill('#999a9e', side(-0.5, -0.5, 16, 6, -34, caseZ))
-    + `<path fill="#f6f6f4" fill-rule="evenodd" d="${quad(-0.5, -0.5, 16, 6, caseZ)}${quad(0, 0, 15, 5, caseZ)}"/>` + fill('#999a9e', quad(0, 0, 15, 5, caseZ)) + fill('#6c6e75', quad(0.25, 0.45, 14.75, 4.55, caseZ))
-    + slab(pcbZ, 5, 0, '#4a4c52', '#35373c', '#27292d') + fill('#f7c62f', keys.map(k => { const [x, y] = middle(k); return quad(x - 0.3, y - 0.25, 0.16, 0.16, pcbZ) + quad(x + 0.12, y - 0.34, 0.16, 0.16, pcbZ); }).join('')) + fill('#121315', holes(0.2, pcbZ))
-    + slab(plateZ, 4, 0, '#f7c62f', '#b48608', '#8f6a05')
+  const caseLayer = fill('#b6b7ba', front(-0.5, -0.5, 16, 6, -34, caseZ)) + fill('#999a9e', side(-0.5, -0.5, 16, 6, -34, caseZ))
+    + `<path fill="#f6f6f4" fill-rule="evenodd" d="${quad(-0.5, -0.5, 16, 6, caseZ)}${quad(0, 0, 15, 5, caseZ)}"/>` + fill('#999a9e', quad(0, 0, 15, 5, caseZ)) + fill('#6c6e75', quad(0.25, 0.45, 14.75, 4.55, caseZ));
+  const pcbLayer = slab(pcbZ, 5, 0, '#4a4c52', '#35373c', '#27292d') + fill('#f7c62f', keys.map(k => { const [x, y] = middle(k); return quad(x - 0.3, y - 0.25, 0.16, 0.16, pcbZ) + quad(x + 0.12, y - 0.34, 0.16, 0.16, pcbZ); }).join('')) + fill('#121315', holes(0.2, pcbZ));
+  const plateLayer = slab(plateZ, 4, 0, '#f7c62f', '#b48608', '#8f6a05')
     + keys.map(k => {
       const [x, y] = middle(k), s = 0.68;
       const box = [x - s / 2, y - s / 2, s, s] as const;
       return fill('#18191b', front(...box, plateZ, switchZ, 0.08) + side(...box, plateZ, switchZ, 0.08)) + fill('#36383d', quad(x - s / 2 + 0.08, y - s / 2 + 0.08, s - 0.16, s - 0.16, switchZ)) + fill('#cf3418', quad(x - 0.12, y - 0.12, 0.24, 0.24, switchZ + 4));
-    }).join('')
-    + keys.map(k => {
-      const {base, top} = KEY_COLORS[keyTone(k)], g = 0.04, i = 0.12;
-      const box = [k.x + g, k.y + g, k.w - 2 * g, 1 - 2 * g] as const;
-      return fill(base, front(...box, capZ, capZ + 13, i) + side(...box, capZ, capZ + 13, i)) + fill(top, quad(k.x + g + i, k.y + g + i, k.w - 2 * (g + i), 1 - 2 * (g + i), capZ + 13));
     }).join('');
+  const capsLayer = keys.map(k => {
+    const {base, top} = KEY_COLORS[keyTone(k)], g = 0.04, i = 0.12;
+    const box = [k.x + g, k.y + g, k.w - 2 * g, 1 - 2 * g] as const;
+    return fill(base, front(...box, capZ, capZ + 13, i) + side(...box, capZ, capZ + 13, i)) + fill(top, quad(k.x + g + i, k.y + g + i, k.w - 2 * (g + i), 1 - 2 * (g + i), capZ + 13));
+  }).join('');
   const corners = [at(-0.5, 5.5, 0), at(15.5, -0.5, 0), at(0, 0, capZ + 13), at(15.5, 5.5, -34)];
   const x0 = corners[0]![0] - 2, x1 = corners[1]![0] + 2, y0 = corners[2]![1] - 2, y1 = corners[3]![1] + 2;
-  save('public/layouts/exploded.svg', svg(Math.ceil(x1 - x0), Math.ceil(y1 - y0), `<g transform="translate(${n(-x0)} ${n(-y0)})">${body}</g>`));
+  for (const [name, body] of Object.entries({case: caseLayer, pcb: pcbLayer, plate: plateLayer, caps: capsLayer})) {
+    save(`public/layouts/exploded-${name}.svg`, svg(Math.ceil(x1 - x0), Math.ceil(y1 - y0), `<g transform="translate(${n(-x0)} ${n(-y0)})">${body}</g>`));
+  }
 }

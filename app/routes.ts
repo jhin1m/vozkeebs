@@ -15,6 +15,7 @@ export default [
     route('*', 'routes/not-found.tsx'),
   ]),
   route('api/boards.json', 'routes/api.boards.ts'),
+  route('api/phim/:file', 'routes/api.board.ts'),
   route('sitemap.xml', 'routes/sitemap.ts'),
   route('robots.txt', 'routes/robots.ts'),
 

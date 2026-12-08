@@ -1,31 +1,43 @@
 import {Button} from '@astryxdesign/core/Button';
 import {Dialog} from '@astryxdesign/core/Dialog';
-import {useEffect} from 'react';
-import {useFetcher} from 'react-router';
+import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
+import {useRef} from 'react';
 import {type BoardSummary, shortName} from '../lib/board-summary';
 import {boardPath, submitPath} from '../lib/links';
-import type {loader} from '../routes/board';
+import {useBoardDetails} from '../lib/use-board-details';
 import {BoardInfo} from './board-info';
-import {Cover, Gallery} from './photo';
+import {Gallery, type GalleryPhoto} from './photo';
 
-/** Xem nhanh tại chỗ. Dữ liệu lấy từ chính trang của phím đó. */
-export function BoardDialog({board, onClose}: {board: BoardSummary | null; onClose: () => void}) {
-  const fetcher = useFetcher<typeof loader>();
+/**
+ * Trong lúc chờ dữ liệu thì dùng các ảnh nhỏ đã có ở danh sách. Phải là cùng một `Gallery` từ đầu tới cuối:
+ * ảnh đang phóng ra mà bị thay bằng phần tử khác thì trình duyệt bỏ luôn hiệu ứng.
+ */
+const listPhotos = ({cover, secondPhoto}: BoardSummary): GalleryPhoto[] =>
+  [cover, secondPhoto].filter(file => file !== null).map(file => ({largeFile: file, smallFile: file, width: 3, height: 2, author: null, sourceUrl: null}));
+
+/** Xem nhanh tại chỗ. Mở ra là có ngay thông tin của danh sách, phần còn lại tải sau. */
+export function BoardDialog({board, onClose}: {board: BoardSummary | null; onClose: (isScrolled: boolean) => void}) {
+  const body = useRef<HTMLDivElement>(null);
+  const close = () => onClose((body.current?.scrollTop ?? 0) > 0);
   const path = board && boardPath(board.slug);
-  useEffect(() => { if (path) void fetcher.load(path); }, [path]);
-  const full = fetcher.data?.board.slug === board?.slug ? fetcher.data?.board : undefined;
+  const {details: full, hasFailed, retry} = useBoardDetails(board?.slug ?? null);
   return (
-    <Dialog isOpen={!!board} onOpenChange={isOpen => { if (!isOpen) onClose(); }} width="min(760px, 94vw)" maxHeight="90dvh" padding={4} aria-label={board ? shortName(board.name) : undefined}>
-      {board && path && <>
-        <div className="dialog-bar"><Button label="Mở trang riêng" href={path} /><Button label="Đóng" onClick={onClose} /></div>
-        <article className="detail" aria-busy={!full}>
-          {full
-            ? <Gallery key={board.slug} photos={full.photos} name={full.name} layout={full.layout} topicId={full.topicId} />
-            : <div className="gallery"><Cover file={board.cover} alt={board.name} layout={board.layout} isEager /></div>}
-          {full ? <BoardInfo board={full} heading="h2" /> : <h2>{board.name}</h2>}
-          <div><Button label="Gửi ảnh hoặc báo giá" href={submitPath(board.slug)} /></div>
-        </article>
-      </>}
+    <Dialog isOpen={!!board} onOpenChange={isOpen => { if (!isOpen) close(); }} className="quick-view" width="min(760px, 94vw)" maxHeight="90dvh" padding={4} aria-label={board ? shortName(board.name) : undefined}>
+      {board && path && (
+        <Layout
+          header={<LayoutHeader hasDivider><div className="dialog-bar"><Button label="Mở trang riêng" href={path} /><Button label="Đóng" onClick={close} /></div></LayoutHeader>}
+          content={
+            <LayoutContent ref={body}>
+              <article className="detail" aria-busy={!full && !hasFailed}>
+                <Gallery key={board.slug} photos={full?.photos ?? listPhotos(board)} name={board.name} layout={board.layout} topicId={full?.topicId ?? null} />
+                <BoardInfo board={full ?? {...board, shipYears: null, notes: [], isRare: false}} heading="h2" pending={full ? undefined : hasFailed ? 'Chưa tải được' : 'Đang tải'} />
+                {hasFailed && <p className="load-failed" role="alert">Không tải được hết ảnh và ghi chú. Kiểm tra mạng rồi thử lại. <Button label="Thử lại" size="sm" onClick={retry} /></p>}
+                <div><Button label="Gửi ảnh hoặc báo giá" href={submitPath(board.slug)} /></div>
+              </article>
+            </LayoutContent>
+          }
+        />
+      )}
     </Dialog>
   );
 }

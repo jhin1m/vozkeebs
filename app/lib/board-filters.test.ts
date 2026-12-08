@@ -7,7 +7,7 @@ import {readSheet} from './sheet.ts';
 
 const boards: BoardSummary[] = readSheet(seed).map(b => ({
   slug: b.slug, name: b.name, maker: b.maker, layout: b.layout, mounting: b.mounting ?? null,
-  retail: toRange(b.retailMin ?? null, b.retailMax ?? null), market: toRange(b.marketMin ?? null, b.marketMax ?? null), cover: null,
+  retail: toRange(b.retailMin ?? null, b.retailMax ?? null), market: toRange(b.marketMin ?? null, b.marketMax ?? null), cover: null, secondPhoto: null,
 }));
 const none = readBoardFilters(new URLSearchParams());
 const find = (over: Partial<BoardFilters>) => filterBoards(boards, {...none, ...over});

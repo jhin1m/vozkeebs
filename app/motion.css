@@ -1,0 +1,84 @@
+/* Chuyển động của trang công khai. Trạng thái cuối luôn là CSS ở public.css; ở đây chỉ có đoạn đi tới đó, nên bỏ cả file thì trang vẫn đủ nội dung.
+   Mỗi hiệu ứng chạy một lần rồi dừng, không có gì lặp mãi. Máy bật giảm chuyển động thì không chạy gì.
+   `transform` và `opacity` dành cho lúc hiện ra, `translate` và `scale` dành cho lúc rê chuột, để hai thứ không ghi đè nhau. */
+
+@media(prefers-reduced-motion:no-preference){
+  /* Tín hiệu trên nền mạch. Lượt đầu chín dây chạy so le, sau đó mỗi phím bấm là một tín hiệu. */
+  .signals path{animation:signal 1.3s cubic-bezier(.4,0,.5,1) both}
+
+  /* Bàn phím ráp vào từng phím; bấm thì có vòng sáng lan ra. */
+  .case{transition:box-shadow .4s}
+  .case .kc{animation:key-in .38s var(--move) var(--delay) backwards}
+  .ripple{transform-box:fill-box;transform-origin:center;animation:ripple .75s cubic-bezier(.2,.6,.4,1) both}
+
+  /* Phần bên phải của dải đầu trang */
+  .tops li{animation:slide-in .55s var(--move) backwards}
+  .tops li:nth-child(2){animation-delay:70ms}.tops li:nth-child(3){animation-delay:.14s}
+  .timeline-track i:not(.timeline-today){transform-origin:left;animation:grow .7s var(--move) backwards}
+  .timeline li:nth-child(2) i:not(.timeline-today){animation-delay:60ms}.timeline li:nth-child(3) i:not(.timeline-today){animation-delay:.12s}.timeline li:nth-child(4) i:not(.timeline-today){animation-delay:.18s}.timeline li:nth-child(5) i:not(.timeline-today){animation-delay:.24s}.timeline li:nth-child(6) i:not(.timeline-today){animation-delay:.3s}
+  .timeline-track .timeline-today{animation:fade .3s .5s backwards}
+  .exploded img{animation:apart 1s .25s var(--move) backwards;transition:translate .5s var(--move)}
+  .layer-pcb{--in:14.5%}.layer-plate{--in:28%}.layer-caps{--in:47.5%}
+  .exploded:hover img{translate:0 var(--in,0)}
+  .popped{transform-box:fill-box;transform-origin:50% 100%;animation:pop .8s .35s cubic-bezier(.2,.7,.3,1) backwards}
+
+  /* Giá và tiến độ */
+  .compare-bar i{transform-origin:left;animation:grow .8s var(--move) backwards}
+  .compare dl>div:last-child .compare-bar i{animation-delay:.15s}
+  .frow .on{animation:key-on .3s var(--move) backwards}
+  .frow i:nth-child(2){animation-delay:40ms}.frow i:nth-child(3){animation-delay:80ms}.frow i:nth-child(4){animation-delay:.12s}.frow i:nth-child(5){animation-delay:.16s}.frow i:nth-child(6){animation-delay:.2s}
+  .frow i:nth-child(7){animation-delay:.24s}.frow i:nth-child(8){animation-delay:.28s}.frow i:nth-child(9){animation-delay:.32s}.frow i:nth-child(10){animation-delay:.36s}.frow i:nth-child(11){animation-delay:.4s}.frow i:nth-child(12){animation-delay:.44s}
+
+  /* Thẻ bấm được nhô lên như keycap, lộ mép dưới, và lún xuống khi bấm. */
+  .page :is(.tile,.tops a,.gbs article,.post,.article-board){--rise:var(--lip,var(--color-border-emphasized));transition:translate .2s var(--move),box-shadow .2s var(--move)}
+  .page :is(.tile,.tops a,.gbs article,.post,.article-board):is(:hover,:has(a:focus-visible),:focus-visible){translate:0 -5px;box-shadow:0 5px 0 var(--rise)}
+  .page :is(.tile,.tops a,.gbs article,.post,.article-board):active{translate:0 0;box-shadow:0 0 0 var(--rise);transition-duration:80ms}
+  .page .cover{transition:scale .6s var(--move)}
+  .page :is(.tile,.gbs article,.post):hover img.cover{scale:1.05}
+  .tile-second{transition:opacity .35s}
+  .cover-none .kbd{transition:rotate .4s var(--move),scale .4s var(--move)}
+  .page :is(.tile,.gbs article,.post):hover .cover-none .kbd{rotate:-4deg;scale:1.06}
+  .site-foot .kc-top,.site-foot .kc-leg{transition:transform .12s ease-out}
+  .site-foot .kc:hover :is(.kc-top,.kc-leg){transform:translateY(4px)}
+
+  /* Hàng thẻ đầu hiện ngay khi mở trang, các hàng sau theo cuộn trang. Đang gõ tìm thì thẻ đổi ngay, không nhấp nháy theo từng chữ. */
+  .tiles:not(.is-searching)>.tile:nth-child(-n+5),.gbs-group:first-of-type article{animation:rise .6s var(--move) backwards}
+  .tile:nth-child(2){animation-delay:60ms}.tile:nth-child(3){animation-delay:.12s}
+  /* Hai tên khác nhau dù cùng nội dung: lọc danh sách thì một thẻ có thể từ hàng dưới lên hàng đầu, và nếu trùng tên trình duyệt không chạy lại mà để thẻ mờ luôn. */
+  @supports(animation-timeline:view()){
+    .tile:nth-child(n+6),.gbs-group~.gbs-group article,.post{animation:rise-on-scroll linear both;animation-timeline:view();animation-range:entry 0px entry 200px}
+    .tile:nth-child(4n+2){animation-range-end:entry 240px}.tile:nth-child(4n+3){animation-range-end:entry 280px}
+    /* Chân trang ở sát đáy, nên phím phải vào chỗ xong trước khi hàng phím hiện hết. */
+    .site-foot .kbd{view-timeline:--foot}
+    .site-foot .kc{animation:key-in linear both;animation-timeline:--foot;animation-range:entry 0% entry 50%}
+    .site-foot g:nth-child(2n)>.kc{animation-range:entry 20% entry 70%}.site-foot g:nth-child(3n)>.kc{animation-range:entry 40% entry 90%}
+    /* Ảnh thẻ lớn trôi chậm hơn trang một chút. */
+    .tile-big{view-timeline:--tile}
+    .tile-big img.cover{animation:drift linear both;animation-timeline:--tile}
+  }
+}
+
+@keyframes signal{0%{stroke-dashoffset:3;opacity:0}8%,85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes key-in{from{transform:translateY(-26px);opacity:0}}
+@keyframes ripple{from{transform:scale(.1);opacity:.85}to{transform:scale(1);opacity:0}}
+@keyframes slide-in{from{transform:translateX(48px);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes apart{from{transform:translateY(var(--in,0))}}
+@keyframes pop{0%{transform:translate(-10px,38px) rotate(-16deg)}55%{transform:translateY(-12px) rotate(8deg)}100%{transform:none}}
+@keyframes key-on{from{transform:translateY(-6px);opacity:0}}
+@keyframes rise{from{transform:translateY(36px);opacity:.3}}
+@keyframes rise-on-scroll{from{transform:translateY(36px);opacity:.3}}
+@keyframes drift{from{transform:translateY(-4%) scale(1.1)}to{transform:translateY(4%) scale(1.1)}}
+
+/* Chuyển trang và mở xem nhanh, bằng View Transitions của trình duyệt. Thanh điều hướng và dải đầu trang đứng yên, chỉ phần khác nhau mới đổi. */
+.site-head{view-transition-name:head}
+.band{view-transition-name:band}
+.gallery>.cover{view-transition-name:cover}
+/* Phần tử có tên riêng được vẽ trên mọi thứ, kể cả hộp xem nhanh, nên chuyển cảnh tại chỗ hoặc rời đi từ hộp đó thì bỏ tên. */
+:is([data-scene],:has(.quick-view[open])) :is(.site-head,.band),[data-scene=fade] .gallery>.cover{view-transition-name:none}
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+::view-transition-group(cover){animation-duration:.45s}
+::view-transition-old(cover),::view-transition-new(cover){width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

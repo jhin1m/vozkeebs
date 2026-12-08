@@ -20,7 +20,7 @@ export function ProjectTimeline({projects, today}: {projects: ProjectSummary[]; 
       <p className="timeline-key" aria-hidden="true"><span>Đang mở</span><span>Hôm nay, {dayMonth(today)}</span></p>
       <ul>{rows.map(p => (
         <li key={p.topicId}>
-          <Link to={projectPath(p.topicId)}>{p.name}</Link>
+          <Link viewTransition to={projectPath(p.topicId)}>{p.name}</Link>
           <span className="timeline-track" aria-hidden="true">
             <i style={{left: `${at(p.opensOn)}%`, width: `${at(p.closesOn, 1) - at(p.opensOn)}%`}} />
             <i className="timeline-today" style={{left: `${at(today)}%`}} />

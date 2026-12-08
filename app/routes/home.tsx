@@ -4,16 +4,19 @@ import {useEffect, useMemo, useState} from 'react';
 import {BoardDialog} from '../components/board-dialog';
 import {BoardTile} from '../components/board-tile';
 import {countMenuFilters, FilterMenu, NO_MENU_FILTERS} from '../components/filter-menu';
-import {KeyboardDrawing} from '../components/keyboard-drawing';
+import {KeyboardDrawing, rowOf} from '../components/keyboard-drawing';
 import {LayoutFilter} from '../components/layout-filter';
 import {LoadNotice} from '../components/load-notice';
+import type {KeyPress} from '../components/signals';
 import {listBoardSummaries} from '../db/boards';
 import {getDb} from '../db/client';
 import {countLayouts, filterBoards, readBoardFilters, writeBoardFilters} from '../lib/board-filters';
-import type {BoardSummary} from '../lib/board-summary';
+import {bigTiles} from '../lib/big-tiles';
 import {layoutClass, layoutLabel} from '../lib/layouts';
 import {drawingForShare, seoTags, siteUrl} from '../lib/seo';
 import {useAllBoards} from '../lib/use-all-boards';
+import {useQuickView} from '../lib/use-quick-view';
+import {useTypingDemo} from '../lib/use-typing-demo';
 import {keepDataOnFilter, useUrlFilters} from '../lib/use-url-filters';
 import type {Route} from './+types/home';
 
@@ -44,14 +47,19 @@ const LABEL_OF_KEY: Record<string, string> = {escape: 'esc', backspace: 'back', 
 export default function Home({loaderData: {first, counts}}: Route.ComponentProps) {
   const {boards, hasFailed, retry} = useAllBoards();
   const {filters, choose, type, latest} = useUrlFilters(readBoardFilters, writeBoardFilters);
-  const [open, setOpen] = useState<BoardSummary | null>(null);
+  const quickView = useQuickView();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [pressed, setPressed] = useState<{key: string} | null>(null);
+  const [press, setPress] = useState<KeyPress | null>(null);
+  const [isDown, setIsDown] = useState(false);
   const {q, layout} = filters;
+  const drawn = layout === 'all' ? '65' : layout;
+  const pushKey = (key: string) => { setPress({key, row: rowOf(drawn, key)}); setIsDown(true); };
+  const demo = useTypingDemo('kohaku', pushKey);
 
   const menuCount = countMenuFilters(filters);
   const isFiltered = !!q.trim() || layout !== 'all' || menuCount > 0;
   const list = useMemo(() => (boards ? filterBoards(boards, filters) : isFiltered ? null : first), [boards, filters, isFiltered, first]);
+  const big = useMemo(() => (list && !isFiltered ? bigTiles(list) : null), [list, isFiltered]);
 
   const pressKey = (name: string) => {
     const key = name.toLowerCase();
@@ -61,23 +69,23 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
     else if (label === 'back') type({q: before.slice(0, -1)});
     else if (label === 'space') { if (before) type({q: `${before} `}); }
     else if (/^[a-z0-9.\-/]$/.test(label)) type({q: (before + label).slice(0, 40)});
-    setPressed({key: label});
+    pushKey(label);
   };
 
   useEffect(() => {
-    if (!pressed) return;
-    const timer = setTimeout(() => setPressed(null), PRESSED_MS);
+    if (!press) return;
+    const timer = setTimeout(() => setIsDown(false), PRESSED_MS);
     return () => clearTimeout(timer);
-  }, [pressed]);
+  }, [press]);
 
   useEffect(() => {
-    if (open || isMenuOpen) return;
+    if (quickView.board || isMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement;
       if (target.closest('input, textarea')) {
         const key = event.key.toLowerCase();
-        setPressed({key: LABEL_OF_KEY[key] ?? key});
+        pushKey(LABEL_OF_KEY[key] ?? key);
         return;
       }
       if (event.key === ' ' && (!latest.current.q || target.closest('button, a'))) return;
@@ -92,8 +100,8 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
   const total = boards ? list?.length : q.trim() || menuCount > 0 ? null : counts[layout];
   return (
     <main>
-      <LayoutFilter title="Gõ thử tên bàn phím muốn tìm" counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})}>
-        <div className={`case ${layoutClass(layout === 'all' ? '60' : layout)}`}><KeyboardDrawing layout={layout === 'all' ? '65' : layout} pressed={pressed?.key ?? null} onKey={pressKey} /></div>
+      <LayoutFilter title="Gõ thử tên bàn phím muốn tìm" counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})} placeholder={demo ?? undefined} press={press}>
+        <div className={`case ${layoutClass(layout === 'all' ? '60' : layout)}`}><KeyboardDrawing key={drawn} layout={drawn} isDown={isDown} press={press} onKey={pressKey} /></div>
       </LayoutFilter>
       <div className="list-bar">
         <div className="count">
@@ -104,10 +112,10 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
         <FilterMenu boards={boards} filters={filters} onChange={choose} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
       </div>
       {list?.length === 0 && <EmptyState title={`Không có ${what} nào khớp`} description={menuCount > 0 ? 'Thử nới bộ lọc hoặc tên ngắn hơn.' : layout === 'all' ? 'Thử tên ngắn hơn.' : 'Thử chọn Tất cả hoặc xoá bớt chữ.'} />}
-      {list && <div className="tiles">{list.map((b, i) => <BoardTile key={b.slug} board={b} isEager={i < EAGER_PHOTOS} isBig={i === 0 && !isFiltered} onOpen={setOpen} />)}</div>}
+      {list && <div className={q.trim() ? 'tiles is-searching' : 'tiles'}>{list.map((b, i) => <BoardTile key={b.slug} board={b} isEager={i < EAGER_PHOTOS} isBig={big?.has(i) ?? false} onOpen={quickView.open} />)}</div>}
       {!boards && <LoadNotice hasFailed={hasFailed} onRetry={retry} />}
       <noscript><p className="load-notice">Đây là {first.length} trên {counts.all} phím. Bật JavaScript để tìm, lọc và xem hết.</p></noscript>
-      <BoardDialog board={open} onClose={() => setOpen(null)} />
+      <BoardDialog board={quickView.board} onClose={quickView.close} />
     </main>
   );
 }

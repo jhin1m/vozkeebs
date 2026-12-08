@@ -8,3 +8,4 @@ export const TURNSTILE_PARAM = 'cf-turnstile-response';
 /** Trang 404 của bản tĩnh, server tĩnh trả nó cho mọi đường dẫn không có file. */
 export const NOT_FOUND_PATH = '/404.html';
 export const BOARDS_JSON = '/api/boards.json';
+export const boardJsonPath = (slug: string) => `/api/phim/${slug}.json`;

@@ -108,6 +108,7 @@ export const vozkeebsTheme = {
     "--color-on-warning-muted": "light-dark(#604700, #fbe08d)"
   },
   localTokens: {
+    "--move": "cubic-bezier(.16,1,.3,1)",
     "--accent-lip": "light-dark(#86200d, #7a1c0b)",
     "--key": "light-dark(#ffffff, #303237)",
     "--pcb": "light-dark(#1f2023, #292b30)",
@@ -138,6 +139,7 @@ export const vozkeebsTheme = {
     "--price-down-fill": "light-dark(#3f7bd9, #5b93ea)"
   },
   __localTokenOwners: {
+    "--move": "vozkeebs",
     "--accent-lip": "vozkeebs",
     "--key": "vozkeebs",
     "--pcb": "vozkeebs",

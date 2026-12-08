@@ -1,4 +1,5 @@
 import {keyRects, UNIT} from '../lib/keyboard-keys';
+import {EXPLODED_LAYERS, explodedLayerUrl} from '../lib/layouts';
 
 const NAME: [letter: string, color: string][] = [
   ['V', 'accent'], ['O', 'cap-60'], ['Z', 'cap-65'], ['K', 'cap-75'], ['E', 'cap-tkl'], ['E', 'cap-1800'], ['B', 'cap-alice'], ['S', 'alpha'],
@@ -23,6 +24,11 @@ export const NameKeys = () => (
   </svg>
 );
 
+/** Bàn phím tách lớp: mở trang thì các lớp tách ra, rê chuột vào thì ráp lại. */
+export const ExplodedBoard = () => (
+  <span className="deck-art exploded">{EXPLODED_LAYERS.map(layer => <img key={layer} className={`layer-${layer}`} src={explodedLayerUrl(layer)} width={530} height={426} alt="" />)}</span>
+);
+
 /** Trang 404: phím 0 bung ra, để lộ switch bên dưới. */
 export const MissingKey = () => (
   <svg className="deck-art" viewBox="0 0 140 84" aria-hidden="true">
@@ -34,6 +40,6 @@ export const MissingKey = () => (
       <rect className="art-switch-top" x={10} y={9} width={20} height={20} rx={2} />
       <path className="art-stem" d="M18 13h4v4h4v4h-4v4h-4v-4h-4v-4h4z" />
     </g>
-    <g transform="translate(64 -1) rotate(16)"><Keycap letter="0" color="accent" /></g>
+    <g transform="translate(64 -1) rotate(16)"><g className="popped"><Keycap letter="0" color="accent" /></g></g>
   </svg>
 );

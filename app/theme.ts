@@ -25,6 +25,7 @@ export const vozkeebsTheme = defineTheme({
     '--color-on-info-muted': ['#1c4ea3', '#c5dbff'], '--color-on-success-muted': ['#0d4f2a', '#b5ecd0'], '--color-on-warning-muted': ['#604700', '#fbe08d'],
   },
   localTokens: {
+    '--move': 'cubic-bezier(.16,1,.3,1)',
     '--accent-lip': ['#86200d', '#7a1c0b'], '--key': ['#ffffff', '#303237'],
     '--pcb': ['#1f2023', '#292b30'], '--pcb-deep': ['#121315', '#08090a'], '--on-pcb': '#f6f6f7', '--on-pcb-soft': '#c3c4c9',
     '--pcb-trace': ['#2d2f33', '#363940'], '--pcb-pad': ['#c99a2a', '#b98d27'], '--body-trace': ['#dfdfe1', '#18191c'],
