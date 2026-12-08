@@ -1,12 +1,11 @@
-import '@fontsource/m-plus-rounded-1c/vietnamese-500.css';
-import '@fontsource/m-plus-rounded-1c/latin-500.css';
-import '@fontsource/m-plus-rounded-1c/latin-ext-500.css';
-import '@fontsource/m-plus-rounded-1c/vietnamese-800.css';
-import '@fontsource/m-plus-rounded-1c/latin-800.css';
-import '@fontsource/m-plus-rounded-1c/latin-ext-800.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/saira-semi-condensed/700.css';
+import '@fontsource/saira-semi-condensed/800.css';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import './generated/dolch.css';
+import './generated/vozkeebs.css';
 import './app.css';
 import {Heading} from '@astryxdesign/core/Heading';
 import {LinkProvider} from '@astryxdesign/core/Link';
@@ -17,25 +16,26 @@ import type {ReactNode} from 'react';
 import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation} from 'react-router';
 import type {Route} from './+types/root';
 import {RouterLink} from './components/router-link';
-import {dolchTheme} from './generated/dolch';
+import {vozkeebsTheme} from './generated/vozkeebs';
 import {NOT_FOUND_PATH} from './lib/links';
 
 export function Layout({children}: {children: ReactNode}) {
   // Server tĩnh trả 404.html ở mọi đường dẫn lạ, nên script sẽ thấy URL khác với lúc xuất và vẽ sai trang.
   const hasScripts = useLocation().pathname !== NOT_FOUND_PATH;
-  // Theme tự gắn hai thuộc tính này khi JavaScript chạy; ghi sẵn để máy đang ở chế độ tối không thấy nền đen lúc đầu.
+  // Theme tự gắn thuộc tính này khi JavaScript chạy; ghi sẵn để trang có màu ngay. Sáng hay tối theo máy người xem, do CSS chọn.
   return (
-    <html lang="vi" data-theme="light" data-astryx-theme={dolchTheme.name}>
+    <html lang="vi" data-astryx-theme={vozkeebsTheme.name}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
         <link rel="icon" href="data:," />
         <Meta />
         <Links />
       </head>
       <body>
         <LinkProvider component={RouterLink}>
-          <Theme theme={dolchTheme} mode="light">
+          <Theme theme={vozkeebsTheme} mode="system">
             {children}
           </Theme>
         </LinkProvider>

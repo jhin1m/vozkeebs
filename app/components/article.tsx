@@ -3,7 +3,7 @@ import type {ArticlePhoto, ArticleViewBlock} from '../db/articles';
 import {boardChange, type BoardSummary, shortName} from '../lib/board-summary';
 import {imageUrl} from '../lib/image-url';
 import {boardPath} from '../lib/links';
-import {changeText, rangeText} from '../lib/price';
+import {changeVsRetail, rangeText} from '../lib/price';
 import './article.css';
 import {Cover} from './photo';
 
@@ -23,7 +23,7 @@ function BoardCard({board: b}: {board: BoardSummary}) {
       <span>
         <b>{shortName(b.name)}</b>
         <small>{b.maker}</small>
-        <span>{b.market ? `Giá chợ ${rangeText(b.market)}` : b.retail ? `Retail ${rangeText(b.retail)}` : 'Chưa có giá'}{change !== null && `, ${changeText(change)} so với retail`}</span>
+        <span>{b.market ? `Giá chợ ${rangeText(b.market)}` : b.retail ? `Retail ${rangeText(b.retail)}` : 'Chưa có giá'}{change !== null && `, ${changeVsRetail(change).toLowerCase()}`}</span>
       </span>
     </a>
   );

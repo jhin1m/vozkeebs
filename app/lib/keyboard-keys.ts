@@ -83,11 +83,11 @@ export const HALF_TRANSFORM = {
 export type KeyTone = 'accent' | 'modifier' | 'alpha';
 export const keyTone = (k: Key): KeyTone => (k.label === 'Esc' || k.label === 'Enter' ? 'accent' : k.isModifier ? 'modifier' : 'alpha');
 
-/** Màu bộ keycap Dolch: thân phím và mặt phím. */
+/** Thân phím và mặt phím trong file hình có sẵn, khớp `legend`, `cap-60` và `accent` của theme. */
 export const KEY_COLORS: Record<KeyTone, {base: string; top: string}> = {
-  alpha: {base: '#1f2123', top: '#3a3d40'},
-  modifier: {base: '#3c454d', top: '#5f6b75'},
-  accent: {base: '#6f1218', top: '#b52a32'},
+  alpha: {base: '#b6b7ba', top: '#f6f6f4'},
+  modifier: {base: '#b48608', top: '#f7c62f'},
+  accent: {base: '#86200d', top: '#cf3418'},
 };
 
 export const keyRects = (k: Key) => ({

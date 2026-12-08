@@ -1,14 +1,13 @@
-import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {Link} from '@astryxdesign/core/Link';
 import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
-import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {isRouteErrorResponse, Outlet, useLocation} from 'react-router';
 import '../../components/admin/admin.css';
+import {AdminTabs} from '../../components/admin/admin-tabs';
 import {getDb} from '../../db/client';
 import {adminContext, requireAdmin} from '../../lib/access';
 import {exportStatus, type ExportStatus} from '../../lib/export-scheduler';
@@ -46,13 +45,7 @@ export default function AdminLayout({loaderData: {email, pending, site}}: Route.
     <InternationalizationProvider locale="vi-VN" messages={{'vi-VN': viVN}}>
       <header className="admin-header">
         <Link href="/admin"><strong>vozkeebs quản trị</strong></Link>
-        <nav aria-label="Quản trị">
-          <TabList value={active} onChange={() => {}} size="sm">
-            {TABS.map(tab => (
-              <Tab key={tab.href} value={tab.href} href={tab.href} label={tab.label} endContent={tab.href === '/admin' && pending > 0 ? <Badge label={pending} /> : undefined} />
-            ))}
-          </TabList>
-        </nav>
+        <AdminTabs label="Quản trị" current={active} tabs={TABS.map(tab => (tab.href === '/admin' ? {...tab, count: pending} : tab))} />
       </header>
       <main className="admin-main"><Outlet /></main>
       <footer className="admin-footer">

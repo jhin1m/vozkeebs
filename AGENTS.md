@@ -8,7 +8,7 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Dữ liệu chạy nằm trong `data/` (đổi bằng `DATA_DIR`), không vào git. `data/images` được phục vụ công khai, nên ảnh chờ duyệt phải để thư mục khác.
 - `seed/` nằm trong git, gồm cả 234 ảnh (13 MB): bộ ảnh cố định, và nhờ vậy máy mới nạp được dữ liệu mà không phải tải lại từ geekhack. Ảnh thêm sau này chỉ nằm trong `data/`.
 - Sau lần seed đầu, SQLite là bản gốc. Seed chạy lại chỉ thêm mục chưa có. Sheet mới đi qua `npm run sheet:diff` vào hàng chờ.
-- Đổi `app/db/schema.ts` thì chạy `npm run db:generate -- --name <tên>` và commit `migrations/`. Đổi `app/theme.ts` thì chạy `npm run theme`. Đổi `app/lib/keyboard-keys.ts` thì chạy `npm run layouts`.
+- Đổi `app/db/schema.ts` thì chạy `npm run db:generate -- --name <tên>` và commit `migrations/`. Đổi `app/theme.ts` thì chạy `npm run theme`. Web theo chế độ sáng hoặc tối của máy: màu mới là cặp `[sáng, tối]` trong file đó, CSS chỉ dùng token. Đổi `app/lib/keyboard-keys.ts` hoặc `scripts/draw-decor.ts` (nền mạch, hình tách lớp) thì chạy `npm run layouts`.
 - Trang công khai mới cần thêm vào cả `app/routes.ts` (trong `public-layout`) và `app/lib/public-paths.ts`; mục trên thanh điều hướng nằm ở `NAV` trong `app/components/public-frame.tsx`.
 - Bản tĩnh không biết `?...` và có thể được xuất từ hôm trước: bộ lọc đọc bằng `useUrlFilters`, ngày hôm nay bằng `useVietnamToday`, đừng đọc thẳng lúc vẽ.
 - `SITE_URL` là địa chỉ công khai cho sitemap và thẻ chia sẻ (mặc định `http://localhost:5290`). `CONTACT_URL` (`https:` hoặc `mailto:`) là nơi nhận yêu cầu gỡ ảnh ở chân trang. Đổi một trong hai thì phải xuất lại.

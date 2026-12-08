@@ -32,7 +32,7 @@ export function Turnstile({siteKey, onToken}: {siteKey: string; onToken: (token:
     loadApi().then(turnstile => {
       if (isGone || !box.current) return;
       const id = turnstile.render(box.current, {
-        sitekey: siteKey, language: 'vi', theme: 'light', size: 'flexible', 'response-field': false,
+        sitekey: siteKey, language: 'vi', theme: 'auto', size: 'flexible', 'response-field': false,
         callback: (token: string) => { setHasFailed(false); report.current(token); },
         'expired-callback': () => lost(false), 'timeout-callback': () => lost(false), 'error-callback': () => lost(true),
       });

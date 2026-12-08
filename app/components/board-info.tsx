@@ -1,29 +1,23 @@
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
-import {boardChange} from '../lib/board-summary';
 import {type Layout, layoutLabel} from '../lib/layouts';
-import {changeText, changeTone, type PriceRange, rangeText} from '../lib/price';
+import type {PriceRange} from '../lib/price';
+import {LayoutCap} from './layout-cap';
+import {PriceCompare} from './price-compare';
 
 export interface BoardDetails {
   name: string; maker: string; layout: Layout; mounting: string | null; shipYears: string | null;
   notes: string[]; isRare: boolean; retail: PriceRange | null; market: PriceRange | null;
 }
 
-/** Chỉ hai mức đáng chú ý có màu: đắt hơn retail từ 50%, và rẻ hơn retail quá 5%. */
-export const changeClass = (change: number | null) => ({up: 'gap-up', down: 'gap-down', plain: ''})[changeTone(change)];
-
 export function BoardInfo({board: b, heading: H}: {board: BoardDetails; heading: 'h1' | 'h2'}) {
-  const change = boardChange(b);
   return (
     <div className="info">
       <div>
-        <H><span className={b.isRare ? 'rare' : undefined}>{b.name}</span></H>
-        <p className="detail-maker">{b.maker}{b.isRare && '. Hàng hiếm, có tính sưu tầm.'}</p>
+        <p className="info-tags"><LayoutCap layout={b.layout} />{b.isRare && <span className="rare">Hàng hiếm, có tính sưu tầm</span>}</p>
+        <H>{b.name}</H>
+        <p className="detail-maker">{b.maker}</p>
       </div>
-      <dl className="prices">
-        <div><dt>Retail</dt><dd>{rangeText(b.retail)}</dd></div>
-        <div><dt>Giá chợ</dt><dd>{rangeText(b.market)}</dd></div>
-        {change !== null && <div><dt>Chênh</dt><dd className={changeClass(change)}>{changeText(change)}</dd></div>}
-      </dl>
+      <PriceCompare retail={b.retail} market={b.market} />
       {b.notes.length > 0 && <ul className="notes">{b.notes.map(note => <li key={note}>{note}</li>)}</ul>}
       <MetadataList>
         <MetadataListItem label="Layout">{layoutLabel[b.layout]}</MetadataListItem>

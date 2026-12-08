@@ -3,14 +3,14 @@ import {Link} from '@astryxdesign/core/Link';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {data} from 'react-router';
 import {Gallery, toGalleryPhoto} from '../components/photo';
-import {ProgressRow} from '../components/project-card';
+import {ProgressRow, projectClass} from '../components/project-card';
 import {getDb} from '../db/client';
 import {findProject} from '../db/projects';
 import {dayMonthYear} from '../lib/date-text';
 import {topicUrl} from '../lib/geekhack';
 import {projectPath} from '../lib/links';
 import {categoryLabel} from '../lib/project-labels';
-import {projectState, projectStateText, vietnamToday} from '../lib/project-state';
+import {projectStateText, vietnamToday} from '../lib/project-state';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import {useVietnamToday} from '../lib/use-vietnam-today';
 import type {Route} from './+types/project';
@@ -49,7 +49,7 @@ export default function ProjectPage({loaderData}: Route.ComponentProps) {
               <h1>{p.name}</h1>
               {p.author && <p className="detail-maker">{p.author}</p>}
             </div>
-            <div className={`project-state s-${projectState(p, today)}`}>
+            <div className={`project-state ${projectClass(p, today)}`}>
               <p className="gb-state"><b>{projectStateText(p, today)}</b></p>
               <ProgressRow project={p} today={today} />
             </div>

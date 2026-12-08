@@ -11,7 +11,7 @@ import type {PRICE_SOURCES} from '../db/schema';
 import {dayMonthYear} from '../lib/date-text';
 import {layoutLabel} from '../lib/layouts';
 import {articlePath, boardPath, submitPath} from '../lib/links';
-import {changeText, rangeText} from '../lib/price';
+import {changeVsRetail, rangeText} from '../lib/price';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import type {Route} from './+types/board';
 
@@ -21,7 +21,7 @@ export const loader = ({params}: Route.LoaderArgs) => {
   const board = findBoard(getDb(), params.slug);
   if (!board) throw data(null, {status: 404});
   const {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, change, topicId, images, priceHistory} = board;
-  const prices = [retail && `retail ${rangeText(retail)}`, market && `giá chợ ${rangeText(market)}`, change !== null && `chênh ${changeText(change)}`].filter(Boolean).join(', ');
+  const prices = [retail && `retail ${rangeText(retail)}`, market && `giá chợ ${rangeText(market)}`, change !== null && changeVsRetail(change).toLowerCase()].filter(Boolean).join(', ');
   return {
     board: {slug, name, maker, layout, mounting, shipYears, notes, isRare, retail, market, topicId, photos: images.map(toGalleryPhoto)},
     priceHistory: priceHistory.map(p => ({id: p.id, date: p.observedOn, market: rangeText([p.marketMin, p.marketMax]), source: p.source, url: p.evidenceUrl})).reverse(),

@@ -2,8 +2,15 @@ import {Link} from 'react-router';
 import {dayMonth} from '../lib/date-text';
 import {projectPath} from '../lib/links';
 import {categoryLabel} from '../lib/project-labels';
-import {type ProjectCategory, type ProjectDates, projectProgress, projectState, projectStateText} from '../lib/project-state';
+import {daysBetween, type ProjectCategory, type ProjectDates, projectProgress, projectState, projectStateText} from '../lib/project-state';
 import {Cover} from './photo';
+
+const CLOSING_DAYS = 7;
+/** Class theo trạng thái. GB còn tối đa một tuần thì thêm `is-closing` để số ngày nổi lên. */
+export const projectClass = (p: ProjectDates, today: string) => {
+  const state = projectState(p, today);
+  return `s-${state}${state === 'open' && p.closesOn && daysBetween(today, p.closesOn) <= CLOSING_DAYS ? ' is-closing' : ''}`;
+};
 
 export interface ProjectSummary extends ProjectDates { topicId: number; category: ProjectCategory; name: string; summary: string; cover: string | null }
 
@@ -17,7 +24,7 @@ export function ProgressRow({project, today}: {project: ProjectDates; today: str
 export function ProjectCard({project: p, today}: {project: ProjectSummary; today: string}) {
   const dates = [p.opensOn, p.closesOn].filter(d => d !== null).map(dayMonth).join(' – ');
   return (
-    <article className={`s-${projectState(p, today)}`}>
+    <article className={projectClass(p, today)}>
       <Cover file={p.cover} alt="" layout="TKL" />
       <div>
         <h3><Link to={projectPath(p.topicId)}>{p.name}</Link></h3>

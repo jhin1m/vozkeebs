@@ -7,14 +7,18 @@
   background: var(--color-background-surface);
   border-bottom: 1px solid var(--color-border);
 }
-.admin-header nav { min-width: 0; }
+.admin-tabs { min-width: 0; }
+.admin-tabs ul { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-5); margin: 0; padding: 0; list-style: none; }
+.admin-tabs a { display: flex; align-items: center; gap: var(--spacing-1-5); min-height: 44px; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+.admin-tabs a:hover { color: var(--color-text-primary); }
+.admin-tabs a[aria-current] { color: var(--color-text-primary); font-weight: 600; box-shadow: inset 0 -3px var(--color-accent); }
+.admin-tabs a:focus-visible { outline: 3px solid var(--color-text-primary); outline-offset: 2px; }
 @media (max-width: 719px) {
+  .admin-header .admin-tabs { flex: 1 0 100%; }
+  .admin-tabs ul { column-gap: var(--spacing-3); }
   /* Năm mục vừa một hàng trên màn hình 360px. */
-  .admin-header nav { flex: 1 0 100%; }
-  .admin-header .astryx-tab-strip { gap: 0; }
-  .admin-header .astryx-tab { padding-inline: 0; }
-  .admin-header .astryx-tab > span { padding-inline: var(--spacing-1-5); }
-  .admin-header .astryx-tab, .admin-header .astryx-tab * { font-size: 14px; }
+  .admin-header .admin-tabs ul { column-gap: var(--spacing-2); justify-content: space-between; }
+  .admin-tabs a { font-size: 14px; }
 }
 .admin-main { display: block; max-width: 1200px; margin-inline: auto; padding: var(--spacing-4); }
 .admin-footer { max-width: 1200px; margin-inline: auto; padding: var(--spacing-6) var(--spacing-4); }

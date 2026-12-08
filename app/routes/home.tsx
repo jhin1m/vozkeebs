@@ -11,7 +11,7 @@ import {listBoardSummaries} from '../db/boards';
 import {getDb} from '../db/client';
 import {countLayouts, filterBoards, readBoardFilters, writeBoardFilters} from '../lib/board-filters';
 import type {BoardSummary} from '../lib/board-summary';
-import {layoutLabel} from '../lib/layouts';
+import {layoutClass, layoutLabel} from '../lib/layouts';
 import {drawingForShare, seoTags, siteUrl} from '../lib/seo';
 import {useAllBoards} from '../lib/use-all-boards';
 import {keepDataOnFilter, useUrlFilters} from '../lib/use-url-filters';
@@ -92,10 +92,9 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
   const total = boards ? list?.length : q.trim() || menuCount > 0 ? null : counts[layout];
   return (
     <main>
-      <section className="deck">
-        <LayoutFilter title="Gõ tên phím bạn đang săn" counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})} />
-        <div className="case"><KeyboardDrawing layout={layout === 'all' ? '65' : layout} pressed={pressed?.key ?? null} onKey={pressKey} /></div>
-      </section>
+      <LayoutFilter title="Gõ thử tên bàn phím muốn tìm" counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})}>
+        <div className={`case ${layoutClass(layout === 'all' ? '60' : layout)}`}><KeyboardDrawing layout={layout === 'all' ? '65' : layout} pressed={pressed?.key ?? null} onKey={pressKey} /></div>
+      </LayoutFilter>
       <div className="list-bar">
         <div className="count">
           <p aria-live="polite">{total ?? 'Tìm'} {what}{q.trim() && ` khớp “${q.trim()}”`}</p>
@@ -105,7 +104,7 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
         <FilterMenu boards={boards} filters={filters} onChange={choose} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
       </div>
       {list?.length === 0 && <EmptyState title={`Không có ${what} nào khớp`} description={menuCount > 0 ? 'Thử nới bộ lọc hoặc tên ngắn hơn.' : layout === 'all' ? 'Thử tên ngắn hơn.' : 'Thử chọn Tất cả hoặc xoá bớt chữ.'} />}
-      {list && <div className="tiles">{list.map((b, i) => <BoardTile key={b.slug} board={b} isEager={i < EAGER_PHOTOS} onOpen={setOpen} />)}</div>}
+      {list && <div className="tiles">{list.map((b, i) => <BoardTile key={b.slug} board={b} isEager={i < EAGER_PHOTOS} isBig={i === 0 && !isFiltered} onOpen={setOpen} />)}</div>}
       {!boards && <LoadNotice hasFailed={hasFailed} onRetry={retry} />}
       <noscript><p className="load-notice">Đây là {first.length} trên {counts.all} phím. Bật JavaScript để tìm, lọc và xem hết.</p></noscript>
       <BoardDialog board={open} onClose={() => setOpen(null)} />

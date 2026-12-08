@@ -1,12 +1,18 @@
 import {Button} from '@astryxdesign/core/Button';
 import {isRouteErrorResponse} from 'react-router';
+import {MissingKey} from './decor';
 
 export function NotFound() {
   return (
-    <main className="wide problem">
-      <h1>Không có trang này</h1>
-      <p>Link có thể đã cũ hoặc gõ nhầm.</p>
-      <div><Button label="Xem tất cả phím" variant="primary" href="/" /></div>
+    <main className="wide">
+      <section className="band deck">
+        <div className="deck-text">
+          <h1>Không có trang này</h1>
+          <p>Link có thể đã cũ hoặc gõ nhầm.</p>
+          <div><Button label="Xem tất cả phím" variant="primary" href="/" /></div>
+        </div>
+        <MissingKey />
+      </section>
     </main>
   );
 }

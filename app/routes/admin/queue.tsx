@@ -3,10 +3,10 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
 import {Pagination} from '@astryxdesign/core/Pagination';
-import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {VStack} from '@astryxdesign/core/VStack';
 import {eq} from 'drizzle-orm';
 import {ActionNotice} from '../../components/admin/action-notice';
+import {AdminTabs} from '../../components/admin/admin-tabs';
 import {ReviewCard} from '../../components/admin/review-card';
 import {getDb} from '../../db/client';
 import {REVIEW_KINDS, reviewItems} from '../../db/schema';
@@ -63,12 +63,8 @@ export default function Queue({loaderData: {crawler, vndPerUsd, kind, kinds, ite
       {crawler.length > 0 && <Banner status="warning" title="Crawler cần xem lại" description={crawler.join(' ')} />}
       <ActionNotice result={actionData} />
       <Heading level={1}>Hàng chờ duyệt</Heading>
-      <nav aria-label="Lọc theo loại">
-        <TabList value={kind ?? 'all'} onChange={() => {}} size="sm">
-          <Tab value="all" href={queueUrl(null)} label="Tất cả" />
-          {kinds.map(k => <Tab key={k.kind} value={k.kind} href={queueUrl(k.kind)} label={`${KIND_LABEL[k.kind]} (${k.count})`} />)}
-        </TabList>
-      </nav>
+      <AdminTabs label="Lọc theo loại" current={queueUrl(kind)}
+        tabs={[{href: queueUrl(null), label: 'Tất cả'}, ...kinds.map(k => ({href: queueUrl(k.kind), label: `${KIND_LABEL[k.kind]} (${k.count})`}))]} />
       {(!kind || kind === 'price') && <Link href="/admin/ty-gia">{vndPerUsd ? `Tỷ giá: ${vndPerUsd.toLocaleString('vi-VN')} VND cho 1 USD` : 'Nhập tỷ giá để nhận báo giá bằng VND'}</Link>}
       {!items.length && <EmptyState title="Không có gì chờ duyệt" description="Đề xuất mới từ geekhack, sheet và người gửi sẽ hiện ở đây." />}
       {items.map(item => <ReviewCard key={item.id} item={item} kindLabel={KIND_LABEL[item.kind]} result={actionData} />)}

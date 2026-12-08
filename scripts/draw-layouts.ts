@@ -30,6 +30,6 @@ for (const layout of LAYOUTS) {
   writeFileSync(file, svg);
   const shareFile = `public/layouts/${basename(layoutShareImageUrl(layout))}`;
   const drawing = await sharp(Buffer.from(svg), {density: 144}).resize({width: 960}).toBuffer();
-  await sharp({create: {width: 1200, height: 630, channels: 3, background: '#c3c5c4'}}).composite([{input: drawing}]).png({palette: true}).toFile(shareFile);
+  await sharp({create: {width: 1200, height: 630, channels: 3, background: '#1f2023'}}).composite([{input: drawing}]).png({palette: true}).toFile(shareFile);
   console.log(file, shareFile);
 }

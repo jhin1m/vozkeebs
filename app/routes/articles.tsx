@@ -6,6 +6,7 @@ import {Cover} from '../components/photo';
 import {listArticles} from '../db/articles';
 import {getDb} from '../db/client';
 import {dayMonthYear} from '../lib/date-text';
+import {EXPLODED_DRAWING_URL} from '../lib/layouts';
 import {articlePath} from '../lib/links';
 import {vietnamToday} from '../lib/project-state';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
@@ -28,7 +29,10 @@ export const loader = () => {
 export default function Articles({loaderData: {articles}}: Route.ComponentProps) {
   return (
     <main className="wide">
-      <div className="gbs-head posts-head"><h1>Bài viết</h1></div>
+      <section className="band deck">
+        <div className="deck-text"><h1>Bài viết</h1></div>
+        <img className="deck-art" src={EXPLODED_DRAWING_URL} width={530} height={426} alt="" />
+      </section>
       {articles.length === 0 && (
         <EmptyState title="Chưa có bài nào" description="Bài đầu tiên đang được viết. Trong lúc chờ, bạn xem phím và giá trước nhé."
           actions={<><Button label="Xem phím" href="/" variant="primary" /><Button label="Xem bảng giá" href="/bang-gia" /></>} />

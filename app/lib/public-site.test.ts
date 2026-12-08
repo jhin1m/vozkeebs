@@ -95,7 +95,7 @@ test('thẻ chia sẻ và sitemap dùng URL đầy đủ', () => {
   const html = site('phim/phim-hien.html');
   expect(html).toContain('<meta property="og:title" content="Phím Hiện của Xưởng"/>');
   expect(html).toContain('<meta property="og:image" content="https://vi-du.test/anh/anh-hien-lg.webp"/>');
-  expect(html).toContain('retail $300–400, giá chợ $600–800, chênh +100%');
+  expect(html).toContain('retail $300–400, giá chợ $600–800, gấp 2 lần retail');
   expect(html).toContain('<link rel="canonical" href="https://vi-du.test/phim/phim-hien"/>');
   expect(site('ic-gb/111.html')).toContain('content="https://vi-du.test/layouts/tkl-share.png"');
   expect([...site('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).toEqual(
@@ -114,7 +114,7 @@ test('bài đã đăng có mục lục, thẻ phím, nguồn ảnh, thẻ chia s
   const html = site('bai-viet/bai-da-dang.html');
   expect(html).toContain('<a href="#muc-mot">Mục một</a>');
   expect(html).toContain('<h2 id="muc-mot">Mục một</h2>');
-  expect(html).toMatch(/href="\/phim\/phim-hien".*Giá chợ \$600–800.*\+100% so với retail/s);
+  expect(html).toMatch(/href="\/phim\/phim-hien".*Giá chợ \$600–800.*gấp 2 lần retail/s);
   expect(html).toMatch(/Ảnh của (<!-- -->)?Người Chụp.*href="https:\/\/nguon\.test\/anh"/s);
   expect(html).toContain('<meta property="og:type" content="article"/>');
   expect(html).toContain('<meta property="og:title" content="Bài Đã Đăng"/>');

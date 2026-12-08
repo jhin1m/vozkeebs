@@ -1,14 +1,14 @@
 /* Bài viết, dùng cho cả trang công khai và phần xem trước trong quản trị, nên không dựa vào public.css. */
-.article{container-type:inline-size;--article-width:540px;font-weight:500;overflow-wrap:break-word}
+.article{container-type:inline-size;--article-width:540px;font-weight:400;overflow-wrap:break-word}
 .article :is(h1,h2,h3,h4,p,ul,ol,figure,blockquote,pre){margin:0;padding:0}
-.article :is(h1,h2,h3,h4,b,strong,th){font-weight:800}
+.article :is(h1,h2,h3,h4,b,strong,th){font-weight:700}
 .article>*{max-width:var(--article-width)}
 .article>header{display:grid;gap:12px}
-.article>header>:first-child{font-size:clamp(28px,4vw,40px);line-height:1.15;text-wrap:balance}
+.article>header>:first-child{font-size:clamp(30px,4vw,40px);font-weight:800;line-height:1.15;text-wrap:balance}
 .article .article-lead{font-size:18px;line-height:1.5;color:var(--color-text-secondary)}
 .article-meta{font-size:14px;color:var(--color-text-secondary)}
 
-.article-toc{margin-top:20px;padding:14px 16px;border-radius:8px;background:var(--color-background-card);line-height:1.4}
+.article-toc{margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--color-background-card);line-height:1.4}
 .article-toc ol{display:grid;padding-top:4px;list-style:none}
 .article-toc a{display:block;padding-block:8px;color:inherit;text-decoration:none}
 .article-toc a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -18,7 +18,7 @@
 .article-text>*+*{margin-top:16px!important}
 .article-text :is(p,li,td,th){font-size:17px;line-height:1.65}
 .article-text :is(h2,h3,h4){line-height:1.3;text-wrap:balance;scroll-margin-top:16px}
-.article-text h2{font-size:23px}.article-text h3{font-size:19px}.article-text h4{font-size:17px}
+.article-text h2{font-size:26px}.article-text h3{font-size:21px}.article-text h4{font-size:17px}
 .article-text>*+h2{margin-top:40px!important}.article-text>*+h3{margin-top:28px!important}
 .article-body>*+.article-text:has(>h2:first-child){margin-top:40px!important}
 .article-text>:is(h2,h3)+*{margin-top:10px!important}
@@ -26,38 +26,37 @@
 .article-text ul{list-style:disc}.article-text ol{list-style:decimal}
 .article-text a{color:var(--color-text-accent);text-decoration:underline;text-underline-offset:3px}
 .article-text blockquote{padding-left:16px;border-left:3px solid var(--color-border-emphasized);color:var(--color-text-secondary)}
-.article-text code{font-size:15px;padding:1px 5px;border-radius:4px;background:var(--color-background-card)}
-.article-text pre{overflow-x:auto;padding:12px 14px;border-radius:8px;background:var(--color-background-card)}
+.article-text code{font-size:15px;padding:1px 5px;border-radius:4px;background:var(--color-background-muted)}
+.article-text pre{overflow-x:auto;padding:12px 14px;border-radius:10px;background:var(--color-background-card)}
 .article-text pre code{padding:0;background:none}
 .article-text hr{border:0;border-top:1px solid var(--color-border)}
-.article-text .table-scroll{overflow-x:auto;border-radius:8px;background:var(--color-background-card)}
+.article-text .table-scroll{overflow-x:auto;border-radius:10px;background:var(--color-background-card)}
 .article-text table{width:100%;border-collapse:collapse}
 .article-text :is(td,th){padding:10px 12px;font-size:15px;line-height:1.45;text-align:left;vertical-align:top}
 .article-text tbody tr{border-top:1px solid var(--color-border)}
 
 .article figure{display:grid;gap:8px}
-.article figure img{display:block;width:100%;height:auto;border-radius:8px;background:var(--color-background-muted)}
+.article figure img{display:block;width:100%;height:auto;border-radius:10px;background:var(--color-background-muted)}
 .article figcaption{font-size:14px;line-height:1.5;color:var(--color-text-secondary)}
 
-.article-board{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);border-radius:8px;overflow:hidden;background:var(--color-background-card);color:inherit;text-decoration:none;line-height:1.4}
+.article-board{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);border-radius:10px;overflow:hidden;background:var(--color-background-card);color:inherit;text-decoration:none;line-height:1.4}
 .article-board .cover{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:cover;background:var(--color-background-muted)}
-.article-board .cover-none{display:grid;place-content:center;justify-items:center;gap:8px;font-size:13px;color:var(--color-text-secondary)}
+.article-board .cover-none{display:grid;place-content:center;justify-items:center;gap:8px;font-size:14px;color:var(--color-text-secondary)}
 .article-board .kbd{display:block;width:100px;height:auto}
 .article-board>span:last-child{display:grid;align-content:center;gap:2px;padding:12px 18px}
-.article-board b{font-size:18px}
+.article-board b{font:700 21px/1.25 var(--font-family-heading)}
 .article-board small{font-size:14px;color:var(--color-text-secondary)}
 .article-board>span:last-child>span{padding-top:6px;font-size:15px;font-variant-numeric:tabular-nums}
 .article-board:hover b{text-decoration:underline;text-underline-offset:4px}
 @container(max-width:480px){.article-board{grid-template-columns:116px minmax(0,1fr)}.article-board .kbd{width:80px}.article-board>span:last-child{padding:10px 12px}}
 
 /* Danh sách bài */
-.posts-head{padding-bottom:16px}
-.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
-.post{position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:8px;overflow:hidden;background:var(--color-background-card)}
+.posts{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.post{position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:10px;overflow:hidden;background:var(--color-background-card)}
 .post>div{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px}
 /* "Chưa có ảnh" là nói về phím; bài viết không có ảnh thì chỉ cần hình vẽ. */
 .post .cover-none span{display:none}
-.post h2{font-size:19px;line-height:1.25}
+.post h2{font-size:21px;line-height:1.25}
 .post h2 a{color:inherit;text-decoration:none}
 .post h2 a::after{content:'';position:absolute;inset:0}
 .post:hover h2 a{text-decoration:underline;text-underline-offset:4px}

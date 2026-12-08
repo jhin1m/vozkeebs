@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {changeText, changeTone, type PriceRange, priceChange, rangeText} from './price.ts';
+import {changeText, changeTone, changeVsRetail, type PriceRange, priceChange, rangeText} from './price.ts';
 import seed from '../../seed/boards.json' with {type: 'json'};
 
 test('phần trăm chênh tính từ điểm giữa hai khoảng giá', () => {
@@ -14,11 +14,10 @@ test('thiếu một trong hai mức giá thì không có phần trăm', () => {
   expect(changeText(null)).toBe('–');
 });
 
-test('dấu theo số đã làm tròn', () => {
-  expect(changeText(12.6)).toBe('+13%');
-  expect(changeText(-30.2)).toBe('−30%');
-  expect(changeText(0.4)).toBe('0%');
-  expect(changeText(-0.4)).toBe('0%');
+test('so với retail bằng chữ, theo số đã làm tròn', () => {
+  expect([253.33, 479, 100, 99.5, 99.4, 12.6, 0.4, -0.4, -30.2].map(changeText)).toEqual(
+    ['Gấp 3,5 lần', 'Gấp 5,8 lần', 'Gấp 2 lần', 'Gấp 2 lần', 'Đắt hơn 99%', 'Đắt hơn 13%', 'Bằng retail', 'Bằng retail', 'Rẻ hơn 30%']);
+  expect([253.33, 12.6, 0, -30.2].map(changeVsRetail)).toEqual(['Gấp 3,5 lần retail', 'Đắt hơn retail 13%', 'Bằng retail', 'Rẻ hơn retail 30%']);
 });
 
 test('ngưỡng làm nổi: từ +50% và dưới −5%', () => {

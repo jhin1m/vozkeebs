@@ -1,10 +1,9 @@
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {Link} from '@astryxdesign/core/Link';
 import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
-import {Tab, TabList} from '@astryxdesign/core/TabList';
-import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import type {ReactNode} from 'react';
-import {useLocation} from 'react-router';
+import {Link as PageLink, useLocation} from 'react-router';
+import {NameKeys} from './decor';
 
 /** `section` là phần đầu của những đường dẫn khác cùng thuộc mục này. */
 const NAV = [
@@ -21,16 +20,23 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
   return (
     <InternationalizationProvider locale="vi-VN" messages={{'vi-VN': viVN}}>
       <div className="page">
-        <TopNav label="Chính" heading={<TopNavHeading heading="vozkeebs" headingHref="/" />} endContent={
-          <TabList value={current?.href ?? ''} onChange={() => {}}>{NAV.map(({href, label}) => <Tab key={href} value={href} href={href} label={label} />)}</TabList>} />
+        <header className="site-head">
+          <PageLink className="site-name" to="/">vozkeebs</PageLink>
+          <nav aria-label="Chính">
+            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
+          </nav>
+        </header>
         {children}
         <footer className="site-foot">
-          <p>Giá và thông tin phím lấy từ sheet Endgame, đã xin phép. Giá chỉ để tham khảo.</p>
-          <p>IC / GB và phần lớn ảnh lấy từ <Link href="https://geekhack.org/" isExternalLink newTabLabel="(mở tab mới)" hasUnderline>geekhack</Link>, bản quyền thuộc về người đăng. Tên tác giả và link gốc nằm dưới mỗi ảnh.</p>
-          <p>{contactUrl
-            ? <>Muốn gỡ ảnh của bạn? <Link href={contactUrl} hasUnderline>Nhắn cho vozkeebs</Link> kèm link trang có ảnh.</>
-            : 'Muốn gỡ ảnh của bạn? Địa chỉ liên hệ sẽ có ở đây khi web ra mắt.'}</p>
-          <p>vozkeebs không trực thuộc voz.</p>
+          <NameKeys />
+          <div>
+            <p>Giá và thông tin phím lấy từ sheet Endgame, đã xin phép. Giá chỉ để tham khảo.</p>
+            <p>IC / GB và phần lớn ảnh lấy từ <Link href="https://geekhack.org/" isExternalLink newTabLabel="(mở tab mới)" hasUnderline>geekhack</Link>, bản quyền thuộc về người đăng. Tên tác giả và link gốc nằm dưới mỗi ảnh.</p>
+            <p>{contactUrl
+              ? <>Muốn gỡ ảnh của bạn? <Link href={contactUrl} hasUnderline>Nhắn cho vozkeebs</Link> kèm link trang có ảnh.</>
+              : 'Muốn gỡ ảnh của bạn? Địa chỉ liên hệ sẽ có ở đây khi web ra mắt.'}</p>
+            <p>vozkeebs không trực thuộc voz.</p>
+          </div>
         </footer>
       </div>
     </InternationalizationProvider>

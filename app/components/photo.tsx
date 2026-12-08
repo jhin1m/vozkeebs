@@ -2,18 +2,18 @@ import {Link} from '@astryxdesign/core/Link';
 import {useState} from 'react';
 import {topicUrl} from '../lib/geekhack';
 import {imageUrl} from '../lib/image-url';
-import {type Layout, layoutDrawingUrl} from '../lib/layouts';
+import {type Layout, layoutClass, layoutDrawingUrl} from '../lib/layouts';
 import {onPlainClick} from './plain-click';
 
-/** Ảnh bìa cỡ nhỏ cho danh sách; chưa có ảnh thì vẽ layout. */
-export function Cover({file, alt, layout, isEager = false}: {file: string | null; alt: string; layout: Layout; isEager?: boolean}) {
+/** Ảnh bìa cho danh sách; chưa có ảnh thì vẽ layout. `file` là bản nhỏ, `isLarge` lấy bản lớn của cùng ảnh. */
+export function Cover({file, alt, layout, isEager = false, isLarge = false}: {file: string | null; alt: string; layout: Layout; isEager?: boolean; isLarge?: boolean}) {
   return file
-    ? <img className="cover" src={imageUrl(file)} alt={alt} loading={isEager ? 'eager' : 'lazy'} decoding="async" />
+    ? <img className="cover" src={imageUrl(isLarge ? file.replace(/-sm(\.\w+)$/, '-lg$1') : file)} alt={alt} loading={isEager ? 'eager' : 'lazy'} decoding="async" />
     : <NoPhoto layout={layout} />;
 }
 
 function NoPhoto({layout}: {layout: Layout}) {
-  return <span className="cover cover-none"><img className="kbd" src={layoutDrawingUrl(layout)} alt="" loading="lazy" /><span>Chưa có ảnh</span></span>;
+  return <span className={`cover cover-none ${layoutClass(layout)}`}><img className="kbd" src={layoutDrawingUrl(layout)} alt="" loading="lazy" /><span>Chưa có ảnh</span></span>;
 }
 
 export interface GalleryPhoto { largeFile: string; smallFile: string; width: number; height: number; author: string | null; sourceUrl: string | null }

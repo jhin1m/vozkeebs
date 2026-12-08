@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "node server.ts",
-    "theme": "astryx theme build app/theme.ts --out app/generated/dolch.css",
+    "theme": "astryx theme build app/theme.ts --out app/generated/vozkeebs.css",
     "build": "npm run theme && react-router build",
     "start": "NODE_ENV=production node server.ts",
     "test": "vitest run",
@@ -20,13 +20,14 @@
     "articles:import": "node scripts/import-articles.ts",
     "sheet:diff": "node scripts/sheet-diff.ts",
     "outbox:import": "node scripts/import-outbox.ts",
-    "layouts": "node scripts/draw-layouts.ts",
+    "layouts": "node scripts/draw-layouts.ts && node scripts/draw-decor.ts",
     "export": "NODE_ENV=production node scripts/export.ts",
     "serve:site": "node scripts/serve-site.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",
-    "@fontsource/m-plus-rounded-1c": "5.3.1",
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "@fontsource/saira-semi-condensed": "5.3.1",
     "@react-router/express": "8.5.3",
     "@react-router/node": "8.5.3",
     "@stylexjs/stylex": "0.19.2",
