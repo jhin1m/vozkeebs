@@ -4,3 +4,11 @@ body {
   background: var(--color-background-body);
   color: var(--color-text-primary);
 }
+
+/* Logo */
+.logo, .logo-mark { display: block; flex: none; }
+.logo-red { --logo-top: var(--color-accent); --logo-lip: var(--accent-lip); }
+.logo-yellow { --logo-top: var(--cap-60); --logo-lip: var(--cap-60-lip); }
+.logo-top { fill: var(--logo-top); stroke: var(--logo-top); }
+.logo-lip { fill: var(--logo-lip); stroke: var(--logo-lip); }
+.logo-mark { width: 32px; height: 32px; }

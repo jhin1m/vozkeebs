@@ -41,6 +41,11 @@
   .site-foot .kc-top,.site-foot .kc-leg{transition:transform .12s ease-out}
   .site-foot .kc:hover :is(.kc-top,.kc-leg){transform:translateY(4px)}
 
+  /* Rê vào logo thì hai phím của chữ V lún xuống lần lượt. */
+  .site-name .logo-top{transition:transform .12s ease-out}
+  .site-name:is(:hover,:focus-visible) .logo-top{transform:translateY(5px)}
+  .site-name:is(:hover,:focus-visible) .logo-yellow .logo-top{transition-delay:90ms}
+
   /* Hàng thẻ đầu hiện ngay khi mở trang, các hàng sau theo cuộn trang. Đang gõ tìm thì thẻ đổi ngay, không nhấp nháy theo từng chữ. */
   .tiles:not(.is-searching)>.tile:nth-child(-n+5),.gbs-group:first-of-type article{animation:rise .6s var(--move) backwards}
   .tile:nth-child(2){animation-delay:60ms}.tile:nth-child(3){animation-delay:.12s}

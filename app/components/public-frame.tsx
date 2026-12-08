@@ -4,6 +4,7 @@ import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
 import type {ReactNode} from 'react';
 import {Link as PageLink, useLocation} from 'react-router';
 import {NameKeys} from './decor';
+import {Logo} from './logo';
 
 /** `section` là phần đầu của những đường dẫn khác cùng thuộc mục này. */
 const NAV = [
@@ -21,7 +22,7 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
     <InternationalizationProvider locale="vi-VN" messages={{'vi-VN': viVN}}>
       <div className="page">
         <header className="site-head">
-          <PageLink className="site-name" to="/" viewTransition>vozkeebs</PageLink>
+          <PageLink className="site-name" to="/" viewTransition aria-label="vozkeebs"><Logo /></PageLink>
           <nav aria-label="Chính">
             <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
           </nav>

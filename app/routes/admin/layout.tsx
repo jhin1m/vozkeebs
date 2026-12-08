@@ -10,6 +10,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {isRouteErrorResponse, Outlet, useLocation} from 'react-router';
 import '../../components/admin/admin.css';
+import {LogoMark} from '../../components/logo';
 import {getDb} from '../../db/client';
 import {adminContext, requireAdmin} from '../../lib/access';
 import {readExchangeRate} from '../../lib/exchange-rate';
@@ -50,7 +51,7 @@ export default function AdminLayout({loaderData: {email, pending, hasRate, site}
     return href === '/admin/ty-gia' && !hasRate ? <Text color="secondary">Chưa nhập</Text> : undefined;
   };
   const sideNav = (
-    <SideNav aria-label="Quản trị" header={<SideNavHeading heading="vozkeebs" subheading="Quản trị" headingHref="/admin" />}
+    <SideNav aria-label="Quản trị" header={<SideNavHeading icon={<LogoMark />} heading="vozkeebs" subheading="Quản trị" headingHref="/admin" />}
       footer={(
         <VStack gap={2} padding={2}>
           <Link href="/" target="_blank">Xem trang web</Link>

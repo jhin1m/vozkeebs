@@ -22,6 +22,7 @@
     "sheet:diff": "node scripts/sheet-diff.ts",
     "outbox:import": "node scripts/import-outbox.ts",
     "layouts": "node scripts/draw-layouts.ts && node scripts/draw-decor.ts",
+    "logo": "node scripts/draw-logo.ts",
     "export": "NODE_ENV=production node scripts/export.ts",
     "serve:site": "node scripts/serve-site.ts"
   },

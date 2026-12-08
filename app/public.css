@@ -44,7 +44,7 @@
 .site-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:var(--head);padding-inline:max(var(--gutter),calc((100% - 1240px)/2));background:var(--pcb);color:var(--on-pcb)}
 .site-head a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;white-space:nowrap}
 .page .site-head a:focus-visible{outline-color:var(--on-pcb)}
-.site-name{font:800 28px/1 var(--font-family-heading)}
+.site-name .logo{width:160px}
 .site-head ul{display:flex;gap:clamp(12px,2.4vw,32px)}
 .site-head li a{font-weight:600}
 .site-head li a:hover{text-decoration:underline;text-underline-offset:6px}
@@ -336,6 +336,6 @@
   .timeline{padding:14px}.timeline li{grid-template-columns:112px minmax(0,1fr) 42px;gap:10px}.timeline a,.timeline li>b{font-size:16px}
 }
 /* Đủ chỗ cho tên web và bốn mục trên màn hình 320px. */
-@media(max-width:480px){.page{--head:60px}.site-head{gap:10px;padding-inline:12px}.site-name{font-size:21px}.site-head ul{gap:clamp(8px,3.2vw,14px)}.site-head li a{font-size:14px}}
-@media(max-width:350px){.tops a{grid-template-columns:minmax(0,1fr) auto;padding-left:12px}.tops .cover,.pt tbody .cap{display:none}.pt .pt-num:last-child{width:104px}.pt th button{font-size:13px}.pt .pt-gap{font-size:14px}.site-name{font-size:18px}.site-head li a{font-size:13px}}
+@media(max-width:480px){.page{--head:60px}.site-head{gap:10px;padding-inline:12px}.site-name .logo{width:88px}.site-head ul{gap:clamp(8px,3.2vw,14px)}.site-head li a{font-size:14px}}
+@media(max-width:350px){.tops a{grid-template-columns:minmax(0,1fr) auto;padding-left:12px}.tops .cover,.pt tbody .cap{display:none}.pt .pt-num:last-child{width:104px}.pt th button{font-size:13px}.pt .pt-gap{font-size:14px}.site-name .logo{width:72px}.site-head li a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.page *{transition:none!important}}
