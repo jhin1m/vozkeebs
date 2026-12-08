@@ -10,7 +10,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import type {KeyboardEvent} from 'react';
 import {Form, useNavigation} from 'react-router';
 import type {ActionResult} from '../../lib/admin-action';
-import {FIELDS} from '../../lib/fields';
+import {FIELDS, isWideField} from '../../lib/fields';
 import {adminImageUrl} from '../../lib/image-url';
 import type {ReviewView} from '../../lib/review-view';
 import {timeText} from '../../lib/time-text';
@@ -49,7 +49,7 @@ export function ReviewCard({item, kindLabel, result}: {item: ReviewView; kindLab
           {item.fields.length > 0 && (
             <ul className={item.fields.some(field => field.current !== null) ? 'admin-compare' : 'admin-form-grid'}>
               {item.fields.map(field => (
-                <li key={field.name} className={['lines', 'long', 'flag'].includes(FIELDS[field.name].input) ? 'is-wide' : undefined}>
+                <li key={field.name} className={isWideField(field.name) || FIELDS[field.name].input === 'flag' ? 'is-wide' : undefined}>
                   {field.current !== null && <p className="admin-current"><span>Đang có</span>{field.current}</p>}
                   <section>
                     <AdminField name={field.name} label={field.label} value={field.value} error={errors[field.name]} />

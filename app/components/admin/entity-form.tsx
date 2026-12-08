@@ -7,7 +7,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {Form, useNavigation} from 'react-router';
 import type {ActionResult} from '../../lib/admin-action';
 import type {Editable} from '../../lib/edit';
-import {FIELDS, type FieldName} from '../../lib/fields';
+import {type FieldName, isWideField} from '../../lib/fields';
 import {AdminField} from './admin-field';
 
 export function EntityHeader({type, id, name, back, publicUrl}: {type: Editable; id: number; name: string; back: {href: string; label: string}; publicUrl: string | null}) {
@@ -23,8 +23,17 @@ export function EntityHeader({type, id, name, back, publicUrl}: {type: Editable;
   );
 }
 
-/** Form thông tin chính của phím hoặc IC/GB. Ô dài chiếm cả hàng. */
-export function EntityForm({names, values, result}: {names: readonly FieldName[]; values: Record<string, unknown> & {updatedAt: string}; result: ActionResult | undefined}) {
+interface EntityFormProps { names: readonly FieldName[]; values: Record<string, unknown> & {updatedAt: string}; result: ActionResult | undefined }
+
+/**
+ * Form thông tin chính của phím hoặc IC/GB. Các ô dựng lại khi giá trị đã lưu đổi: thêm giá hay ảnh làm `updatedAt` mới theo,
+ * nên ô còn giữ chữ cũ sẽ ghi đè phần người khác vừa duyệt mà không bị báo xung đột.
+ */
+export function EntityForm(props: EntityFormProps) {
+  return <EntityFields key={JSON.stringify(props.names.map(name => props.values[name]))} {...props} />;
+}
+
+function EntityFields({names, values, result}: EntityFormProps) {
   const navigation = useNavigation();
   const isSaving = navigation.formData?.get('intent') === 'save';
   const errors = result?.intent === 'save' ? result.fields : {};
@@ -36,7 +45,7 @@ export function EntityForm({names, values, result}: {names: readonly FieldName[]
         <Heading level={2}>Thông tin</Heading>
         <ul className="admin-form-grid">
           {names.map(name => (
-            <li key={name} className={['lines', 'long'].includes(FIELDS[name].input) ? 'is-wide' : undefined}>
+            <li key={name} className={isWideField(name) ? 'is-wide' : undefined}>
               <AdminField name={name} value={values[name]} error={errors[name]} />
             </li>
           ))}

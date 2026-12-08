@@ -21,6 +21,8 @@ Kiểm tra: `npm test`, `npm run typecheck`, `npm run build`.
 - Bài viết ghi qua `app/lib/article-edit.ts`. Markdown chỉ đổi thành HTML ở `app/lib/markdown.ts`; trang đọc, xem trước và kiểm tra khi lưu dùng chung hàm đó. `[[slug]]` là thẻ phím, dựng lại ở mỗi lần xuất.
 - Ảnh của bài viết nằm ở `data/article-images`, không phải `data/images`, vì ảnh của bài nháp không được ra ngoài. Ảnh đầu tiên là ảnh bìa, cột `articles.cover_image_id` không dùng tới.
 - `npm run articles:import` nạp `content/*.md` thành bài nháp. Bài đã nạp một lần thì sửa trên web, sửa file không còn tác dụng.
+- `npm run profiles:import` đưa `content/phim/<slug>.md` (giới thiệu, thông số kèm link nguồn, video) vào hàng chờ, không ghi thẳng vào phím. File đã nhận mà đổi nội dung thì thành đề xuất mới. Bài giới thiệu chỉ có chữ, đổi thành HTML bằng `introHtml`.
+- Hộp xem nhanh chỉ lấy `toBoardDetails`; bài giới thiệu, thông số thêm và video chỉ có ở trang riêng của phím.
 - `/gui` là trang động, không thêm vào `public-paths.ts`. Caddy chỉ chuyển vào app những đường dẫn trong `@app` của `Caddyfile`, nên trang động mới phải có ở đó, cả bản `.data`. Link tới nó đi qua `RouterLink` để tải cả trang. `admitSubmission` (Origin, giới hạn, Turnstile) phải chạy trước khi đọc form.
 - File trong `pendingImagesDir` có thể được nhiều đề xuất dùng chung: xoá bằng `removeUnheldFiles`. `clean-up.ts` dọn file không ai giữ sau một ngày.
 - `crawler/` là chương trình Python riêng, chỉ nói chuyện với app qua thư mục outbox. Kiểm tra: `uv run --no-project --python 3.13 --with-requirements crawler/requirements-dev.txt pytest crawler/tests`. Đổi prompt hoặc model thì chạy lại `crawler/compare_dates.py`. Đổi hình dạng `item.json` thì sửa cả `itemSchema` trong `app/lib/import-outbox.ts`.

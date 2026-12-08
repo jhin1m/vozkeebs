@@ -27,7 +27,8 @@ beforeAll(async () => {
   vi.stubEnv('SITE_URL', 'https://vi-du.test');
   db = openMigratedDb(join(root, 'data/vozkeebs.sqlite'));
   const [shown] = db.insert(boards).values([
-    {slug: 'phim-hien', name: 'Phím Hiện', maker: 'Xưởng', layout: '65', retailMin: 300, retailMax: 400, marketMin: 600, marketMax: 800},
+    {slug: 'phim-hien', name: 'Phím Hiện', maker: 'Xưởng', layout: '65', retailMin: 300, retailMax: 400, marketMin: 600, marketMax: 800,
+      intro: 'Đoạn mở đầu.\n\n## Có gì đặc biệt\n\n<script>alert(2)</script> [nguồn](https://nguon.test/phim)', typingAngle: '6.5°', videos: [{id: 'abcdefghijk', title: 'Gõ thử', channel: 'Kênh Phím'}]},
     {slug: 'phim-bi-mat', name: 'Phím Bí Mật', maker: 'Xưởng Bí Mật', layout: '60', retailMin: 1, retailMax: 2, marketMin: 3, marketMax: 4, isHidden: true},
   ]).returning().all();
   const hidden = db.select().from(boards).all().find(b => b.isHidden)!;
@@ -36,6 +37,7 @@ beforeAll(async () => {
   db.insert(projects).values({topicId: 111, kind: 'GB', category: 'keycap', name: 'GMK Đã Duyệt', opensOn: '2026-12-01', closesOn: '2026-12-31'}).run();
   const hiddenProject = db.insert(projects).values({topicId: 999, kind: 'GB', category: 'keycap', name: 'GMK Bí Mật', isHidden: true}).returning().get();
   db.insert(images).values({projectId: hiddenProject.id, ...photo('gb-bi-mat')}).run();
+  db.insert(reviewItems).values({kind: 'profile', subject: 'profile:phim-hien', boardId: shown!.id, proposal: {fields: {intro: 'Giới thiệu bí mật', weight: 'bí mật'}, sources: {}}}).run();
   db.insert(reviewItems).values({kind: 'crawl', subject: 'crawl:998', proposal: {topicId: 998, name: 'GMK Bí Mật', summary: 'bí mật'}}).run();
 
   mkdirSync(join(root, 'client'));
@@ -101,6 +103,20 @@ test('thẻ chia sẻ và sitemap dùng URL đầy đủ', () => {
   expect([...site('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).toEqual(
     ['/', '/bang-gia', '/ic-gb', '/bai-viet', '/phim/phim-hien', '/ic-gb/111', '/bai-viet/bai-da-dang'].map(path => `https://vi-du.test${path}`));
   expect(site('robots.txt')).toContain('Sitemap: https://vi-du.test/sitemap.xml');
+});
+
+test('trang phím có bài giới thiệu, thông số, video; không chạy mã trong bài và không có khối trống', () => {
+  const html = site('phim/phim-hien.html');
+  expect(html).toContain('<h2 id="co-gi-dac-biet">Có gì đặc biệt</h2>');
+  expect(html).toContain('href="https://nguon.test/phim"');
+  expect(html).not.toContain('<script>alert(2)');
+  expect(html).toMatch(/Góc gõ.*6\.5°/s);
+  expect(html).not.toContain('Trọng lượng');
+  expect(html).toContain('href="https://www.youtube.com/watch?v=abcdefghijk"');
+  expect(html).not.toContain('<iframe');
+  // Phím còn lại cùng maker đang ẩn.
+  expect(html).not.toMatch(/cùng tầm giá|cùng maker|Phím 65% khác/);
+  expect(site('api/phim/phim-hien.json')).not.toContain('Đoạn mở đầu');
 });
 
 test('trang 404 tĩnh không chạy script, vì nó hiện ở mọi đường dẫn', () => {

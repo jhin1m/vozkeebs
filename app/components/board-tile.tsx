@@ -16,13 +16,13 @@ function SecondPhoto({file}: {file: string}) {
   return <img className={isLoaded ? 'tile-second is-loaded' : 'tile-second'} src={imageUrl(file)} alt="" onLoad={() => setIsLoaded(true)} />;
 }
 
-/** `isBig` là thẻ lớn, chiếm hai cột và hai hàng. */
-export function BoardTile({board: b, isEager, isBig, onOpen}: {board: BoardSummary; isEager: boolean; isBig: boolean; onOpen: OpenBoard}) {
+/** `isBig` là thẻ lớn, chiếm hai cột và hai hàng. Không có `onOpen` thì bấm là sang trang của phím. */
+export function BoardTile({board: b, isEager = false, isBig = false, onOpen}: {board: BoardSummary; isEager?: boolean; isBig?: boolean; onOpen?: OpenBoard}) {
   const name = shortName(b.name);
   const change = boardChange(b);
   const [isNear, setIsNear] = useState(false);
   return (
-    <a className={`tile ${layoutClass(b.layout)}${isBig ? ' tile-big' : ''}`} href={boardPath(b.slug)} onClick={onPlainClick(source => onOpen(b, source))}
+    <a className={`tile ${layoutClass(b.layout)}${isBig ? ' tile-big' : ''}`} href={boardPath(b.slug)} onClick={onOpen && onPlainClick(source => onOpen(b, source))}
       onPointerEnter={event => { if (event.pointerType === 'mouse') setIsNear(true); }} onFocus={() => setIsNear(true)}>
       <span className="tile-photo">
         <Cover file={b.cover} alt={`${name} của ${b.maker}`} layout={b.layout} isEager={isEager} isLarge={isBig} />

@@ -2,7 +2,7 @@ import MarkdownIt, {type Token} from 'markdown-it';
 import {IMAGE_BASE} from './image-url.ts';
 import {toSlug} from './slug.ts';
 
-// Nơi duy nhất đổi Markdown của bài viết thành HTML, dùng cho trang đọc, xem trước và kiểm tra khi lưu.
+// Nơi duy nhất đổi Markdown của bài viết và bài giới thiệu phím thành HTML, dùng cho trang đọc, xem trước và kiểm tra khi lưu.
 
 export type ArticleBlock =
   | {type: 'html'; html: string}
@@ -106,5 +106,15 @@ export const parseArticle = (body: string): ParsedArticle => {
   flush();
   return {blocks, toc, problems: [...new Set(problems)]};
 };
+
+/** Bài giới thiệu ở trang phím chỉ có chữ: ảnh và phím liên quan đã có chỗ riêng trên trang. */
+export const introHtml = (body: string) => parseArticle(body).blocks.flatMap(b => (b.type === 'html' ? [b.html] : [])).join('');
+export const introProblems = (body: string) => {
+  const {blocks, problems} = parseArticle(body);
+  return [...problems, ...(blocks.some(b => b.type !== 'html') ? ['Bài giới thiệu không dùng được ảnh và [[thẻ phím]].'] : [])];
+};
+/** Các link trang ngoài trong bài, để người duyệt mở từng nguồn. */
+export const linksIn = (body: string) => [...new Set(md.parse(body, {})
+  .flatMap(token => token.children ?? []).filter(t => t.type === 'link_open').map(t => String(t.attrGet('href'))).filter(href => /^https?:/i.test(href)))];
 
 export const boardSlugsIn = ({blocks}: Pick<ParsedArticle, 'blocks'>) => blocks.flatMap(b => (b.type === 'board' ? [b.slug] : []));

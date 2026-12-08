@@ -2,6 +2,7 @@ import {sql} from 'drizzle-orm';
 import {type AnySQLiteColumn, check, index, integer, primaryKey, sqliteTable, text, uniqueIndex} from 'drizzle-orm/sqlite-core';
 import {LAYOUTS} from '../lib/layouts.ts';
 import {PROJECT_CATEGORIES, PROJECT_KINDS, PROJECT_STAGES} from '../lib/project-state.ts';
+import type {BoardVideo} from '../lib/videos.ts';
 
 // Ngày lịch (GB, mốc giá) lưu `YYYY-MM-DD`; thời điểm (createdAt, reviewedAt) lưu ISO 8601 UTC. Tiền là USD, số nguyên.
 
@@ -19,6 +20,15 @@ export const boards = sqliteTable('boards', {
   /** Chữ tự do, vì một phím hay có nhiều đợt: "2019 (R1) / 2021 (R2.1)". */
   shipYears: text('ship_years'),
   notes: text({mode: 'json'}).$type<string[]>().notNull().default([]),
+  /** Bài giới thiệu ngắn, viết bằng Markdown. */
+  intro: text().notNull().default(''),
+  // Thông số là chữ tự do, vì mỗi đợt một khác: "7° (R1), 6.5° (R2)".
+  typingAngle: text('typing_angle'),
+  caseMaterial: text('case_material'),
+  weight: text(),
+  pcb: text(),
+  plate: text(),
+  videos: text({mode: 'json'}).$type<BoardVideo[]>().notNull().default([]),
   isRare: integer('is_rare', {mode: 'boolean'}).notNull().default(false),
   retailMin: integer('retail_min'),
   retailMax: integer('retail_max'),
@@ -110,7 +120,8 @@ export const images = sqliteTable('images', {
   uniqueIndex('images_article_file').on(t.articleId, t.largeFile),
 ]);
 
-export const REVIEW_KINDS = ['crawl', 'photo', 'price', 'sheet'] as const;
+/** `profile`: bài giới thiệu, thông số và video của một phím, nạp từ `content/phim`. */
+export const REVIEW_KINDS = ['crawl', 'photo', 'price', 'sheet', 'profile'] as const;
 /** `superseded`: có đề xuất mới hơn cho cùng mục trước khi ai kịp duyệt. */
 export const REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'superseded'] as const;
 

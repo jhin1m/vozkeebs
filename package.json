@@ -18,6 +18,7 @@
     "restore": "node scripts/restore.ts",
     "seed": "node scripts/seed.ts",
     "articles:import": "node scripts/import-articles.ts",
+    "profiles:import": "node scripts/import-profiles.ts",
     "sheet:diff": "node scripts/sheet-diff.ts",
     "outbox:import": "node scripts/import-outbox.ts",
     "layouts": "node scripts/draw-layouts.ts && node scripts/draw-decor.ts",

@@ -5,10 +5,12 @@ import type {Db} from '../db/client.ts';
 import {boards, pricePoints, projects, reviewItems} from '../db/schema.ts';
 import {type FieldName, fieldOf, inFieldOrder, valueText, type Values} from './fields.ts';
 import {topicUrl} from './geekhack.ts';
+import {linksIn} from './markdown.ts';
 import {pendingImagesDir} from './paths.ts';
 import {rangeText, toRange} from './price.ts';
 import {parseProposal, type PendingPhoto, type ReviewKind} from './proposals.ts';
 import {proposedValues} from './review.ts';
+import {videoUrl} from './videos.ts';
 
 type ReviewRow = typeof reviewItems.$inferSelect;
 interface Fact { label: string; text: string; href?: string }
@@ -87,6 +89,13 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     if (proposal.price) facts.push({label: 'Giá trong bài', text: proposal.price});
     // AI ghép tên với link, nên admin cần thấy link thật sự dẫn tới đâu.
     for (const {name, url} of proposal.vendors) facts.push({label: 'Vendor', ...(url ? {text: `${name} (${new URL(url).host})`, href: url} : {text: name})});
+  }
+  if (parsed.kind === 'profile') {
+    const {sources, fields} = parsed.proposal;
+    const link = (label: string, href: string) => facts.push({label, text: href, href});
+    for (const [name, href] of inFieldOrder(sources)) link(`Nguồn: ${fieldOf(name)!.label}`, String(href));
+    for (const href of linksIn(fields.intro ?? '')) link('Nguồn trong bài', href);
+    for (const video of fields.videos ?? []) facts.push({label: 'Video', text: `${video.title} (${video.channel})`, href: videoUrl(video.id)});
   }
   if (parsed.kind === 'photo') photoMode = 'many';
   if (parsed.kind === 'price' && board) {

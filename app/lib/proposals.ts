@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import type {REVIEW_KINDS} from '../db/schema.ts';
-import {boardSchema, calendarDate, projectSchema, topicNumber, webUrl} from './records.ts';
+import {calendarDate, profileSchema, projectSchema, sheetBoardSchema, topicNumber, webUrl} from './records.ts';
 import {MAX_PHOTOS} from './upload-limits.ts';
 
 // Hình dạng của `review_items.proposal` theo từng loại. Nơi tạo đề xuất và nơi duyệt cùng dùng các schema này.
@@ -14,7 +14,7 @@ export const pendingPhotoSchema = z.strictObject({
 });
 export type PendingPhoto = z.infer<typeof pendingPhotoSchema>;
 
-const sheetBoard = boardSchema.omit({topicId: true, isHidden: true}).extend({slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Chỉ dùng chữ thường không dấu, số và dấu gạch')});
+const sheetBoard = sheetBoardSchema.extend({slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Chỉ dùng chữ thường không dấu, số và dấu gạch')});
 export const sheetProposalSchema = z.discriminatedUnion('change', [
   z.strictObject({change: z.literal('new'), board: sheetBoard}),
   z.strictObject({change: z.literal('update'), slug: z.string(), fields: sheetBoard.omit({slug: true}).partial()}),
@@ -66,10 +66,19 @@ export const priceProposalSchema = z.strictObject({
 });
 export type PriceProposal = z.input<typeof priceProposalSchema>;
 
+/** Bài giới thiệu, thông số và video viết sẵn cho một phím; `review_items.board_id` cho biết phím nào. */
+export const profileProposalSchema = z.strictObject({
+  fields: profileSchema.partial(),
+  /** Trang nói tới từng thông số, để admin đối chiếu. Nguồn của bài giới thiệu nằm ngay trong bài. */
+  sources: z.partialRecord(profileSchema.keyof(), webUrl).default({}),
+});
+export type ProfileProposal = z.input<typeof profileProposalSchema>;
+
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 const tagged = <K extends ReviewKind, T extends z.ZodType>(kind: K, proposal: T) => z.object({kind: z.literal(kind), proposal});
 const anyProposal = z.discriminatedUnion('kind', [
   tagged('sheet', sheetProposalSchema), tagged('crawl', crawlProposalSchema), tagged('photo', photoProposalSchema), tagged('price', priceProposalSchema),
+  tagged('profile', profileProposalSchema),
 ]);
 export type ParsedProposal = z.output<typeof anyProposal>;
 

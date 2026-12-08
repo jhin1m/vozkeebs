@@ -12,7 +12,7 @@ import {copyImage} from './image-store.ts';
 import {imagesDir, pendingImagesDir} from './paths.ts';
 import {vietnamToday} from './project-state.ts';
 import {parseProposal, type ParsedProposal, pendingFiles, type PendingPhoto, sheetProposalSchema} from './proposals.ts';
-import {boardSchema, check, checkPairs, fillRange, pricePointSchema, projectSchema} from './records.ts';
+import {boardSchema, check, checkPairs, fillRange, pricePointSchema, profileSchema, projectSchema} from './records.ts';
 import {UserError} from './user-error.ts';
 
 type ReviewRow = typeof reviewItems.$inferSelect;
@@ -56,6 +56,7 @@ export const proposedValues = (parsed: ParsedProposal): Values => {
   switch (parsed.kind) {
     case 'sheet': return parsed.proposal.change === 'new' ? parsed.proposal.board : parsed.proposal.change === 'update' ? parsed.proposal.fields : {};
     case 'crawl': return parsed.proposal.fields;
+    case 'profile': return parsed.proposal.fields;
     case 'photo': return {author: parsed.proposal.author};
     case 'price': {
       const {marketMin, marketMax, observedOn, evidenceUrl} = parsed.proposal;
@@ -136,6 +137,11 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
       const patch = covers.length ? {...fields, images: appendImages(covers.map(c => ({...c, author})), current.images)} : fields;
       applyPatch(tx, 'project', existing.id, patch, by);
       return {projectId: existing.id};
+    }
+    case 'profile': {
+      const boardId = requireBoard(item);
+      applyPatch(tx, 'board', boardId, check(profileSchema.partial(), values), by);
+      return {boardId};
     }
     case 'photo': {
       const boardId = requireBoard(item);

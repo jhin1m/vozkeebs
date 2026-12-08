@@ -4,16 +4,14 @@ import {Selector} from '@astryxdesign/core/Selector';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {useState} from 'react';
-import {FIELDS, type Field, type FieldName, valueText} from '../../lib/fields';
+import {FIELDS, type Field, type FieldName, inputText, valueText} from '../../lib/fields';
 
 interface Props { name: FieldName; value: unknown; error?: string | undefined; label?: string }
-
-const asText = (value: unknown) => (Array.isArray(value) ? value.join('\n') : value === null || value === undefined ? '' : String(value));
 
 /** Một ô sửa, chọn loại ô theo `FIELDS` và gửi giá trị qua form thường. */
 export function AdminField({name, value, error, label}: Props) {
   const field: Field = FIELDS[name];
-  const [text, setText] = useState(asText(value));
+  const [text, setText] = useState(inputText(name, value));
   const [isOn, setIsOn] = useState(value === true);
   // Ngày gõ dở không thành giá trị; gửi nguyên chữ đó để server báo lỗi thay vì âm thầm giữ ngày cũ.
   const [badDate, setBadDate] = useState<string | null>(null);
@@ -25,8 +23,9 @@ export function AdminField({name, value, error, label}: Props) {
   switch (field.input) {
     case 'flag': return <CheckboxInput label={common.label} htmlName={name} value={isOn} onChange={setIsOn} />;
     case 'choice': return <Selector {...common} htmlName={name} options={field.options!} {...(text ? {value: text} : {})} onChange={setText} placeholder="Chọn" />;
-    case 'long': return <TextArea {...common} htmlName={name} value={text} onChange={setText} rows={4} />;
-    case 'lines': return <TextArea {...common} htmlName={name} value={text} onChange={setText} rows={5} />;
+    case 'long': return <TextArea {...common} htmlName={name} value={text} onChange={setText} rows={field.rows ?? 4} />;
+    case 'lines':
+    case 'videos': return <TextArea {...common} htmlName={name} value={text} onChange={setText} rows={5} />;
     case 'date': return (
       <>
         <DateInput {...common} placeholder="ngày/tháng/năm" weekStartsOn={1} format={date => valueText(name, date)} hasClear={!!field.isOptional}

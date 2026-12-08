@@ -1,7 +1,9 @@
 import {z} from 'zod';
 import {LAYOUTS} from './layouts.ts';
+import {introProblems} from './markdown.ts';
 import {PROJECT_CATEGORIES, PROJECT_KINDS, PROJECT_STAGES, vietnamToday} from './project-state.ts';
 import {UserError} from './user-error.ts';
+import {VIDEO_ID} from './videos.ts';
 
 // Giới hạn của từng trường, dùng cho cả form admin lẫn dữ liệu đề xuất từ bên ngoài.
 
@@ -11,7 +13,27 @@ export const topicNumber = z.int({error: 'Nhập số topic, ví dụ 125465'}).
 export const calendarDate = z.iso.date({error: 'Chọn một ngày có thật'});
 export const webUrl = z.url({protocol: /^https?$/, error: 'Link phải bắt đầu bằng http:// hoặc https://'}).max(500, 'Link quá dài');
 
-export const boardSchema = z.strictObject({
+const videoSchema = z.strictObject({
+  id: z.string().regex(VIDEO_ID, 'Mỗi dòng cần bắt đầu bằng link một video YouTube'),
+  title: z.string().min(1, 'Mỗi dòng cần đủ link, tiêu đề và kênh, cách nhau bằng dấu |').max(150, 'Tiêu đề video tối đa 150 ký tự'),
+  channel: z.string().min(1, 'Mỗi dòng cần đủ link, tiêu đề và kênh, cách nhau bằng dấu |').max(80, 'Tên kênh tối đa 80 ký tự'),
+});
+
+/** Bài giới thiệu, thông số và video: phần sheet không có. */
+export const profileSchema = z.strictObject({
+  typingAngle: text(160).nullable(),
+  caseMaterial: text(160).nullable(),
+  weight: text(160).nullable(),
+  pcb: text(160).nullable(),
+  plate: text(160).nullable(),
+  videos: z.array(videoSchema).max(6, 'Tối đa 6 video').refine(list => new Set(list.map(v => v.id)).size === list.length, 'Có video bị lặp'),
+  intro: z.string().trim().max(6000, 'Tối đa 6.000 ký tự').superRefine((body, context) => {
+    for (const message of introProblems(body)) context.addIssue({code: 'custom', message});
+  }),
+});
+
+/** Các trường có trong sheet. */
+export const sheetBoardSchema = z.strictObject({
   name: text(80),
   maker: text(80),
   layout: z.enum(LAYOUTS, {error: 'Chọn layout'}),
@@ -23,6 +45,11 @@ export const boardSchema = z.strictObject({
   retailMax: money,
   marketMin: money,
   marketMax: money,
+});
+
+export const boardSchema = z.strictObject({
+  ...sheetBoardSchema.shape,
+  ...profileSchema.shape,
   topicId: topicNumber.nullable(),
   isHidden: z.boolean(),
 });

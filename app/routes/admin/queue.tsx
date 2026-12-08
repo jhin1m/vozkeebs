@@ -21,7 +21,7 @@ import {countPending, describeItem, listPending, REVIEW_PAGE_SIZE} from '../../l
 import {UserError} from '../../lib/user-error';
 import type {Route} from './+types/queue';
 
-const KIND_LABEL: Record<ReviewKind, string> = {crawl: 'Geekhack', sheet: 'Sheet', photo: 'Ảnh', price: 'Giá'};
+const KIND_LABEL: Record<ReviewKind, string> = {crawl: 'Geekhack', sheet: 'Sheet', photo: 'Ảnh', price: 'Giá', profile: 'Giới thiệu phím'};
 
 export const loader = async ({request}: Route.LoaderArgs) => {
   const db = getDb();
@@ -66,7 +66,7 @@ export default function Queue({loaderData: {crawler, vndPerUsd, kind, kinds, ite
       <AdminTabs label="Lọc theo loại" current={queueUrl(kind)}
         tabs={[{href: queueUrl(null), label: 'Tất cả'}, ...kinds.map(k => ({href: queueUrl(k.kind), label: `${KIND_LABEL[k.kind]} (${k.count})`}))]} />
       {(!kind || kind === 'price') && <Link href="/admin/ty-gia">{vndPerUsd ? `Tỷ giá: ${vndPerUsd.toLocaleString('vi-VN')} VND cho 1 USD` : 'Nhập tỷ giá để nhận báo giá bằng VND'}</Link>}
-      {!items.length && <EmptyState title="Không có gì chờ duyệt" description="Đề xuất mới từ geekhack, sheet và người gửi sẽ hiện ở đây." />}
+      {!items.length && <EmptyState title="Không có gì chờ duyệt" description="Đề xuất mới từ geekhack, sheet, người gửi và bài giới thiệu viết sẵn sẽ hiện ở đây." />}
       {items.map(item => <ReviewCard key={item.id} item={item} kindLabel={KIND_LABEL[item.kind]} result={actionData} />)}
       {total > pageSize && <Pagination label="Trang" page={page} totalItems={total} pageSize={pageSize} onChange={() => {}} getPageHref={p => queueUrl(kind, p)} />}
     </VStack>

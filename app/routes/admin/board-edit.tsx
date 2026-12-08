@@ -14,13 +14,13 @@ import {adminContext} from '../../lib/access';
 import {readId, runAction} from '../../lib/admin-action';
 import {addPrice, imagesOf} from '../../lib/edit';
 import {editEntity} from '../../lib/entity-action';
-import {type FieldName, readFields, valueText} from '../../lib/fields';
+import {type FieldName, readFields, SPEC_FIELDS, valueText} from '../../lib/fields';
 import {rangeText, toRange} from '../../lib/price';
 import {vietnamToday} from '../../lib/project-state';
 import {MAX_PHOTOS} from '../../lib/upload-limits';
 import type {Route} from './+types/board-edit';
 
-const INFO = ['name', 'maker', 'layout', 'mounting', 'shipYears', 'topicId', 'retailMin', 'retailMax', 'notes', 'isRare', 'isHidden'] as const satisfies FieldName[];
+const INFO = ['name', 'maker', 'layout', 'mounting', 'shipYears', 'topicId', 'retailMin', 'retailMax', 'notes', ...SPEC_FIELDS, 'videos', 'intro', 'isRare', 'isHidden'] as const satisfies FieldName[];
 const PRICE = ['marketMin', 'marketMax', 'observedOn', 'evidenceUrl'] as const satisfies FieldName[];
 const SOURCE_LABEL: Record<(typeof PRICE_SOURCES)[number], string> = {sheet: 'sheet', submission: 'người gửi', admin: 'admin'};
 

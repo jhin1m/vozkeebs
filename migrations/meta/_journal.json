@@ -22,6 +22,13 @@
       "when": 1796666458826,
       "tag": "0002_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796723361709,
+      "tag": "0003_board_profile",
+      "breakpoints": true
     }
   ]
 }

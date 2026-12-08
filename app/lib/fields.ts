@@ -2,14 +2,17 @@ import {LAYOUTS, layoutLabel} from './layouts.ts';
 import {rangeText, toRange} from './price.ts';
 import type {ProjectCategory, ProjectKind, ProjectStage} from './project-state.ts';
 import {timeText} from './time-text.ts';
+import {type BoardVideo, readVideo, videoText} from './videos.ts';
 
 // Mô tả các trường admin sửa được, dùng chung cho form, hàng chờ và nhật ký.
 
 type Option = {value: string; label: string};
 export interface Field {
   label: string;
-  /** `lines`: mỗi dòng một mục. `flag`: ô đánh dấu. */
-  input: 'text' | 'long' | 'lines' | 'integer' | 'date' | 'url' | 'choice' | 'flag';
+  /** `lines`: mỗi dòng một mục. `videos`: mỗi dòng một video. `flag`: ô đánh dấu. */
+  input: 'text' | 'long' | 'lines' | 'videos' | 'integer' | 'date' | 'url' | 'choice' | 'flag';
+  /** Số dòng của ô nhiều dòng, khi cần khác mặc định. */
+  rows?: number;
   isOptional?: boolean;
   options?: Option[];
   description?: string;
@@ -33,6 +36,13 @@ export const FIELDS = {
   retailMax: {label: 'Retail đến (USD)', input: 'integer', isOptional: true},
   marketMin: {label: 'Giá chợ từ (USD)', input: 'integer', isOptional: true},
   marketMax: {label: 'Giá chợ đến (USD)', input: 'integer', isOptional: true},
+  typingAngle: {label: 'Góc gõ', input: 'text', isOptional: true},
+  caseMaterial: {label: 'Chất liệu', input: 'text', isOptional: true},
+  weight: {label: 'Trọng lượng', input: 'text', isOptional: true},
+  pcb: {label: 'PCB', input: 'text', isOptional: true},
+  plate: {label: 'Plate', input: 'text', isOptional: true},
+  videos: {label: 'Video', input: 'videos', isOptional: true, description: 'Mỗi dòng một video: link YouTube | tiêu đề | kênh'},
+  intro: {label: 'Giới thiệu', input: 'long', rows: 16, isOptional: true, description: 'Viết bằng Markdown, tiêu đề mục bắt đầu bằng ##'},
   topicId: {label: 'Số topic geekhack', input: 'integer', isOptional: true},
   isHidden: {label: 'Ẩn khỏi web', input: 'flag'},
   observedOn: {label: 'Ngày thấy giá', input: 'date'},
@@ -51,10 +61,15 @@ export const FIELDS = {
   publishedAt: {label: 'Ngày đăng', input: 'text'},
 } satisfies Record<string, Field>;
 export type FieldName = keyof typeof FIELDS;
+/** Thông số thêm ở trang phím; ô nào trống thì trang không có dòng đó. */
+export const SPEC_FIELDS = ['typingAngle', 'caseMaterial', 'weight', 'pcb', 'plate'] as const satisfies FieldName[];
 export type Values = Record<string, unknown>;
 
 /** Xếp theo thứ tự trong `FIELDS`, để các ô đi cùng nhau luôn nằm cạnh nhau. */
 export const inFieldOrder = (values: Values): [FieldName, unknown][] => (Object.keys(FIELDS) as FieldName[]).filter(name => name in values).map(name => [name, values[name]]);
+
+/** Ô nhiều dòng chiếm cả hàng trong form. */
+export const isWideField = (name: FieldName) => ['lines', 'videos', 'long'].includes(FIELDS[name].input);
 
 export const fieldOf = (name: string): Field | undefined => (FIELDS as Record<string, Field>)[name];
 
@@ -71,7 +86,9 @@ export const readFields = (form: FormData, names: readonly FieldName[]): Values 
     }
     const raw = form.get(name);
     const text = typeof raw === 'string' ? raw.trim() : '';
-    if (input === 'lines') values[name] = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const lines = () => text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (input === 'lines') values[name] = lines();
+    else if (input === 'videos') values[name] = lines().map(readVideo);
     else if (input === 'long') values[name] = text.replace(/\r\n/g, '\n');
     else if (!text) values[name] = null;
     else values[name] = input === 'integer' ? readInteger(text) : text;
@@ -81,11 +98,18 @@ export const readFields = (form: FormData, names: readonly FieldName[]): Values 
 
 const dateText = (date: string) => date.split('-').reverse().join('/');
 
+/** Chữ trong ô sửa; `readFields` đọc ngược lại được. */
+export const inputText = (name: FieldName, value: unknown): string => {
+  if (FIELDS[name].input === 'videos') return ((value ?? []) as BoardVideo[]).map(videoText).join('\n');
+  return Array.isArray(value) ? value.join('\n') : value === null || value === undefined ? '' : String(value);
+};
+
 const EMPTY = 'Để trống';
 export const valueText = (name: string, value: unknown): string => {
   const field = fieldOf(name);
   if (field?.input === 'flag') return value ? 'Có' : 'Không';
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return EMPTY;
+  if (field?.input === 'videos') return inputText('videos', value);
   if (Array.isArray(value)) return value.join('\n');
   if (name === 'publishedAt') return timeText(String(value));
   if (field?.input === 'choice') return field.options?.find(o => o.value === value)?.label ?? String(value);
@@ -127,9 +151,9 @@ export const describeChanges = (before: Values | null, after: Values | null): Ch
       const show = (v: Values) => `${(v.images as unknown[]).length} ảnh`;
       const files = (v: Values | null) => ((v?.images ?? []) as {smallFile: string}[]).map(image => image.smallFile);
       changes.push({label: 'Ảnh', before: text(before, key, show), after: text(after, key, show), photos: {before: files(before), after: files(after)}});
-    } else if (key === 'body' && before?.body && after?.body) {
-      const [was, is] = trimSameLines(String(before.body), String(after.body));
-      changes.push({label: FIELDS.body.label, before: was, after: is});
+    } else if ((key === 'body' || key === 'intro') && before?.[key] && after?.[key]) {
+      const [was, is] = trimSameLines(String(before[key]), String(after[key]));
+      changes.push({label: FIELDS[key].label, before: was, after: is});
     } else if (fieldOf(key)) {
       const show = (v: Values) => valueText(key, v[key]);
       changes.push({label: fieldOf(key)!.label, before: text(before, key, show), after: text(after, key, show)});
