@@ -21,6 +21,16 @@ Xem bản tĩnh như người xem sẽ thấy, ở http://localhost:5291:
 npm run build && npm run export && npm run serve:site
 ```
 
+## Bản đang chạy
+
+https://vozkeebs.net chạy trên `dcn-prod`, không phải NAS. Các bước ở phần dưới vẫn dùng được, chỉ thay `nas` bằng `dcn-prod` và `/opt/docker/vozkeebs` bằng `/opt/vozkeebs`. Những chỗ khác:
+
+- Tunnel là `vozkeebs-prod` trên Cloudflare, container `vozkeebs-tunnel`. Nameserver của domain đặt ở Porkbun.
+- Lịch sao lưu nằm ở `/etc/cron.d/vozkeebs`, nhật ký ở `/var/log/vozkeebs-backup.log`.
+- Crawler chạy cùng app nhờ `COMPOSE_PROFILES=crawler` trong `.env`. Key DeepSeek ở `crawler/.env`, trạng thái và outbox ở `crawler/data`. Bản trên NAS đã dừng, đừng bật lại: hai bên sẽ cùng đọc geekhack và tốn tiền DeepSeek gấp đôi.
+- Đăng nhập `/admin` là application `vozkeebs.net` trong Cloudflare Access, chỉ dùng One-time PIN. `www` được chuyển về `vozkeebs.net` bằng Redirect Rule.
+- `admin@vozkeebs.net` là địa chỉ chuyển tiếp tạo ở Porkbun, dựa vào hai bản ghi MX `fwd1` và `fwd2.porkbun.com` trong DNS của Cloudflare.
+
 ## Deploy lên NAS
 
 Các lệnh Docker dưới đây đã chạy trên máy Mac, gồm cả image cho x86_64. Những bước cần SSH vào NAS, domain hoặc Cloudflare thì chưa thử.
@@ -171,33 +181,28 @@ Gỡ ảnh ở trang sửa trong `/admin`, khoảng 10 giây sau ảnh biến m�
 
 `crawler/` đọc board 70 và 132 của geekhack 3 giờ một lần, nhờ DeepSeek soạn nháp rồi ghi từng mục vào `outbox/`. App nhập outbox vào hàng chờ khi khởi động và sau đó 5 phút một lần; nhập tay bằng `npm run outbox:import`. Không có gì lên web khi chưa được duyệt.
 
-Crawler chạy trong container `vozkeebs-crawler` trên NAS, thư mục `/opt/docker/vozkeebs-crawler`. Trạng thái và outbox nằm trong `data/` của thư mục đó. Xoá `data/state.sqlite` thì crawler đọc lại mọi topic từ đầu.
+Crawler chạy trong container `vozkeebs-crawler` trên `dcn-prod`, thư mục `/opt/vozkeebs/crawler`. Trạng thái và outbox nằm trong `data/` của thư mục đó. Xoá `data/state.sqlite` thì crawler đọc lại mọi topic từ đầu.
 
-| Việc | Lệnh, chạy trên NAS trong thư mục trên |
+| Việc | Lệnh, chạy trên `dcn-prod` trong `/opt/vozkeebs` |
 |---|---|
 | Xem nhật ký | `docker logs --tail 50 vozkeebs-crawler` |
-| Dừng hẳn | `docker compose stop` |
-| Chạy lại | `docker compose up -d` |
+| Dừng hẳn | `docker compose stop crawler` |
+| Chạy lại | `docker compose up -d crawler` |
 | Chạy ngay một lượt | `docker exec vozkeebs-crawler python crawl.py --once` |
 
-Cập nhật mã từ máy dev:
-
-```sh
-rsync -a --exclude tests --exclude __pycache__ --exclude .env --exclude data crawler/ nas:/opt/docker/vozkeebs-crawler/
-ssh nas 'cd /opt/docker/vozkeebs-crawler && docker compose up -d --build'
-```
+Mã của crawler được cập nhật cùng app, xem [Lên bản mới](#lên-bản-mới).
 
 Key DeepSeek nằm trong `.env` cạnh `compose.yaml`, quyền 600, một dòng `DEEPSEEK_API_KEY=...`. Model và số lần gọi tối đa mỗi lượt đặt trong `compose.yaml`.
 
-### Lấy dữ liệu về khi web chưa chạy trên NAS
+### Lấy dữ liệu của crawler về máy dev
 
 ```sh
 ./scripts/pull-outbox.sh
 ```
 
-Lệnh này không xoá gì trên NAS và chạy lại không tạo mục trùng. Crawler tự xoá mục quá 90 ngày, nên mục không được kéo về trước đó sẽ mất.
+Lệnh này không xoá gì trên server và chạy lại không tạo mục trùng. Crawler tự xoá mục quá 90 ngày, nên mục không được kéo về trước đó sẽ mất.
 
-Khi web đã chạy trên NAS thì không cần lệnh này nữa: app ở đó tự đọc outbox qua `HOST_OUTBOX_DIR`.
+Bản trên server không cần lệnh này: app ở đó tự đọc outbox qua `HOST_OUTBOX_DIR`.
 
 ### Khi hàng chờ cảnh báo
 

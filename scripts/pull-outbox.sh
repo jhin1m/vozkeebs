@@ -1,9 +1,9 @@
 #!/bin/sh
-# Kéo mục mới của crawler từ NAS về rồi đưa vào hàng chờ. Không xoá gì trên NAS, chạy lại bao nhiêu lần cũng được.
+# Kéo mục mới của crawler từ server về rồi đưa vào hàng chờ. Không xoá gì trên server, chạy lại bao nhiêu lần cũng được.
 set -eu
 cd "$(dirname "$0")/.."
 
-from=${CRAWLER_OUTBOX:-nas:/opt/docker/vozkeebs-crawler/data/outbox}
+from=${CRAWLER_OUTBOX:-dcn-prod:/opt/vozkeebs/crawler/data/outbox}
 outbox=${OUTBOX_DIR:-${DATA_DIR:-data}/outbox}
 done=${DATA_DIR:-data}/outbox-done
 incoming=$outbox/.incoming
