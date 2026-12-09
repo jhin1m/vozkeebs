@@ -6,7 +6,7 @@ import {createRequestHandler, type ServerBuild} from 'react-router';
 import sharp from 'sharp';
 import {afterAll, afterEach, beforeAll, beforeEach, expect, test, vi} from 'vitest';
 import type {Db} from '../db/client.ts';
-import {auditLog, boards, pricePoints, reviewItems, settings, submissionCounts} from '../db/schema.ts';
+import {auditLog, boards, images, pricePoints, reviewItems, settings, submissionCounts} from '../db/schema.ts';
 import {withSocketAddress} from './client-address.ts';
 import {saveExchangeRate} from './exchange-rate.ts';
 import type {PhotoProposal} from './proposals.ts';
@@ -30,7 +30,7 @@ let close: () => Promise<void>;
 let siteverify: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
 
 beforeAll(async () => {
-  dataDir = mkdtempSync(join(tmpdir(), 'vozkeebs-gui-'));
+  dataDir = mkdtempSync(join(tmpdir(), 'vozkeebs-submit-'));
   pendingDir = join(dataDir, 'pending-images');
   vi.stubEnv('DATA_DIR', dataDir);
   const {openMigratedDb} = await import('../db/migrate.ts');
@@ -48,7 +48,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.stubEnv('DATA_DIR', dataDir);
-  for (const table of [reviewItems, pricePoints, auditLog, settings, submissionCounts, boards]) db.delete(table).run();
+  for (const table of [reviewItems, pricePoints, images, auditLog, settings, submissionCounts, boards]) db.delete(table).run();
   rmSync(pendingDir, {recursive: true, force: true});
   db.insert(boards).values([
     {id: 1, slug: 'a', name: 'Phím A', maker: 'M', layout: '60', marketMin: 500, marketMax: 600},
@@ -68,7 +68,7 @@ const photos = (files: File[], over: Fields = {}): Fields => ({board: 'a', kind:
 const send = async (fields: Fields, {token = 'token', ip = '203.0.113.1', origin = ORIGIN, headers = {}}: {token?: string | null; ip?: string; origin?: string | null; headers?: Record<string, string>} = {}) => {
   const body = new FormData();
   for (const [name, value] of Object.entries(fields)) for (const part of [value].flat()) body.append(name, part);
-  const response = await handler(new Request(`${ORIGIN}/gui${token === null ? '' : `?cf-turnstile-response=${token}`}`, {
+  const response = await handler(new Request(`${ORIGIN}/submit${token === null ? '' : `?cf-turnstile-response=${token}`}`, {
     method: 'POST', body, headers: {...(origin ? {Origin: origin} : {}), ...headers},
   }), withSocketAddress(ip));
   return {status: response.status, html: await response.text()};
@@ -114,7 +114,7 @@ test('siteverify chỉ nhận khoá và token, không nhận IP hay nội dung',
 test('production thiếu key, dùng key thử hoặc thiếu khoá băm thì form đóng, đủ thì mở', async () => {
   const good = {NODE_ENV: 'production', SITE_URL: ORIGIN, TURNSTILE_SITE_KEY: '0x4AAAAAAAthu', TURNSTILE_SECRET_KEY: '0x4AAAAAAAbimat', IP_HASH_KEY: KEY};
   const open = async () => {
-    const page = await (await handler(new Request(`${ORIGIN}/gui`), withSocketAddress('203.0.113.1'))).text();
+    const page = await (await handler(new Request(`${ORIGIN}/submit`), withSocketAddress('203.0.113.1'))).text();
     const {status} = await send(price());
     expect(page.includes('Đang tạm ngừng')).toBe(status !== 200);
     return status;
@@ -200,11 +200,12 @@ test('ảnh có GPS: file lưu lại không còn EXIF, nằm ngoài thư mục c
   expect((await (await handler(new Request(`${ORIGIN}/phim/a`), withSocketAddress(''))).text())).not.toContain(files[0]!.slice(0, 20));
 });
 
-test('ảnh phải có tên, có xác nhận, từ một tới năm tấm', async () => {
+test('credit bỏ trống được; ảnh phải có xác nhận, từ một tới mười tấm', async () => {
   const one = await picture();
   const cases: [Fields, string][] = [
-    [photos([one], {author: ' '}), 'Điền tên'], [photos([one], {author: 'x'.repeat(81)}), 'Tối đa 80'], [photos([one], {allowed: ''}), 'Cần xác nhận'],
-    [photos([]), 'ít nhất một ảnh'], [photos(Array(6).fill(one)), 'Tối đa 5 ảnh'], [photos([one], {board: 'an'}), 'Chọn một phím'], [photos([one], {board: 'khong-co'}), 'Chọn một phím'],
+    [photos([one], {author: 'x'.repeat(81)}), 'Tối đa 80'], [photos([one], {allowed: ''}), 'Cần xác nhận'],
+    [photos([]), 'ít nhất một ảnh'], [photos(Array(11).fill(one)), 'Tối đa 10 ảnh'], [photos([one], {board: 'an'}), 'Chọn một phím'], [photos([one], {board: 'khong-co'}), 'Chọn một phím'],
+    [photos([one], {board: '', newBoard: ' '}), 'Điền tên phím'], [photos([one], {newBoard: 'x'.repeat(81)}), 'Tối đa 80'],
   ];
   for (const [i, [fields, text]] of cases.entries()) {
     const result = await send(fields, {ip: `203.0.113.${i + 10}`});
@@ -212,6 +213,35 @@ test('ảnh phải có tên, có xác nhận, từ một tới năm tấm', asyn
     expect(result.html).toContain(text);
   }
   expect([items(), pending()]).toEqual([[], []]);
+  for (const author of [' ', '']) expect((await send(photos([one], {author}), {ip: '203.0.113.30'})).status).toBe(200);
+  expect(items().map(item => (item.proposal as PhotoProposal).author)).toEqual([null, null]);
+});
+
+test('phím chưa có trên web: ảnh và giá vào hàng chờ theo tên gõ tay, admin điền thông tin phím rồi đăng thì phím được tạo', async () => {
+  expect((await send(photos([await picture()], {board: '', newBoard: ' Bauer Lite ‮ '}))).status).toBe(200);
+  expect((await send(price({board: '', newBoard: 'Bauer Lite', amount: '700'}))).status).toBe(200);
+  const [photoItem, priceItem] = items();
+  expect(photoItem).toMatchObject({boardId: null, proposal: {boardName: 'Bauer Lite', author: 'An'}});
+  expect(priceItem).toMatchObject({boardId: null, flags: ['Phím chưa có giá nào để so'], proposal: {boardName: 'Bauer Lite', marketMin: 700}});
+
+  const view = describeItem(db, photoItem!, pendingDir);
+  expect(view).toMatchObject({title: 'Bauer Lite', isNew: true, purpose: expect.stringContaining('chưa có trên web')});
+  expect(view.fields.map(field => [field.name, field.value])).toEqual([['slug', 'bauer-lite'], ['name', 'Bauer Lite'], ['maker', null], ['layout', null], ['author', 'An']]);
+
+  const dirs = {pending: pendingDir, approved: join(dataDir, 'images')};
+  const board = {slug: 'bauer-lite', name: 'Bauer Lite', maker: 'Mode', layout: '65'};
+  expect(() => approveReview(db, photoItem!.id, AN, {values: {...board, layout: null, author: 'An'}}, dirs)).toThrow();
+  expect(db.select().from(boards).where(eq(boards.slug, 'bauer-lite')).get()).toBeUndefined();
+  const {boardId} = approveReview(db, photoItem!.id, AN, {values: {...board, author: 'An'}}, dirs) as {boardId: number};
+  expect(db.select().from(boards).where(eq(boards.id, boardId)).get()).toMatchObject({...board, isHidden: false});
+  expect(db.select().from(images).where(eq(images.boardId, boardId)).all()).toMatchObject([{author: 'An'}]);
+  expect(db.select().from(reviewItems).where(eq(reviewItems.id, photoItem!.id)).get()).toMatchObject({status: 'approved', boardId});
+
+  // Phím vừa được tạo từ mục trước thì đường dẫn đã có người dùng: admin từ chối, hoặc đổi đường dẫn.
+  expect(() => approveReview(db, priceItem!.id, AN, {values: {...board, marketMin: 700, marketMax: 700}}, dirs)).toThrow('Đã có phím dùng đường dẫn này');
+  const other = approveReview(db, priceItem!.id, AN, {values: {...board, slug: 'bauer-lite-se', marketMin: 700, marketMax: 700}}, dirs) as {boardId: number};
+  expect(db.select().from(boards).where(eq(boards.id, other.boardId)).get()).toMatchObject({slug: 'bauer-lite-se', marketMin: 700, marketMax: 700});
+  expect(db.select().from(pricePoints).all()).toMatchObject([{boardId: other.boardId, marketMin: 700, source: 'submission'}]);
 });
 
 test('hai người gửi cho cùng một phím: không ai thay ai, ảnh chung chỉ xoá khi cả hai bị bỏ qua', async () => {

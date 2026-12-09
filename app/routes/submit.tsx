@@ -4,7 +4,7 @@ import {DateInput} from '@astryxdesign/core/DateInput';
 import {FileInput} from '@astryxdesign/core/FileInput';
 import {FormLayout} from '@astryxdesign/core/FormLayout';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {type SearchableItem, Typeahead} from '@astryxdesign/core/Typeahead';
+import {type SearchableItem, Typeahead, TypeaheadItem} from '@astryxdesign/core/Typeahead';
 import {type FormEvent, useMemo, useRef, useState} from 'react';
 import {data, useFetcher, useSearchParams} from 'react-router';
 import {KeyPicker} from '../components/key-picker';
@@ -19,14 +19,15 @@ import {layoutLabel} from '../lib/layouts';
 import {boardPath, SUBMIT_PATH, TURNSTILE_PARAM} from '../lib/links';
 import {rangeText} from '../lib/price';
 import {vietnamToday} from '../lib/project-state';
-import {searchBoards} from '../lib/search';
+import {fold, searchBoards} from '../lib/search';
+import {shrinkPhoto} from '../lib/shrink-photo';
 import {admitSubmission, receiveSubmission, submissionKeys} from '../lib/submission';
 import {assertRoom, skipForm, withForm} from '../lib/upload';
-import {MAX_IMAGE_BYTES, MAX_PHOTOS} from '../lib/upload-limits';
+import {MAX_IMAGE_BYTES, MAX_PHOTOS, MAX_UPLOAD_BYTES, megabytes} from '../lib/upload-limits';
 import {UserError} from '../lib/user-error';
 import type {Route} from './+types/submit';
 
-export const meta: Route.MetaFunction = () => [{title: 'Gửi ảnh hoặc báo giá | vozkeebs'}, {name: 'robots', content: 'noindex'}];
+export const meta: Route.MetaFunction = () => [{title: 'Đóng góp ảnh hoặc giá | vozkeebs'}, {name: 'robots', content: 'noindex'}];
 export const headers: Route.HeadersFunction = ({loaderHeaders}) => loaderHeaders;
 
 export const loader = () => {
@@ -69,6 +70,10 @@ interface Draft { item: SearchableItem | null; kind: Kind; photos: File[]; autho
 
 const number = new Intl.NumberFormat('vi-VN');
 const toItem = (b: BoardSummary): SearchableItem => ({id: b.slug, label: `${shortName(b.name)}, ${layoutLabel[b.layout]}`});
+/** Dòng cuối của danh sách gợi ý: gửi cho phím chưa có trên web, lấy đúng chữ người gửi gõ làm tên. Đường dẫn phím không bao giờ bắt đầu bằng `+`. */
+const NEW_ID = '+';
+const isNewItem = (item: SearchableItem | null) => item?.id === NEW_ID;
+const toNewItem = (name: string): SearchableItem => ({id: NEW_ID, label: name});
 const isWebLink = (text: string) => /^https?:$/.test(URL.parse(text)?.protocol ?? '');
 /** Nhận cả `12000000`, `12.000.000` và `12,000,000`. */
 const readAmount = (text: string) => {
@@ -79,10 +84,10 @@ const readAmount = (text: string) => {
 
 const findProblems = ({item, kind, photos, author, allowed, amount, date, proof}: Draft, hasBadDate: boolean) => {
   const problems: Record<string, string> = {};
-  if (!item) problems.board = 'Chọn một phím trong danh sách';
+  if (!item) problems.board = 'Chọn một phím trong danh sách, hoặc gõ tên phím mới'; else if (isNewItem(item) && item.label.trim().length > 80) problems.board = 'Tên phím tối đa 80 ký tự';
   if (kind === 'photo') {
     if (!photos.length) problems.photos = 'Chọn ít nhất một ảnh';
-    if (!author.trim()) problems.author = 'Điền tên để ghi nguồn ảnh'; else if (author.trim().length > 80) problems.author = 'Tối đa 80 ký tự';
+    if (author.trim().length > 80) problems.author = 'Tối đa 80 ký tự';
     if (!allowed) problems.allowed = 'Cần xác nhận trước khi gửi';
   } else {
     if (readAmount(amount) === null) problems.amount = amount.trim() ? 'Chỉ ghi số, ví dụ 450 hoặc 12.000.000' : 'Điền số tiền';
@@ -94,7 +99,7 @@ const findProblems = ({item, kind, photos, author, allowed, amount, date, proof}
 
 const toFormData = ({item, kind, photos, author, allowed, amount, currency, date, proof}: Draft) => {
   const form = new FormData();
-  form.set('board', item!.id);
+  if (isNewItem(item)) form.set('newBoard', item!.label.trim()); else form.set('board', item!.id);
   form.set('kind', kind);
   const fields = kind === 'photo' ? {author, ...(allowed ? {allowed: 'on'} : {})} : {amount: String(readAmount(amount)), currency, observedOn: date, evidenceUrl: proof.trim()};
   for (const [name, value] of Object.entries(fields)) form.set(name, value);
@@ -112,7 +117,7 @@ export default function SubmitPage({loaderData: {boards, siteKey, vndPerUsd}}: R
   if (!siteKey) {
     return (
       <main><section className="send">
-        <h1>Đang tạm ngừng nhận ảnh và báo giá</h1>
+        <h1>Đang tạm ngừng nhận đóng góp</h1>
         <p>Các trang khác vẫn xem được như thường. Bạn quay lại sau nhé.</p>
         <div className="send-end"><Button label="Xem tất cả phím" variant="primary" href="/" /></div>
       </section></main>
@@ -133,30 +138,59 @@ function SubmitForm({boards, siteKey, vndPerUsd, initial, onAgain}: {
   const [isEdited, setIsEdited] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [isPreparing, setIsPreparing] = useState(false);
+  /** Ảnh đã thu nhỏ mà cộng lại vẫn quá giới hạn của một lần gửi. */
+  const [isTooHeavy, setIsTooHeavy] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-  const source = useMemo(() => ({
-    search: (query: string) => searchBoards(boards, query).map(toItem),
-    bootstrap: () => boards.slice(0, 10).map(toItem),
-  }), [boards]);
+  const source = useMemo(() => {
+    const names = new Set(boards.flatMap(b => [fold(b.name), fold(shortName(b.name))]));
+    return {
+      search: (query: string) => {
+        const name = query.trim().replace(/\s+/g, ' ');
+        const found = searchBoards(boards, query).map(toItem);
+        return name.length >= 2 && !names.has(fold(name)) ? [...found, toNewItem(name)] : found;
+      },
+      bootstrap: () => boards.slice(0, 10).map(toItem),
+    };
+  }, [boards]);
 
   const {item, kind, photos, author, allowed, amount, currency, date, proof} = draft;
   const board = boards.find(b => b.slug === item?.id);
-  const isBusy = fetcher.state !== 'idle';
+  const isBusy = fetcher.state !== 'idle' || isPreparing;
   const result = isBusy ? undefined : fetcher.data;
-  const change = (patch: Partial<Draft>) => { setDraft(current => ({...current, ...patch})); setIsEdited(true); };
-  const problems: Record<string, string> = {...(isEdited ? {} : result?.fields), ...(hasTried ? findProblems(draft, hasBadDate) : {})};
+  const change = (patch: Partial<Draft>) => { setDraft(current => ({...current, ...patch})); setIsEdited(true); setIsTooHeavy(false); };
+  const problems: Record<string, string> = {
+    ...(isEdited ? {} : result?.fields),
+    ...(hasTried ? findProblems(draft, hasBadDate) : {}),
+    ...(isTooHeavy ? {photos: `Các ảnh cộng lại vẫn quá ${megabytes(MAX_UPLOAD_BYTES)} MB. Bớt vài ảnh rồi gửi phần còn lại ở lần sau nhé.`} : {}),
+  };
   const statusOf = (name: string) => (problems[name] ? {status: {type: 'error' as const, message: problems[name]}} : {});
 
-  const submit = (event: FormEvent) => {
+  const focusProblem = () => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (isBusy) return;
     setHasTried(true);
     if (Object.keys(findProblems(draft, hasBadDate)).length) {
-      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+      focusProblem();
       return;
     }
     if (!token) return;
-    void fetcher.submit(toFormData(draft), {method: 'post', encType: 'multipart/form-data', action: `${SUBMIT_PATH}?${new URLSearchParams({[TURNSTILE_PARAM]: token})}`});
+    let sent = draft;
+    if (kind === 'photo') {
+      setIsPreparing(true);
+      const small: File[] = [];
+      // Từng ảnh một, để điện thoại không phải giữ nhiều ảnh đã giải mã cùng lúc.
+      for (const photo of photos) small.push(await shrinkPhoto(photo));
+      setIsPreparing(false);
+      if (small.reduce((total, photo) => total + photo.size, 0) > MAX_UPLOAD_BYTES) {
+        setIsTooHeavy(true);
+        focusProblem();
+        return;
+      }
+      sent = {...draft, photos: small};
+    }
+    void fetcher.submit(toFormData(sent), {method: 'post', encType: 'multipart/form-data', action: `${SUBMIT_PATH}?${new URLSearchParams({[TURNSTILE_PARAM]: token})}`});
     setIsEdited(false);
     setToken(null);
     setAttempt(n => n + 1);
@@ -165,10 +199,10 @@ function SubmitForm({boards, siteKey, vndPerUsd, initial, onAgain}: {
   if (result?.ok) {
     return (
       <section className="send" role="status">
-        <h1>{kind === 'photo' ? 'Đã nhận ảnh' : 'Đã nhận báo giá'}</h1>
+        <h1>{kind === 'photo' ? 'Đã nhận ảnh, cảm ơn bạn!' : 'Đã nhận giá, cảm ơn bạn!'}</h1>
         <p>{kind === 'photo'
-          ? 'Cảm ơn bạn. Ảnh được duyệt sẽ hiện ở trang của phím. Sau 60 ngày chưa duyệt thì ảnh tự xoá.'
-          : 'Cảm ơn bạn. Giá được duyệt sẽ hiện ở trang của phím.'}</p>
+          ? 'Admin xem qua xong là ảnh lên trang của phím. Ảnh chưa được duyệt sau 60 ngày thì tự xoá.'
+          : 'Admin xem qua xong là giá lên trang của phím.'} Có thêm ảnh hay giá nào khác thì cứ gửi tiếp nhé.</p>
         <div className="send-end">
           <Button label="Gửi thêm" variant="primary" onClick={() => onAgain(draft)} />
           {board && <Button label={`Về trang ${shortName(board.name)}`} href={boardPath(board.slug)} />}
@@ -181,17 +215,19 @@ function SubmitForm({boards, siteKey, vndPerUsd, initial, onAgain}: {
   const amountHint = [board?.market && `Giá chợ đang ghi: ${rangeText(board.market)}.`, usd > 0 && `Bạn đang báo khoảng ${rangeText([usd, usd])}.`].filter(Boolean).join(' ');
   return (
     <section className="send">
-      <h1>Gửi ảnh hoặc báo giá</h1>
-      <p>Không cần tài khoản. Admin xem xong thì ảnh hoặc giá mới hiện lên web.</p>
+      <h1>Đóng góp ảnh hoặc giá</h1>
+      <p>vozkeebs lớn lên nhờ anh em cùng góp: một tấm ảnh phím bạn đang dùng hay mức giá bạn vừa thấy trên chợ đều giúp người sau rất nhiều. Không cần tài khoản, điền vài ô là xong, admin xem qua rồi đăng lên web.</p>
       <noscript><p className="send-error">Form này cần bật JavaScript để chống spam.</p></noscript>
-      <form ref={form} onSubmit={submit} noValidate>
+      <form ref={form} onSubmit={event => void submit(event)} noValidate>
         <FormLayout>
-          <Typeahead label="Phím" placeholder="Gõ tên phím hoặc maker" searchSource={source} value={item} onChange={next => change({item: next})} debounceMs={0} emptySearchText="Không có phím nào khớp" {...statusOf('board')} />
+          <Typeahead label="Phím" placeholder="Gõ tên phím hoặc maker" description="Phím chưa có trên web thì gõ đủ tên rồi chọn dòng Phím mới." searchSource={source} value={item}
+            onChange={next => change({item: next})} debounceMs={0} emptySearchText="Không có phím nào khớp"
+            renderItem={option => (isNewItem(option) ? <TypeaheadItem item={option} description="Phím mới, chưa có trên web" /> : <TypeaheadItem item={option} />)} {...statusOf('board')} />
           <KeyPicker label="Bạn muốn gửi gì" value={kind} onChange={next => { change({kind: next}); setHasTried(false); }} options={[{id: 'photo', label: 'Ảnh'}, {id: 'price', label: 'Giá chợ'}]} />
           {kind === 'photo' ? <>
-            <FileInput label="Ảnh" description={`Tối đa ${MAX_PHOTOS} ảnh JPG, PNG hoặc WebP, mỗi ảnh không quá 15 MB. Vị trí chụp trong ảnh bị xoá ngay khi nhận.`} mode="dropzone" placeholder="Chọn ảnh hoặc kéo vào đây"
+            <FileInput label="Ảnh" description={`Tối đa ${MAX_PHOTOS} ảnh JPG, PNG hoặc WebP, mỗi ảnh dưới ${megabytes(MAX_IMAGE_BYTES)} MB.`} mode="dropzone" placeholder="Chọn ảnh hoặc kéo vào đây"
               isMultiple maxFiles={MAX_PHOTOS} maxSize={MAX_IMAGE_BYTES} accept="image/jpeg,image/png,image/webp" value={photos} onChange={next => change({photos: [next ?? []].flat()})} {...statusOf('photos')} />
-            <TextInput label="Tên ghi nguồn ảnh" description="Tên này hiện cạnh ảnh." value={author} onChange={next => change({author: next})} {...statusOf('author')} />
+            <TextInput label="Credit" isOptional description="Tên hoặc nick hiện cạnh ảnh trên web. Bỏ trống cũng được." value={author} onChange={next => change({author: next})} {...statusOf('author')} />
             <CheckboxInput label="Ảnh do tôi chụp, hoặc người chụp đã đồng ý cho dùng" value={allowed} onChange={next => change({allowed: next})} {...statusOf('allowed')} />
           </> : <>
             <div className="send-amount">
@@ -209,7 +245,8 @@ function SubmitForm({boards, siteKey, vndPerUsd, initial, onAgain}: {
           <Turnstile key={attempt} siteKey={siteKey} onToken={setToken} />
           {result && !result.ok && !isEdited && <p className="send-error" role="alert">{result.message}</p>}
           <div className="send-end">
-            <Button type="submit" variant="primary" size="lg" label="Gửi để duyệt" isLoading={isBusy} />
+            <Button type="submit" variant="primary" size="lg" label="Gửi đóng góp" isLoading={isBusy} />
+            {isPreparing && <p role="status">Đang thu nhỏ ảnh để gửi cho nhanh…</p>}
             {hasTried && !token && !isBusy && !Object.keys(problems).length && <p role="status">Đang kiểm tra chống spam, xong thì bấm gửi lại.</p>}
           </div>
         </FormLayout>

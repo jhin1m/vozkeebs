@@ -98,16 +98,27 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     for (const href of linksIn(fields.intro ?? '')) link('Nguồn trong bài', href);
     for (const video of fields.videos ?? []) facts.push({label: 'Video', text: `${video.title} (${video.channel})`, href: videoUrl(video.id)});
   }
+  const newBoard = (parsed.kind === 'photo' || parsed.kind === 'price') && item.boardId === null ? parsed.proposal.boardName : null;
+  if (newBoard !== null) {
+    isNew = true;
+    title = newBoard;
+  }
   if (parsed.kind === 'photo') {
     photoMode = 'many';
-    purpose = 'Người xem gửi ảnh. Đăng để thêm các ảnh được chọn vào phím này.';
+    purpose = newBoard === null
+      ? 'Người xem gửi ảnh. Đăng để thêm các ảnh được chọn vào phím này.'
+      : 'Người xem gửi ảnh cho một phím chưa có trên web. Điền thông tin phím rồi đăng: web tạo phím mới với các ảnh được chọn.';
   }
-  if (parsed.kind === 'price') purpose = 'Người xem báo giá. Đăng để thêm vào lịch sử giá của phím này.';
-  if (parsed.kind === 'price' && board) {
-    const latest = db.select({observedOn: pricePoints.observedOn}).from(pricePoints).where(eq(pricePoints.boardId, board.id)).orderBy(desc(pricePoints.observedOn)).limit(1).get();
+  if (parsed.kind === 'price') {
+    purpose = newBoard === null
+      ? 'Người xem báo giá. Đăng để thêm vào lịch sử giá của phím này.'
+      : 'Người xem báo giá cho một phím chưa có trên web. Điền thông tin phím rồi đăng: web tạo phím mới với giá này.';
     const {originalAmount, originalCurrency, exchangeRate, evidenceUrl} = parsed.proposal;
-    current = {...board, ...(latest ?? {})};
-    facts.push({label: 'Retail', text: rangeText(toRange(board.retailMin, board.retailMax))});
+    const latest = board && db.select({observedOn: pricePoints.observedOn}).from(pricePoints).where(eq(pricePoints.boardId, board.id)).orderBy(desc(pricePoints.observedOn)).limit(1).get();
+    if (board) {
+      current = {...board, ...(latest ?? {})};
+      facts.push({label: 'Retail', text: rangeText(toRange(board.retailMin, board.retailMax))});
+    }
     if (originalAmount !== null) facts.push({label: 'Người gửi báo', text: `${number.format(originalAmount)} ${originalCurrency ?? ''}`.trim() + (exchangeRate ? `, quy đổi theo tỷ giá ${number.format(exchangeRate)}` : '')});
     if (evidenceUrl) facts.push({label: 'Bằng chứng', text: evidenceUrl, href: evidenceUrl});
     if (latest && latest.observedOn > parsed.proposal.observedOn) facts.push({label: 'Lưu ý', text: 'Cũ hơn giá đang có, nên đăng thì chỉ thêm vào lịch sử giá.'});
@@ -124,7 +135,7 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     },
     fields: inFieldOrder(proposedValues(parsed)).map(([name, value]) => ({
       name, value, evidence: evidence[name] ?? null,
-      label: parsed.kind === 'photo' ? 'Ảnh của ai' : fieldOf(name)!.label,
+      label: parsed.kind === 'photo' && name === 'author' ? 'Credit ảnh' : fieldOf(name)!.label,
       current: isNew || parsed.kind === 'photo' || isEmptyValue(name, current?.[name]) ? null : valueText(name, current?.[name]),
     })),
   };

@@ -15,6 +15,10 @@ export const pendingPhotoSchema = z.strictObject({
 export type PendingPhoto = z.infer<typeof pendingPhotoSchema>;
 
 const sheetBoard = sheetBoardSchema.extend({slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Chỉ dùng chữ thường không dấu, số và dấu gạch')});
+/** Những gì admin điền để tạo phím từ ảnh hoặc giá người xem gửi cho một phím chưa có trên web. Phần còn lại sửa sau ở trang phím. */
+export const newBoardSchema = sheetBoard.pick({slug: true, name: true, maker: true, layout: true});
+/** Tên phím người gửi tự gõ vì không có trong danh sách; khi đó `review_items.board_id` là `null`. */
+const boardName = z.string().trim().min(1).max(80).nullable().default(null);
 export const sheetProposalSchema = z.discriminatedUnion('change', [
   z.strictObject({change: z.literal('new'), board: sheetBoard}),
   z.strictObject({change: z.literal('update'), slug: z.string(), fields: sheetBoard.omit({slug: true}).partial()}),
@@ -46,15 +50,20 @@ export const crawlProposalSchema = z.discriminatedUnion('change', [
 ]);
 export type CrawlProposal = z.input<typeof crawlProposalSchema>;
 
-/** Ảnh người ngoài gửi cho một phím; `review_items.board_id` cho biết phím nào. */
+/** Ảnh người ngoài gửi cho một phím; `review_items.board_id` cho biết phím nào, hoặc `boardName` khi phím chưa có. */
 export const photoProposalSchema = z.strictObject({
   photos: z.array(pendingPhotoSchema).min(1).max(MAX_PHOTOS),
   author: z.string().trim().min(1).max(80).nullable(),
+  boardName,
 });
 export type PhotoProposal = z.input<typeof photoProposalSchema>;
 
-/** Báo giá cho một phím; `review_items.board_id` cho biết phím nào. Giá đã quy ra USD, số gốc giữ lại khi người gửi báo bằng VND. */
+/**
+ * Báo giá cho một phím; `review_items.board_id` cho biết phím nào, hoặc `boardName` khi phím chưa có.
+ * Giá đã quy ra USD, số gốc giữ lại khi người gửi báo bằng VND.
+ */
 export const priceProposalSchema = z.strictObject({
+  boardName,
   marketMin: z.int().min(0),
   marketMax: z.int().min(0),
   observedOn: calendarDate,

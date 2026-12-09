@@ -8,7 +8,7 @@ import {useState} from 'react';
 import {Form, useNavigation, useSubmit} from 'react-router';
 import type {ActionResult} from '../../lib/admin-action';
 import {adminImageUrl} from '../../lib/image-url';
-import {MAX_IMAGE_BYTES, MAX_PHOTOS} from '../../lib/upload-limits';
+import {MAX_IMAGE_BYTES, MAX_PHOTOS, MAX_UPLOAD_BYTES, megabytes} from '../../lib/upload-limits';
 
 interface Photo { largeFile: string; smallFile: string; width: number; height: number; author: string | null }
 
@@ -67,7 +67,7 @@ function PhotoUpload({forArticle}: {forArticle?: ForArticle}) {
   };
   return (
     <VStack gap={3}>
-      <FileInput label="Thêm ảnh" description={`Tối đa ${MAX_PHOTOS} ảnh JPG, PNG hoặc WebP mỗi lần, mỗi ảnh dưới 15 MB.`} placeholder="Chọn ảnh" width="100%"
+      <FileInput label="Thêm ảnh" description={`Tối đa ${MAX_PHOTOS} ảnh JPG, PNG hoặc WebP mỗi lần, mỗi ảnh dưới ${megabytes(MAX_IMAGE_BYTES)} MB, cả lần dưới ${megabytes(MAX_UPLOAD_BYTES)} MB.`} placeholder="Chọn ảnh" width="100%"
         accept="image/jpeg,image/png,image/webp" isMultiple maxFiles={MAX_PHOTOS} maxSize={MAX_IMAGE_BYTES}
         value={files} onChange={next => setFiles(Array.isArray(next) ? next : next ? [next] : [])} />
       <TextInput label="Ảnh của ai" isOptional={!forArticle} value={author} onChange={setAuthor} width="100%" autoComplete="off" {...status('author')} />

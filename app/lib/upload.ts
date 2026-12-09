@@ -1,6 +1,6 @@
 import sharp, {type Metadata} from 'sharp';
 import {storeImage} from './image-store.ts';
-import {MAX_IMAGE_BYTES} from './upload-limits.ts';
+import {MAX_IMAGE_BYTES, MAX_UPLOAD_BYTES, megabytes} from './upload-limits.ts';
 import {UserError} from './user-error.ts';
 
 // Mỗi ảnh chỉ mở một lần nên cache của libvips không giúp gì, mà lại giữ bộ giải mã của nhiều ảnh trước: với JPEG progressive 48 MP là 160 MB mỗi ảnh.
@@ -27,7 +27,7 @@ const broken = () => new UserError('Form gửi lên bị hỏng. Hãy tải lạ
 const tooLong = () => new UserError('Nội dung gửi lên quá dài.', {status: 413});
 
 /**
- * `formData()` có sẵn không giới hạn số ô, độ dài tên file hay ô chữ, nên 75 MB viết khéo làm app tốn hàng GB.
+ * `formData()` có sẵn không giới hạn số ô, độ dài tên file hay ô chữ, nên 95 MB viết khéo làm app tốn hàng GB.
  * Hàm này chỉ cần hiểu đúng dạng trình duyệt gửi.
  */
 const readMultipart = (body: Buffer, boundary: string) => {
@@ -58,6 +58,9 @@ const readMultipart = (body: Buffer, boundary: string) => {
   return form;
 };
 
+/** Số byte tối đa của một form nhận `images` ảnh. */
+const bodyLimit = (images: number) => FORM_BYTES + Math.min(images * MAX_IMAGE_BYTES, MAX_UPLOAD_BYTES);
+
 /** 0 khi người gửi không khai trước. */
 const declaredSize = (request: Request) => Number(request.headers.get('Content-Length')) || 0;
 
@@ -68,8 +71,10 @@ const declaredSize = (request: Request) => Number(request.headers.get('Content-L
 export const readForm = async (request: Request, {images = 0}: Limits = {}, onLarge = () => {}): Promise<SentForm> => {
   const type = request.headers.get('Content-Type') ?? '';
   const boundary = /^multipart\/form-data;\s*boundary="?([^\s";]{1,70})"?$/i.exec(type)?.[1];
-  const limit = FORM_BYTES + (boundary ? images * MAX_IMAGE_BYTES : 0);
-  const tooLarge = () => (boundary && images ? new UserError('Ảnh quá nặng. Mỗi ảnh tối đa 15 MB.', {status: 413}) : tooLong());
+  const limit = bodyLimit(boundary ? images : 0);
+  const tooLarge = () => (boundary && images
+    ? new UserError(`Ảnh quá nặng. Mỗi ảnh tối đa ${megabytes(MAX_IMAGE_BYTES)} MB, cả lần gửi tối đa ${megabytes(MAX_UPLOAD_BYTES)} MB.`, {status: 413})
+    : tooLong());
   const declared = declaredSize(request);
   if (declared > limit) throw tooLarge();
   if (declared > FORM_BYTES) onLarge();
@@ -94,8 +99,8 @@ export const readForm = async (request: Request, {images = 0}: Limits = {}, onLa
 };
 
 /**
- * Mỗi lúc chỉ nhận một form có ảnh, kể cả form của admin: 75 MB nằm trong bộ nhớ từ lúc nhận tới lúc lưu xong,
- * và nhận hai form cùng lúc đã đo được là chạm mức 1 GB của container.
+ * Mỗi lúc chỉ nhận một form có ảnh, kể cả form của admin: tới 95 MB nằm trong bộ nhớ từ lúc nhận tới lúc lưu xong,
+ * và nhận hai form 75 MB cùng lúc đã đo được là chạm mức 1 GB của container.
  */
 let hasPhotoForm = false;
 const assertFree = () => {
@@ -120,7 +125,7 @@ export const withForm = async <T>(request: Request, limits: Limits, work: (form:
 
 /** Bỏ phần nội dung chưa đọc của form bị từ chối sớm. Không ai đọc thì trình duyệt đang gửi dở phải chờ vài giây mới thấy câu báo lỗi. */
 export const skipForm = async (request: Request, {images = 0}: Limits = {}) => {
-  let left = FORM_BYTES + images * MAX_IMAGE_BYTES;
+  let left = bodyLimit(images);
   const reader = request.body?.getReader();
   try {
     for (let part = await reader?.read(); part && !part.done && left > 0; part = await reader!.read()) left -= part.value.byteLength;
@@ -166,7 +171,7 @@ const oneAtATime = <T>(work: () => Promise<T>): Promise<T> => {
 /** Kiểm tra, thu nhỏ và lưu một ảnh người dùng gửi vào `dir`. File gốc không được lưu. */
 export const saveUpload = async ({name, bytes}: Upload, dir: string) => {
   const label = name ? `Ảnh "${name.slice(0, 80)}"` : 'Ảnh';
-  if (bytes.length > MAX_IMAGE_BYTES) throw new UserError(`${label} nặng hơn 15 MB.`, {status: 413});
+  if (bytes.length > MAX_IMAGE_BYTES) throw new UserError(`${label} nặng hơn ${megabytes(MAX_IMAGE_BYTES)} MB.`, {status: 413});
   if (!imageType(bytes)) throw new UserError(`${label} không phải JPG, PNG hoặc WebP.`, {status: 415});
   const {large, small, width, height} = await oneAtATime(() => toWebp(bytes)).catch((error: Error) => {
     console.warn(`Không đọc được ảnh tải lên: ${error.message}`);

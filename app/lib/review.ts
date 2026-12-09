@@ -11,8 +11,9 @@ import {topicUrl} from './geekhack.ts';
 import {copyImage} from './image-store.ts';
 import {imagesDir, pendingImagesDir} from './paths.ts';
 import {vietnamToday} from './project-state.ts';
-import {parseProposal, type ParsedProposal, pendingFiles, type PendingPhoto, sheetProposalSchema} from './proposals.ts';
+import {newBoardSchema, parseProposal, type ParsedProposal, pendingFiles, type PendingPhoto, sheetProposalSchema} from './proposals.ts';
 import {boardSchema, check, checkPairs, fillRange, pricePointSchema, profileSchema, projectSchema} from './records.ts';
+import {fold} from './search.ts';
 import {UserError} from './user-error.ts';
 
 type ReviewRow = typeof reviewItems.$inferSelect;
@@ -51,16 +52,23 @@ export interface Decision {
 export interface ImageDirs { pending: string; approved: string }
 const DIRS: ImageDirs = {pending: pendingImagesDir, approved: imagesDir};
 
+/** Đường dẫn gợi ý cho phím mới, admin sửa được trước khi đăng. */
+const suggestSlug = (name: string) => fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
+
+/** Ô để admin tạo phím, khi người xem gửi cho một phím chưa có trên web. */
+const newBoardValues = (boardName: string | null): Values =>
+  boardName === null ? {} : {slug: suggestSlug(boardName), name: boardName, maker: null, layout: null};
+
 /** Các ô sửa được của một đề xuất, kèm giá trị đề xuất. */
 export const proposedValues = (parsed: ParsedProposal): Values => {
   switch (parsed.kind) {
     case 'sheet': return parsed.proposal.change === 'new' ? parsed.proposal.board : parsed.proposal.change === 'update' ? parsed.proposal.fields : {};
     case 'crawl': return parsed.proposal.fields;
     case 'profile': return parsed.proposal.fields;
-    case 'photo': return {author: parsed.proposal.author};
+    case 'photo': return {...newBoardValues(parsed.proposal.boardName), author: parsed.proposal.author};
     case 'price': {
-      const {marketMin, marketMax, observedOn, evidenceUrl} = parsed.proposal;
-      return {marketMin, marketMax, observedOn, evidenceUrl};
+      const {boardName, marketMin, marketMax, observedOn, evidenceUrl} = parsed.proposal;
+      return {...newBoardValues(boardName), marketMin, marketMax, observedOn, evidenceUrl};
     }
   }
 };
@@ -90,6 +98,12 @@ const requireBoard = (item: ReviewRow) => {
   return item.boardId;
 };
 
+const insertBoard = (tx: Tx, board: typeof boards.$inferInsert) => {
+  const row = tx.insert(boards).values(board).onConflictDoNothing({target: boards.slug}).returning({id: boards.id}).get();
+  if (!row) throw new UserError('Đã có phím dùng đường dẫn này.', {status: 409, fields: {slug: 'Đường dẫn đã có phím khác dùng'}});
+  return row.id;
+};
+
 /** Ghi nội dung được nhận. Trả về phím hoặc IC/GB liên quan. */
 const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, photos: ImageRef[], actor: string): {boardId: number} | {projectId: number} => {
   const by = {actor, action: 'approve'} as const;
@@ -97,19 +111,27 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
   // Mục mới: coi như trước đó đang ẩn, để khôi phục từ nhật ký là gỡ nó khỏi web.
   const created = (entityType: 'board' | 'project', entityId: number, after: Values) =>
     writeAudit(tx, {...by, entityType, entityId, before: {isHidden: true}, after: {...after, isHidden: false}});
+  /** Phím của ảnh hoặc giá người xem gửi. Phím chưa có thì tạo từ các ô admin điền; phần còn lại của `values` thuộc về ảnh hoặc giá. */
+  const sentFor = (boardName: string | null): [number, Values] => {
+    if (item.boardId !== null || boardName === null) return [requireBoard(item), values];
+    const {slug, name, maker, layout, ...rest} = values;
+    const board = check(newBoardSchema, {slug, name, maker, layout});
+    const boardId = insertBoard(tx, board);
+    created('board', boardId, board);
+    return [boardId, rest];
+  };
 
   switch (parsed.kind) {
     case 'sheet': {
       if (parsed.proposal.change === 'new') {
         const {board} = check(sheetProposalSchema.options[0], {change: 'new', board: values});
         checkPairs(board);
-        const row = tx.insert(boards).values(board).onConflictDoNothing({target: boards.slug}).returning({id: boards.id}).get();
-        if (!row) throw new UserError('Đã có phím dùng đường dẫn này.', {status: 409, fields: {slug: 'Đường dẫn đã có phím khác dùng'}});
+        const boardId = insertBoard(tx, board);
         if (board.marketMin !== null && board.marketMax !== null) {
-          tx.insert(pricePoints).values({boardId: row.id, marketMin: board.marketMin, marketMax: board.marketMax, source: 'sheet', observedOn: today}).run();
+          tx.insert(pricePoints).values({boardId, marketMin: board.marketMin, marketMax: board.marketMax, source: 'sheet', observedOn: today}).run();
         }
-        created('board', row.id, board);
-        return {boardId: row.id};
+        created('board', boardId, board);
+        return {boardId};
       }
       const boardId = requireBoard(item);
       const patch = parsed.proposal.change === 'missing' ? {isHidden: true} : check(boardSchema.partial(), values);
@@ -144,15 +166,15 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
       return {boardId};
     }
     case 'photo': {
-      const boardId = requireBoard(item);
       if (!photos.length) throw new UserError('Chọn ít nhất một ảnh, hoặc bấm Từ chối.');
-      const {author} = check(projectSchema.pick({author: true}), values);
+      const [boardId, rest] = sentFor(parsed.proposal.boardName);
+      const {author} = check(projectSchema.pick({author: true}), rest);
       applyPatch(tx, 'board', boardId, {images: appendImages(readEntity(tx, 'board', boardId).images, photos.map(p => ({...p, author})))}, by);
       return {boardId};
     }
     case 'price': {
-      const boardId = requireBoard(item);
-      const {marketMin, marketMax, ...point} = check(pricePointSchema, fillRange(values, 'marketMin', 'marketMax'));
+      const [boardId, rest] = sentFor(parsed.proposal.boardName);
+      const {marketMin, marketMax, ...point} = check(pricePointSchema, fillRange(rest, 'marketMin', 'marketMax'));
       const {originalAmount, originalCurrency, exchangeRate, ...sent} = parsed.proposal;
       // Admin sửa số USD thì số tiền gốc không còn là nguồn của giá này. Số người gửi báo vẫn nằm trong đề xuất.
       const original = marketMin === sent.marketMin && marketMax === sent.marketMax ? {originalAmount, originalCurrency, exchangeRate} : {};

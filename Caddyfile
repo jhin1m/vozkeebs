@@ -41,8 +41,11 @@ http://:8080 {
 		-Server
 	}
 
+	# Đường dẫn cũ của form đóng góp, vẫn còn trong các link đã chia sẻ.
+	redir /gui /submit{?query} permanent
+
 	# Trang cần app. Thêm trang động thì thêm vào đây.
-	@app path /admin /admin.data /admin/* /gui /gui.data
+	@app path /admin /admin.data /admin/* /submit /submit.data
 	handle @app {
 		reverse_proxy app:5290
 	}

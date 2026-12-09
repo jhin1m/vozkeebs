@@ -11,7 +11,7 @@ export default [
     route('bai-viet', 'routes/articles.tsx'),
     route('bai-viet/:slug', 'routes/article.tsx'),
     // Trang động: app trả lời, không xuất ra bản tĩnh.
-    route('gui', 'routes/submit.tsx'),
+    route('submit', 'routes/submit.tsx'),
     route('*', 'routes/not-found.tsx'),
   ]),
   route('api/boards.json', 'routes/api.boards.ts'),

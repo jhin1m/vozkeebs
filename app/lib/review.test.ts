@@ -14,6 +14,7 @@ import {approveReview, enqueueReview, rejectReview} from './review.ts';
 import {describeItem} from './review-view.ts';
 import {restoreEntry} from './restore.ts';
 import {diffSheet, readSheet, type SheetBoard} from './sheet.ts';
+import {MAX_PHOTOS} from './upload-limits.ts';
 import seed from '../../seed/boards.json' with {type: 'json'};
 
 const AN = 'an@example.com';
@@ -231,7 +232,7 @@ test('đề xuất sai schema không nhận được, màn hình vẫn hiện đ
   const broken = [
     add('crawl', {change: 'new', topicId: 'x'}), add('price', {marketMin: 1.5, marketMax: 2, observedOn: '2026-12-08', evidenceUrl: null}),
     add('price', {marketMin: 1, marketMax: 2, observedOn: '2026-02-30', evidenceUrl: null}), add('price', {marketMin: 1, marketMax: 2, observedOn: '2026-12-08', evidenceUrl: 'javascript:alert(1)'}),
-    add('photo', {photos: [{...photo(1), largeFile: '../../vozkeebs.sqlite'}], author: null}), add('crawl', crawlNew({photos: [1, 2, 3, 4, 5, 6].map(photo)})),
+    add('photo', {photos: [{...photo(1), largeFile: '../../vozkeebs.sqlite'}], author: null}), add('crawl', crawlNew({photos: Array(MAX_PHOTOS + 1).fill(photo(1))})),
   ];
   for (const id of broken) {
     expect(() => approveReview(db, id, AN, {}, dirs)).toThrow('bị hỏng');

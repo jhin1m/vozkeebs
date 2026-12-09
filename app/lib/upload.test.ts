@@ -66,8 +66,14 @@ test('ảnh 48 MP của điện thoại vẫn nhận, kể cả JPEG progressive
   }
 }, 30_000);
 
-test('file nặng hơn 15 MB bị từ chối', async () => {
-  await expect(saveUpload(file(Buffer.alloc(15 * 1024 * 1024 + 1)), dir)).rejects.toThrow('nặng hơn 15 MB');
+test('file nặng hơn 30 MB bị từ chối', async () => {
+  await expect(saveUpload(file(Buffer.alloc(30 * 1024 * 1024 + 1)), dir)).rejects.toThrow('nặng hơn 30 MB');
+});
+
+test('cả lần gửi quá 95 MB bị từ chối trước khi đọc, dù từng ảnh chưa quá 30 MB', async () => {
+  const declared = (bytes: number) => new Request('http://localhost/', {method: 'POST', body: 'x', headers: {'Content-Type': 'multipart/form-data; boundary=x', 'Content-Length': String(bytes)}});
+  await expect(readForm(declared(96 * 1024 * 1024), {images: MAX_PHOTOS})).rejects.toMatchObject({status: 413, message: expect.stringContaining('tối đa 95 MB')});
+  await expect(readForm(declared(94 * 1024 * 1024), {images: MAX_PHOTOS})).rejects.toMatchObject({status: 400});
 });
 
 test('đọc form dừng ngay khi vượt giới hạn, kể cả khi không khai Content-Length', async () => {
@@ -104,7 +110,7 @@ test('đọc đúng form thường và form có file; form hỏng báo lỗi 400
   for (const wrong of ['multipart/form-data', 'multipart/form-data; boundary=khac', 'text/plain', 'application/json']) await expect(readForm(post(whole, wrong)), wrong).rejects.toMatchObject({status: 400});
 });
 
-test('75 MB chỉ dành cho ảnh: nhiều ô, ô chữ dài và tên file dài đều bị từ chối', async () => {
+test('phần lớn của form chỉ dành cho ảnh: nhiều ô, ô chữ dài và tên file dài đều bị từ chối', async () => {
   const limits = {images: MAX_PHOTOS};
   const type = 'multipart/form-data; boundary=x';
   const part = (header: string, body = '') => `--x\r\nContent-Disposition: form-data; ${header}\r\n\r\n${body}\r\n`;

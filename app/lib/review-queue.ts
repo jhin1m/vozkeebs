@@ -15,7 +15,7 @@ type ReviewRow = typeof reviewItems.$inferSelect;
 
 /** Các nhóm của hàng chờ, việc gấp trước. */
 export const QUEUE_GROUPS = {
-  people: {title: 'Người xem gửi', hint: 'Ảnh và báo giá gửi từ trang Gửi'},
+  people: {title: 'Người xem gửi', hint: 'Ảnh và báo giá gửi từ trang Đóng góp'},
   open: {title: 'Đang mở hoặc sắp mở', hint: 'Sắp hết hạn xếp trước'},
   update: {title: 'Cập nhật IC / GB đã đăng', hint: 'Bài gốc vừa đổi thông tin'},
   board: {title: 'Thông tin phím', hint: 'Bài giới thiệu, thông số và thay đổi từ bảng giá'},
@@ -76,11 +76,14 @@ const readEntries = (db: Db, items: ReviewRow[], today: string, pendingDir: stri
       };
     }
 
-    const title = (item.boardId !== null && boardNames.get(item.boardId)) || (parsed.kind === 'sheet' && parsed.proposal.change === 'new' ? parsed.proposal.board.name : 'Phím không còn trên web');
+    const newName = parsed.kind === 'sheet' ? (parsed.proposal.change === 'new' ? parsed.proposal.board.name : null) : 'boardName' in parsed.proposal ? parsed.proposal.boardName : null;
+    const title = (item.boardId !== null && boardNames.get(item.boardId)) || (newName ?? 'Phím không còn trên web');
     const photo = pendingPhoto ?? (item.boardId === null ? null : covers.get(item.boardId) ?? null);
+    const isNewBoard = item.boardId === null && newName !== null;
+    const sent = (text: string) => (isNewBoard ? `${text} · Phím mới` : text);
     switch (parsed.kind) {
-      case 'photo': return {isPending, group: 'people', dates: NO_DATES, row: {...base, title, photo, detail: `Gửi ${parsed.proposal.photos.length} ảnh`}};
-      case 'price': return {isPending, group: 'people', dates: NO_DATES, row: {...base, title, photo, detail: `Báo giá ${rangeText([parsed.proposal.marketMin, parsed.proposal.marketMax])}`}};
+      case 'photo': return {isPending, group: 'people', dates: NO_DATES, row: {...base, title, photo, detail: sent(`Gửi ${parsed.proposal.photos.length} ảnh`)}};
+      case 'price': return {isPending, group: 'people', dates: NO_DATES, row: {...base, title, photo, detail: sent(`Báo giá ${rangeText([parsed.proposal.marketMin, parsed.proposal.marketMax])}`)}};
       case 'profile': return {isPending, group: 'board', dates: NO_DATES, row: {...base, title, photo, detail: 'Bài giới thiệu và thông số'}};
       case 'sheet': return {isPending, group: 'board', dates: NO_DATES, row: {...base, title, photo, detail: SHEET_TEXT[parsed.proposal.change]}};
     }

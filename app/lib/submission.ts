@@ -59,10 +59,12 @@ export const admitSubmission = async (db: Db, request: Request, socketAddress: s
 /** Ký tự điều khiển và ký tự đảo chiều chữ làm tên hiện ra khác với tên thật. */
 const visible = (text: string) => text.replace(/[\p{Cc}\p{Bidi_Control}]/gu, ' ');
 
+const shortText = z.string().transform(visible).pipe(z.string().trim().max(80, 'Tối đa 80 ký tự'));
 const photoForm = z.object({
-  author: z.string({error: 'Điền tên để ghi nguồn ảnh'}).transform(visible).pipe(z.string().trim().min(1, 'Điền tên để ghi nguồn ảnh').max(80, 'Tối đa 80 ký tự')),
+  author: shortText.nullable().transform(author => author || null),
   allowed: z.literal('on', {error: 'Cần xác nhận trước khi gửi'}),
 });
+const newBoardName = shortText.pipe(z.string().min(1, 'Điền tên phím'));
 const priceForm = z.object({
   amount: z.string({error: 'Điền số tiền'}).regex(/^[1-9]\d{0,11}$/, 'Điền số tiền, chỉ gồm chữ số').transform(Number),
   currency: z.enum(['USD', 'VND'], {error: 'Chọn USD hoặc VND'}),
@@ -90,22 +92,28 @@ const toUsd = (db: Db, amount: number, currency: 'USD' | 'VND') => {
   return {usd: Math.round(amount / rate.vndPerUsd), original: {originalAmount: amount, originalCurrency: currency, exchangeRate: rate.vndPerUsd}};
 };
 
-/** Mỗi lần gửi là một mục riêng, nên đề xuất của người này không thay đề xuất của người khác cho cùng phím. */
-const enqueue = (db: Db, kind: 'photo' | 'price', board: Board, proposal: PhotoProposal | PriceProposal, flags: string[] = []) =>
-  enqueueReview(db, {kind, boardId: board.id, subject: `${kind}:${board.slug}:${randomBytes(6).toString('hex')}`, proposal, flags});
+/** Phím đã có trên web, hoặc tên người gửi tự gõ cho phím chưa có. */
+type Target = {board: Board; boardName: null} | {board: null; boardName: string};
 
-const receivePrice = (db: Db, board: Board, form: FormData) => {
+/** Mỗi lần gửi là một mục riêng, nên đề xuất của người này không thay đề xuất của người khác cho cùng phím. */
+const enqueue = (db: Db, kind: 'photo' | 'price', {board, boardName}: Target, proposal: PhotoProposal | PriceProposal, flags: string[] = []) =>
+  enqueueReview(db, {
+    kind, boardId: board?.id ?? null, subject: `${kind}:${board?.slug ?? 'new'}:${randomBytes(6).toString('hex')}`, proposal: {...proposal, boardName}, flags,
+  });
+
+const receivePrice = (db: Db, target: Target, form: FormData) => {
   const {amount, currency, observedOn, evidenceUrl} = check(priceForm, {
     amount: form.get('amount'), currency: form.get('currency'), observedOn: form.get('observedOn'), evidenceUrl: form.get('evidenceUrl') || null,
   }, CHECK_FIELDS);
   const {usd, original} = toUsd(db, amount, currency);
   if (usd < 1) throw new UserError(CHECK_FIELDS, {fields: {amount: 'Số tiền quá nhỏ. Ghi đủ số 0, ví dụ 12.000.000'}});
   if (usd > 1_000_000) throw new UserError(CHECK_FIELDS, {fields: {amount: 'Số tiền quá lớn'}});
-  const known = {market: toRange(board.marketMin, board.marketMax), retail: toRange(board.retailMin, board.retailMax)};
-  enqueue(db, 'price', board, {marketMin: usd, marketMax: usd, observedOn, evidenceUrl, ...original}, priceFlags(usd, known));
+  const {board} = target;
+  const known = {market: board && toRange(board.marketMin, board.marketMax), retail: board && toRange(board.retailMin, board.retailMax)};
+  enqueue(db, 'price', target, {marketMin: usd, marketMax: usd, observedOn, evidenceUrl, ...original}, priceFlags(usd, known));
 };
 
-const receivePhotos = async (db: Db, board: Board, form: SentForm, dir: string) => {
+const receivePhotos = async (db: Db, target: Target, form: SentForm, dir: string) => {
   const {author} = check(photoForm, {author: form.get('author'), allowed: form.get('allowed')}, CHECK_FIELDS);
   const files = filesIn(form, 'photos');
   if (!files.length) throw new UserError(CHECK_FIELDS, {fields: {photos: 'Chọn ít nhất một ảnh'}});
@@ -119,7 +127,7 @@ const receivePhotos = async (db: Db, board: Board, form: SentForm, dir: string) 
     }
     // Người khác vừa gửi cùng ảnh và bị bỏ qua thì file chung có thể đã bị xoá. Từ đây tới lúc tạo mục không có await, nên không ai chen vào xoá được.
     if (names().some(file => !existsSync(join(dir, file)))) throw new UserError('Chưa lưu được ảnh. Bạn gửi lại giúp nhé.', {status: 409});
-    enqueue(db, 'photo', board, {photos: [...photos.values()], author});
+    enqueue(db, 'photo', target, {photos: [...photos.values()], author});
   } catch (error) {
     removeUnheldFiles(db, names(), dir);
     if (error instanceof UserError && !Object.keys(error.fields).length) throw new UserError(CHECK_FIELDS, {status: error.status, fields: {photos: error.message}});
@@ -127,13 +135,21 @@ const receivePhotos = async (db: Db, board: Board, form: SentForm, dir: string) 
   }
 };
 
-/** Kiểm tra nội dung form rồi đưa vào hàng chờ. Chỉ gọi sau `admitSubmission`. */
-export const receiveSubmission = async (db: Db, form: SentForm, dir = pendingImagesDir) => {
+/** `board` là đường dẫn của phím chọn trong danh sách; `newBoard` là tên gõ tay khi phím chưa có. */
+const readTarget = (db: Db, form: SentForm): Target => {
+  const name = form.get('newBoard');
+  if (typeof name === 'string') return {board: null, boardName: check(z.object({board: newBoardName}), {board: name}, CHECK_FIELDS).board};
   const slug = form.get('board');
   const board = typeof slug === 'string' && db.select().from(boards).where(and(eq(boards.slug, slug), eq(boards.isHidden, false))).get();
-  if (!board) throw new UserError(CHECK_FIELDS, {fields: {board: 'Chọn một phím trong danh sách'}});
+  if (!board) throw new UserError(CHECK_FIELDS, {fields: {board: 'Chọn một phím trong danh sách, hoặc gõ tên phím mới'}});
+  return {board, boardName: null};
+};
+
+/** Kiểm tra nội dung form rồi đưa vào hàng chờ. Chỉ gọi sau `admitSubmission`. */
+export const receiveSubmission = async (db: Db, form: SentForm, dir = pendingImagesDir) => {
+  const target = readTarget(db, form);
   const kind = form.get('kind');
-  if (kind === 'photo') await receivePhotos(db, board, form, dir);
-  else if (kind === 'price') receivePrice(db, board, form);
+  if (kind === 'photo') await receivePhotos(db, target, form, dir);
+  else if (kind === 'price') receivePrice(db, target, form);
   else throw new UserError('Không rõ bạn muốn gửi ảnh hay báo giá.');
 };

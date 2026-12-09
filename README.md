@@ -1,6 +1,6 @@
 # vozkeebs
 
-Trang công khai là file tĩnh trong `site/`, do app Node xuất ra. App chỉ trả lời `/admin` và `/gui`. Dữ liệu là một file SQLite và các thư mục ảnh trong `data/`.
+Trang công khai là file tĩnh trong `site/`, do app Node xuất ra. App chỉ trả lời `/admin` và `/submit`. Dữ liệu là một file SQLite và các thư mục ảnh trong `data/`.
 
 ## Chạy trên máy nhà
 
@@ -72,7 +72,7 @@ Các lệnh Docker dưới đây đã chạy trên máy Mac, gồm cả image ch
    docker run -d --name vozkeebs-tunnel --restart unless-stopped --network vozkeebs_edge --ip 10.231.77.3 --env-file .env.tunnel cloudflare/cloudflared:latest tunnel --no-autoupdate run
    ```
 
-   Caddy chỉ nhận IP người xem (`CF-Connecting-IP`) từ địa chỉ này. cloudflared chạy ở chỗ khác thì web vẫn mở được, nhưng mọi người dùng chung 10 lần gửi mỗi ngày ở `/gui`.
+   Caddy chỉ nhận IP người xem (`CF-Connecting-IP`) từ địa chỉ này. cloudflared chạy ở chỗ khác thì web vẫn mở được, nhưng mọi người dùng chung 10 lần gửi mỗi ngày ở `/submit`.
 
 6. Đặt lịch [sao lưu](#sao-lưu-và-khôi-phục).
 
@@ -160,9 +160,9 @@ Sửa danh sách email trong policy ở bước 4, không phải khởi động 
 
 ## Form gửi ảnh và báo giá
 
-Form ở `/gui` do app trả lời, không nằm trong bản tĩnh. Trên máy dev không cần đặt gì: app dùng key thử của Turnstile. Muốn nhận giá bằng VND thì nhập tỷ giá ở `/admin/ty-gia`.
+Form ở `/submit` do app trả lời, không nằm trong bản tĩnh. Trên máy dev không cần đặt gì: app dùng key thử của Turnstile. Muốn nhận giá bằng VND thì nhập tỷ giá ở `/admin/ty-gia`.
 
-Production cần các biến dưới đây, cùng `SITE_URL`. Thiếu một biến bắt buộc hoặc dùng key thử thì `/gui` báo tạm ngừng nhận, phần còn lại của web vẫn chạy; lý do có trong log.
+Production cần các biến dưới đây, cùng `SITE_URL`. Thiếu một biến bắt buộc hoặc dùng key thử thì `/submit` báo tạm ngừng nhận, phần còn lại của web vẫn chạy; lý do có trong log.
 
 | Biến | Giá trị |
 |---|---|

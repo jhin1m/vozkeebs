@@ -2,7 +2,7 @@ export const boardPath = (slug: string) => `/phim/${slug}`;
 export const articlePath = (slug: string) => `/bai-viet/${slug}`;
 export const projectPath = (topicId: number) => `/ic-gb/${topicId}`;
 /** Form gửi do app trả lời, không có trong bản tĩnh. `TURNSTILE_PARAM` là nơi đặt token chống spam khi gửi. */
-export const SUBMIT_PATH = '/gui';
+export const SUBMIT_PATH = '/submit';
 export const submitPath = (slug: string) => `${SUBMIT_PATH}?phim=${slug}`;
 export const TURNSTILE_PARAM = 'cf-turnstile-response';
 /** Trang 404 của bản tĩnh, server tĩnh trả nó cho mọi đường dẫn không có file. */
