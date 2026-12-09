@@ -3,15 +3,17 @@ import {Link} from '@astryxdesign/core/Link';
 import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
 import type {ReactNode} from 'react';
 import {Link as PageLink, useLocation} from 'react-router';
+import {SUBMIT_PATH} from '../lib/links';
 import {NameKeys} from './decor';
 import {Logo} from './logo';
 
-/** `section` là phần đầu của những đường dẫn khác cùng thuộc mục này. */
+/** `section` là phần đầu của những đường dẫn khác cùng thuộc mục này. Form đóng góp tải cả trang, như trong `RouterLink`. */
 const NAV = [
   {href: '/', label: 'Phím', section: '/phim/'},
   {href: '/bang-gia', label: 'Bảng giá'},
   {href: '/ic-gb', label: 'IC / GB', section: '/ic-gb/'},
   {href: '/bai-viet', label: 'Bài viết', section: '/bai-viet/'},
+  {href: SUBMIT_PATH, label: 'Đóng góp'},
 ];
 
 /** Khung của mọi trang công khai. `/admin` có khung riêng. */
@@ -24,7 +26,7 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
         <header className="site-head">
           <PageLink className="site-name" to="/" viewTransition aria-label="vozkeebs"><Logo /></PageLink>
           <nav aria-label="Chính">
-            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
+            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} {...(href === SUBMIT_PATH ? {reloadDocument: true} : {viewTransition: true})} aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
           </nav>
         </header>
         {children}

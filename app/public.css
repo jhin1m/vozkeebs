@@ -336,6 +336,7 @@
   .timeline{padding:14px}.timeline li{grid-template-columns:112px minmax(0,1fr) 42px;gap:10px}.timeline a,.timeline li>b{font-size:16px}
 }
 /* Đủ chỗ cho tên web và bốn mục trên màn hình 320px. */
-@media(max-width:480px){.page{--head:60px}.site-head{gap:10px;padding-inline:12px}.site-name .logo{width:88px}.site-head ul{gap:clamp(8px,3.2vw,14px)}.site-head li a{font-size:14px}}
-@media(max-width:350px){.tops a{grid-template-columns:minmax(0,1fr) auto;padding-left:12px}.tops .cover,.pt tbody .cap{display:none}.pt .pt-num:last-child{width:104px}.pt th button{font-size:13px}.pt .pt-gap{font-size:14px}.site-name .logo{width:72px}.site-head li a{font-size:13px}}
+/* Điện thoại không đủ chỗ cho logo và năm mục trên một hàng: menu xuống hàng riêng. `--head` là chiều cao cả hai hàng, để nền mạch của band nối tiếp. */
+@media(max-width:560px){.page{--head:96px}.site-head{flex-wrap:wrap;align-content:center;gap:0 10px;padding-inline:12px}.site-name .logo{width:104px}.site-head nav{flex-basis:100%}.site-head ul{justify-content:space-between;gap:8px}.site-head li a{font-size:14px}}
+@media(max-width:350px){.tops a{grid-template-columns:minmax(0,1fr) auto;padding-left:12px}.tops .cover,.pt tbody .cap{display:none}.pt .pt-num:last-child{width:104px}.pt th button{font-size:13px}.pt .pt-gap{font-size:14px}.site-head li a{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.page *{transition:none!important}}
