@@ -1,5 +1,5 @@
 import {expect, test} from 'vitest';
-import {isSafeLink, parseArticle} from './markdown.ts';
+import {introHtml, isSafeLink, parseArticle, renderIntro} from './markdown.ts';
 
 const htmlOf = (body: string) => parseArticle(body).blocks.map(b => (b.type === 'html' ? b.html : '')).join('');
 
@@ -70,3 +70,30 @@ test('link sai báo rõ để người viết sửa', () => {
   expect(parseArticle('[x](javascript:alert)').problems).toEqual([expect.stringContaining('"javascript:alert" không dùng được')]);
   expect(parseArticle('[x](https://x.test)').problems).toEqual([]);
 });
+
+test('bài giới thiệu: link ngoài thành số nguồn, trùng link thì trùng số, link trong web giữ nguyên', () => {
+  const {lead, parts, toc} = renderIntro('Mở GB [12/2018](https://a.test/1), xem [trang](/phim/x).\n\n## Có gì đặc biệt\n\nVòng [cao su](https://a.test/1) và [plate](https://b.test/p?q=1).');
+  expect(lead).toContain('12/2018<sup class="src"><a href="https://a.test/1" aria-label="Nguồn 1">1</a></sup>');
+  expect(lead).toContain('<a href="/phim/x">trang</a>');
+  expect(parts).toContain('cao su<sup class="src"><a href="https://a.test/1" aria-label="Nguồn 1">1</a></sup>');
+  expect(parts).toContain('aria-label="Nguồn 2"');
+  expect(parts).toContain('<section class="intro-sources"><h2 id="nguon">Nguồn</h2><ol><li><a href="https://a.test/1">a.test</a><span>/1</span></li><li><a href="https://b.test/p?q=1">b.test</a><span>/p?q=1</span></li></ol>');
+  expect(toc).toEqual([{id: 'co-gi-dac-biet', text: 'Có gì đặc biệt'}, {id: 'nguon', text: 'Nguồn (2)'}]);
+});
+
+test('bài giới thiệu: các đợt dạng **nhãn:** thành dòng thời gian, mục "Hợp với ai" thành ô kết luận', () => {
+  const {parts} = renderIntro('## Các đợt khác nhau ra sao\n\n- **R1 (2019):** weight đồng thau.\n- **R2**: nhôm.\n\nGhi chú.\n\n## Hợp với ai\n\nHợp nếu bạn thích.');
+  expect(parts).toContain('<section class="intro-part intro-rounds"><h2 id="cac-dot-khac-nhau-ra-sao"><span class="intro-no" aria-hidden="true">01</span>');
+  expect(parts).toContain('<ol class="rounds"><li><div><h3>R1 (2019)</h3><p>Weight đồng thau.</p></div></li><li><div><h3>R2</h3><p>Nhôm.</p></div></li></ol>');
+  expect(parts).toContain('<p>Ghi chú.</p>');
+  expect(parts).toContain('<section class="intro-part intro-verdict">');
+});
+
+test('bài giới thiệu: danh sách không đúng dạng giữ nguyên, mục "Nguồn" viết tay không trùng id', () => {
+  const {parts} = renderIntro('## Các đợt khác nhau ra sao\n\n- **R1:** a\n- R2 không đậm\n\n## Nguồn\n\n[x](https://a.test)');
+  expect(parts).not.toContain('class="rounds"');
+  expect(parts).toContain('<li><strong>R1:</strong> a</li>');
+  expect(parts).toContain('<h2 id="nguon-2">');
+  expect(introHtml('Chỉ có mở bài.')).toBe('<div class="intro-lead"><p>Chỉ có mở bài.</p>\n</div>');
+});
+

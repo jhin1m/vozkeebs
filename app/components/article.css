@@ -70,3 +70,36 @@
   .article-page .article>:is(header,.article-body){grid-column:1}
   .article-page .article-toc{grid-area:1/2/span 2;position:sticky;top:20px;align-self:start;margin-top:6px}
 }
+
+/* Bài giới thiệu của phím: mở bài chữ lớn, mỗi mục `##` một khối, nguồn là số nhỏ sau chữ và gom xuống cuối. */
+:is(.article-text .intro-lead,.intro-lead.article-text)>p:first-child{font-size:21px;line-height:1.55;font-weight:500;text-wrap:pretty}
+.article-text .intro-lead+.intro-part{margin-top:40px!important}
+.article-text .intro-part+:is(.intro-part,.intro-sources){margin-top:56px!important}
+.article-text .intro-part>h2{display:flex;align-items:baseline;gap:12px}
+.article-text .intro-no{font:500 14px/1 var(--font-family-code);letter-spacing:0;color:var(--color-text-accent)}
+.article-text .intro-body{margin-top:16px;padding:22px 24px;border-radius:16px;background:var(--color-background-card)}
+.article-text .intro-body>*+*{margin-top:14px}
+.article-text .intro-rounds .intro-body{padding:0;background:none}
+.article-text .intro-rounds .intro-body>p{font-size:15px;color:var(--color-text-secondary)}
+.article-text .intro-verdict .intro-body{background:var(--color-text-primary);color:var(--color-background-surface)}
+.article-text .intro-verdict .intro-body *{color:inherit}
+.article-text .src{vertical-align:baseline;font-size:inherit;line-height:0}
+.article-text .src a{display:inline-block;min-width:18px;margin-left:2px;padding:0 4px;border-radius:5px;background:color-mix(in srgb,var(--color-text-primary) 11%,transparent);color:var(--color-text-secondary);font:600 12px/18px var(--font-family-code);text-align:center;text-decoration:none;vertical-align:2px}
+.article-text .src a:hover{background:var(--color-accent);color:var(--color-on-accent)}
+.article-text .intro-verdict .src a{background:color-mix(in srgb,currentColor 20%,transparent);color:inherit}
+/* Các đợt: mỗi đợt một thẻ trên một đường dọc, đợt đầu chấm đỏ. */
+.article-text .rounds{display:grid;gap:12px;padding:0;list-style:none}
+.article-text .rounds>li{position:relative;padding-left:32px}
+.article-text .rounds>li::before{content:'';position:absolute;z-index:1;left:3px;top:21px;width:12px;height:12px;border-radius:50%;background:var(--color-text-primary)}
+.article-text .rounds>li:first-child::before{background:var(--color-accent);box-shadow:0 0 0 4px var(--color-accent-muted)}
+.article-text .rounds>li:not(:last-child)::after{content:'';position:absolute;left:8px;top:27px;bottom:-39px;width:2px;background:var(--color-border)}
+.article-text .rounds>li>div{padding:14px 18px;border-radius:12px;background:var(--color-background-card)}
+.article-text .rounds h3{font-size:18px}
+.article-text .rounds p{padding-top:4px}
+.article-text .intro-sources{padding-top:24px;border-top:1px solid var(--color-border)}
+.article-text .intro-sources h2{font-size:18px}
+.article-text .intro-sources ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 28px;margin-top:12px;padding:0;list-style:none;counter-reset:src}
+.article-text .intro-sources li{display:flex;gap:8px;min-width:0;font-size:14px;line-height:1.45}
+.article-text .intro-sources li::before{counter-increment:src;content:counter(src);min-width:18px;font-family:var(--font-family-code);color:var(--color-text-secondary)}
+.article-text .intro-sources a{flex:none}
+.article-text .intro-sources span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-secondary)}

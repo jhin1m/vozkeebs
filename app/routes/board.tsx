@@ -6,6 +6,7 @@ import '../components/article.css';
 import {BoardInfo} from '../components/board-info';
 import {BoardTile} from '../components/board-tile';
 import {BoardVideos} from '../components/board-videos';
+import {changeClass} from '../components/price-compare';
 import {Gallery} from '../components/photo';
 import {articlesAbout} from '../db/articles';
 import {findBoard, listBoardSummaries} from '../db/boards';
@@ -17,8 +18,8 @@ import {dayMonthYear} from '../lib/date-text';
 import {FIELDS, SPEC_FIELDS} from '../lib/fields';
 import {layoutLabel} from '../lib/layouts';
 import {articlePath, boardPath, submitPath} from '../lib/links';
-import {introHtml} from '../lib/markdown';
-import {changeVsRetail, rangeText} from '../lib/price';
+import {renderIntro} from '../lib/markdown';
+import {changeText, changeVsRetail, rangeText} from '../lib/price';
 import {relatedBoards} from '../lib/related-boards';
 import {drawingForShare, photoForShare, seoTags, siteUrl} from '../lib/seo';
 import type {Route} from './+types/board';
@@ -29,11 +30,17 @@ export const loader = ({params}: Route.LoaderArgs) => {
   const board = findBoard(getDb(), params.slug);
   if (!board) throw data(null, {status: 404});
   const {slug, name, maker, layout, mounting, retail, market, change, images, priceHistory} = board;
+  const firstShip = board.shipYears?.match(/\b(?:19|20)\d{2}\b/)?.[0];
   const prices = [retail && `retail ${rangeText(retail)}`, market && `giá chợ ${rangeText(market)}`, change !== null && changeVsRetail(change).toLowerCase()].filter(Boolean).join(', ');
   return {
     board: toBoardDetails(board),
     specs: SPEC_FIELDS.flatMap(name => (board[name] ? [{label: FIELDS[name].label, text: board[name]}] : [])),
-    intro: introHtml(board.intro),
+    intro: renderIntro(board.intro),
+    facts: [
+      ...(mounting ? [{label: 'Mounting', text: mounting, change: null}] : []),
+      ...(firstShip ? [{label: 'Trả hàng lần đầu', text: firstShip, change: null}] : []),
+      ...(change !== null ? [{label: 'Giá chợ so retail', text: changeText(change), change}] : []),
+    ],
     videos: board.videos,
     related: relatedBoards(slug, listBoardSummaries(getDb())),
     priceHistory: priceHistory.map(p => ({id: p.id, date: p.observedOn, market: rangeText([p.marketMin, p.marketMax]), source: p.source, url: p.evidenceUrl})).reverse(),
@@ -72,7 +79,7 @@ function BoardRow({title, boards}: {title: string; boards: BoardSummary[]}) {
   return <section className="history"><h2>{title}</h2><div className="tiles">{boards.map(b => <BoardTile key={b.slug} board={b} />)}</div></section>;
 }
 
-export default function BoardPage({loaderData: {board, specs, intro, videos, related, priceHistory, articles}}: Route.ComponentProps) {
+export default function BoardPage({loaderData: {board, specs, intro, facts, videos, related, priceHistory, articles}}: Route.ComponentProps) {
   return (
     <main className="wide">
       <p className="back"><Link href="/">Tất cả phím</Link></p>
@@ -80,10 +87,29 @@ export default function BoardPage({loaderData: {board, specs, intro, videos, rel
         <Gallery key={board.slug} photos={board.photos} name={board.name} layout={board.layout} topicId={board.topicId} />
         <div className="board-side"><BoardInfo board={board} heading="h1" specs={specs} /><div><Button label="Gửi ảnh hoặc báo giá" variant="primary" href={submitPath(board.slug)} /></div></div>
       </article>
-      {(intro || videos.length > 0) && (
+      {(intro.lead || intro.parts || videos.length > 0) && (
         <div className="about">
-          {intro && <section className="article-text" aria-label={`Giới thiệu ${board.name}`} dangerouslySetInnerHTML={{__html: intro}} />}
-          {videos.length > 0 && <BoardVideos key={board.slug} videos={videos} />}
+          {(intro.lead || intro.parts) && (
+            <article className="intro" aria-label={`Giới thiệu ${board.name}`}>
+              <p className="intro-label" id="gioi-thieu">Giới thiệu</p>
+              {intro.lead && <div className="article-text intro-lead" dangerouslySetInnerHTML={{__html: intro.lead}} />}
+              {facts.length > 0 && (
+                <dl className="intro-facts">{facts.map(f => <div key={f.label} className={changeClass(f.change)}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
+              )}
+              {intro.parts && <div className="article-text intro-parts" dangerouslySetInnerHTML={{__html: intro.parts}} />}
+            </article>
+          )}
+          {(intro.toc.length > 0 || videos.length > 0) && (
+            <div className="about-side">
+              {intro.toc.length > 0 && (
+                <nav className="intro-toc" aria-label="Trên trang này">
+                  <p>Trên trang này</p>
+                  <ol>{[{id: 'gioi-thieu', text: 'Giới thiệu'}, ...intro.toc].map(t => <li key={t.id}><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+                </nav>
+              )}
+              {videos.length > 0 && <BoardVideos key={board.slug} videos={videos} />}
+            </div>
+          )}
         </div>
       )}
       {priceHistory.length > 1 && <PriceHistory points={priceHistory} />}

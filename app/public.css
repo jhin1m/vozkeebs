@@ -271,9 +271,23 @@
 .page .history h2{font-size:26px;line-height:1.2;padding-bottom:12px}
 
 /* Bài giới thiệu và video của phím: đủ cả hai thì video đứng cột phải, thẳng với cột thông tin ở trên. */
-.about{display:grid;gap:40px clamp(24px,4vw,56px);padding-top:48px}
-.about>.article-text{max-width:65ch;font-weight:400;overflow-wrap:break-word}
+.about{display:grid;gap:40px clamp(24px,4vw,56px);margin-top:56px;padding-top:48px;border-top:1px solid var(--color-border)}
 .about h2{font-size:26px;line-height:1.2}
+.intro{display:grid;gap:24px;max-width:760px;min-width:0;align-content:start}
+.page .intro-label{font-size:13px;font-weight:700;color:var(--color-text-accent)}
+.intro-parts{padding-top:24px}
+/* Vài con số đọc nhanh, lấy từ thông tin của phím chứ không từ bài. */
+.intro-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.intro-facts>div{padding:14px 16px;border-radius:12px;background:var(--color-background-card)}
+.intro-facts dt{font-size:13px;color:var(--color-text-secondary)}
+.intro-facts dd{margin:0;padding-top:4px;font:700 18px/1.35 var(--font-family-heading);letter-spacing:-.01em}
+.intro-facts .gap-up dd{color:var(--price-up)}.intro-facts .gap-down dd{color:var(--price-down)}
+.about-side{display:grid;gap:32px;align-content:start;min-width:0}
+.intro-toc{padding:16px 20px;border-radius:14px;background:var(--color-background-card);line-height:1.4}
+.page .intro-toc>p{font-size:13px;font-weight:700;color:var(--color-text-secondary)}
+.intro-toc ol{display:grid;padding-top:4px;list-style:none}
+.intro-toc a{display:block;padding-block:7px;color:inherit;text-decoration:none}
+.intro-toc a:hover{color:var(--color-text-accent)}
 .videos>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;padding-top:12px}
 .videos :is(a,iframe){position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:var(--color-background-muted)}
 .videos img{display:block;width:100%;height:100%;object-fit:cover}
@@ -284,10 +298,10 @@
 .page .videos p{display:grid;padding-top:8px;line-height:1.4}
 .videos p span{font-size:14px;color:var(--color-text-secondary)}
 /* Đứng cạnh bài thì chỉ video đầu và video đang phát có cỡ lớn, để cột này không dài hơn bài. */
-.article-text+.videos>ul{grid-template-columns:minmax(0,1fr)}
-.article-text+.videos li:not(:first-child,:has(iframe)){display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;align-items:center}
-.article-text+.videos li:not(:first-child,:has(iframe)) p{padding-top:0;font-size:15px}
-.article-text+.videos li:not(:first-child) i{scale:.65}
+.intro+.about-side .videos>ul{grid-template-columns:minmax(0,1fr)}
+.intro+.about-side .videos li:not(:first-child,:has(iframe)){display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;align-items:center}
+.intro+.about-side .videos li:not(:first-child,:has(iframe)) p{padding-top:0;font-size:15px}
+.intro+.about-side .videos li:not(:first-child) i{scale:.65}
 
 /* IC / GB */
 /* Timeline các GB đang mở: tên, quãng đã qua và quãng còn lại, ngày đóng. Vạch đỏ là hôm nay, ở vị trí `--today`. */
@@ -365,7 +379,9 @@
 .page .site-foot :is(a,a *){color:var(--color-text-primary)}
 :is(.site-foot,.credit) :is(a,a *){font-size:inherit}
 
-@media(min-width:900px){.board,.about:has(.article-text):has(.videos){grid-template-columns:minmax(0,1fr) 420px}}
+@media(min-width:900px){.board,.about:has(.intro+.about-side){grid-template-columns:minmax(0,1fr) 420px}}
+/* Trên điện thoại mục lục nằm dưới bài, không còn tác dụng. */
+@media(max-width:899px){.intro-toc{display:none}}
 @media(min-width:701px){.pt .pt-num{width:18%}}
 @media(max-width:1100px){
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}

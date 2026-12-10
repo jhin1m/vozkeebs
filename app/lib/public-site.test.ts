@@ -108,7 +108,7 @@ test('thẻ chia sẻ và sitemap dùng URL đầy đủ', () => {
 
 test('trang phím có bài giới thiệu, thông số, video; không chạy mã trong bài và không có khối trống', () => {
   const html = site('phim/phim-hien.html');
-  expect(html).toContain('<h2 id="co-gi-dac-biet">Có gì đặc biệt</h2>');
+  expect(html).toContain('<h2 id="co-gi-dac-biet"><span class="intro-no" aria-hidden="true">01</span>Có gì đặc biệt</h2>');
   expect(html).toContain('href="https://nguon.test/phim"');
   expect(html).not.toContain('<script>alert(2)');
   expect(html).toMatch(/Góc gõ.*6\.5°/s);
