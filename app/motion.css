@@ -28,6 +28,7 @@
   .progress i{transform-origin:left;animation:grow .8s var(--move) backwards}
   /* Thanh tải chạy nhanh lúc đầu rồi chậm dần, không chạm hết mép để không giống đã xong. */
   .loading-bar{animation:grow 5s cubic-bezier(.08,.8,.2,1) backwards}
+  .thumbs a[aria-busy=true]::after{transform-origin:left;animation:grow 4s cubic-bezier(.08,.8,.2,1) backwards}
 
   /* Thẻ bài viết nhô lên như keycap, lộ mép dưới, và lún xuống khi bấm. */
   .page :is(.post,.article-board){--rise:var(--color-border-emphasized);transition:translate .2s var(--move),box-shadow .2s var(--move)}
@@ -69,8 +70,13 @@
 /* Chuyển trang và mở xem nhanh, bằng View Transitions của trình duyệt. Thanh điều hướng đứng yên, chỉ phần khác nhau mới đổi. */
 .site-head{view-transition-name:head}
 .gallery>.cover{view-transition-name:cover}
-/* Phần tử có tên riêng được vẽ trên mọi thứ, kể cả hộp xem nhanh, nên chuyển cảnh tại chỗ hoặc rời đi từ hộp đó thì bỏ tên. */
-:is([data-scene],:has(.quick-view[open])) .site-head,[data-scene=fade] .gallery>.cover{view-transition-name:none}
+/* Nền của mục đang chọn trượt sang mục mới. Nhóm chuyển cảnh được vẽ theo thứ tự vẽ của trang, mà nền nằm dưới chữ (z-index:-1),
+   nên chữ cũng phải có tên riêng: nếu chỉ nền có tên, nó được vẽ đè lên chữ và chữ biến mất trong lúc chuyển. */
+.site-head li a[aria-current]::after{view-transition-name:nav-mark}
+.nav-label{view-transition-name:var(--nav)}
+/* Phần tử có tên riêng được vẽ trên mọi thứ, kể cả hộp xem nhanh, nên chuyển cảnh tại chỗ hoặc rời đi từ hộp đó thì bỏ tên.
+   Cả thanh điều hướng đứng yên trong ảnh chụp của trang, không chớp lúc đổi ảnh. */
+:is([data-scene],:has(.quick-view[open])) :is(.site-head,.nav-label),:is([data-scene],:has(.quick-view[open])) .site-head li a::after,[data-scene=fade] .gallery>.cover{view-transition-name:none}
 ::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 ::view-transition-group(cover){animation-duration:.45s}

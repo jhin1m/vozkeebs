@@ -1,7 +1,7 @@
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {Link} from '@astryxdesign/core/Link';
 import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
-import {type ReactNode, useEffect, useState} from 'react';
+import {type CSSProperties, type ReactNode, useEffect, useState} from 'react';
 import {Link as PageLink, useLocation, useNavigation} from 'react-router';
 import {SUBMIT_PATH} from '../lib/links';
 import {Logo} from './logo';
@@ -41,7 +41,8 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
         <header className="site-head">
           <PageLink className="site-name" to="/" viewTransition prefetch="intent" aria-label="vozkeebs"><Logo /></PageLink>
           <nav aria-label="Chính">
-            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition prefetch="intent" aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
+            {/* Chữ có tên chuyển cảnh riêng (app/motion.css) để được vẽ trên nền đánh dấu mục đang chọn khi nền đó trượt sang mục khác. */}
+            <ul>{NAV.map(({href, label}, i) => <li key={href}><PageLink to={href} viewTransition prefetch="intent" aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}><span className="nav-label" style={{'--nav': `nav-${i}`} as CSSProperties}>{label}</span></PageLink></li>)}</ul>
           </nav>
           <SchemeSwitch />
           <PageLink className="site-give" to={SUBMIT_PATH} reloadDocument aria-current={pathname === SUBMIT_PATH ? 'page' : undefined}>Đóng góp</PageLink>
