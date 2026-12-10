@@ -380,6 +380,15 @@
 :is(.site-foot,.credit) :is(a,a *){font-size:inherit}
 
 @media(min-width:900px){.board,.about:has(.intro+.about-side){grid-template-columns:minmax(0,1fr) 420px}}
+/* Có bài giới thiệu thì bài nằm ngay dưới ảnh, không đợi hết cột thông tin bên phải; mục lục và video xuống dưới cột đó. */
+@media(min-width:900px){
+  .board-page:has(.intro){display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto 1fr;column-gap:clamp(24px,4vw,56px)}
+  .board-page:has(.intro)>:is(.board,.about){display:contents}
+  .board-page:has(.intro) .gallery{grid-area:1/1}
+  .board-page:has(.intro) .board-side{grid-area:1/2/3/3}
+  .board-page:has(.intro) .intro{grid-area:2/1/4/2;margin-top:40px;padding-top:40px;border-top:1px solid var(--color-border)}
+  .board-page:has(.intro) .about-side{grid-area:3/2;margin-top:40px;padding-top:40px;border-top:1px solid var(--color-border)}
+}
 /* Trên điện thoại mục lục nằm dưới bài, không còn tác dụng. */
 @media(max-width:899px){.intro-toc{display:none}}
 @media(min-width:701px){.pt .pt-num{width:18%}}

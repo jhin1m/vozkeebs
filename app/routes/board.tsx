@@ -83,35 +83,37 @@ export default function BoardPage({loaderData: {board, specs, intro, facts, vide
   return (
     <main className="wide">
       <p className="back"><Link href="/">Tất cả phím</Link></p>
-      <article className="board">
-        <Gallery key={board.slug} photos={board.photos} name={board.name} layout={board.layout} topicId={board.topicId} />
-        <div className="board-side"><BoardInfo board={board} heading="h1" specs={specs} /><div><Button label="Gửi ảnh hoặc báo giá" variant="primary" href={submitPath(board.slug)} /></div></div>
-      </article>
-      {(intro.lead || intro.parts || videos.length > 0) && (
-        <div className="about">
-          {(intro.lead || intro.parts) && (
-            <article className="intro" aria-label={`Giới thiệu ${board.name}`}>
-              <p className="intro-label" id="gioi-thieu">Giới thiệu</p>
-              {intro.lead && <div className="article-text intro-lead" dangerouslySetInnerHTML={{__html: intro.lead}} />}
-              {facts.length > 0 && (
-                <dl className="intro-facts">{facts.map(f => <div key={f.label} className={changeClass(f.change)}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
-              )}
-              {intro.parts && <div className="article-text intro-parts" dangerouslySetInnerHTML={{__html: intro.parts}} />}
-            </article>
-          )}
-          {(intro.toc.length > 0 || videos.length > 0) && (
-            <div className="about-side">
-              {intro.toc.length > 0 && (
-                <nav className="intro-toc" aria-label="Trên trang này">
-                  <p>Trên trang này</p>
-                  <ol>{[{id: 'gioi-thieu', text: 'Giới thiệu'}, ...intro.toc].map(t => <li key={t.id}><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
-                </nav>
-              )}
-              {videos.length > 0 && <BoardVideos key={board.slug} videos={videos} />}
-            </div>
-          )}
-        </div>
-      )}
+      <div className="board-page">
+        <article className="board">
+          <Gallery key={board.slug} photos={board.photos} name={board.name} layout={board.layout} topicId={board.topicId} />
+          <div className="board-side"><BoardInfo board={board} heading="h1" specs={specs} /><div><Button label="Gửi ảnh hoặc báo giá" variant="primary" href={submitPath(board.slug)} /></div></div>
+        </article>
+        {(intro.lead || intro.parts || videos.length > 0) && (
+          <div className="about">
+            {(intro.lead || intro.parts) && (
+              <article className="intro" aria-label={`Giới thiệu ${board.name}`}>
+                <p className="intro-label" id="gioi-thieu">Giới thiệu</p>
+                {intro.lead && <div className="article-text intro-lead" dangerouslySetInnerHTML={{__html: intro.lead}} />}
+                {facts.length > 0 && (
+                  <dl className="intro-facts">{facts.map(f => <div key={f.label} className={changeClass(f.change)}><dt>{f.label}</dt><dd>{f.text}</dd></div>)}</dl>
+                )}
+                {intro.parts && <div className="article-text intro-parts" dangerouslySetInnerHTML={{__html: intro.parts}} />}
+              </article>
+            )}
+            {(intro.toc.length > 0 || videos.length > 0) && (
+              <div className="about-side">
+                {intro.toc.length > 0 && (
+                  <nav className="intro-toc" aria-label="Trên trang này">
+                    <p>Trên trang này</p>
+                    <ol>{[{id: 'gioi-thieu', text: 'Giới thiệu'}, ...intro.toc].map(t => <li key={t.id}><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+                  </nav>
+                )}
+                {videos.length > 0 && <BoardVideos key={board.slug} videos={videos} />}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       {priceHistory.length > 1 && <PriceHistory points={priceHistory} />}
       {articles.length > 0 && (
         <section className="history">
