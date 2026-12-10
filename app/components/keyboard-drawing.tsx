@@ -1,48 +1,51 @@
-import {type CSSProperties, useEffect, useRef, useState} from 'react';
-import {HALF_TRANSFORM, type Key, keyRects, KEYS, keyTone, UNIT, viewBox} from '../lib/keyboard-keys';
-import type {Layout} from '../lib/layouts';
-import type {KeyPress} from './signals';
+import type {CSSProperties} from 'react';
+import {HALF_TURN, type Key, KEY_BOX, KEYS} from '../lib/keyboard-keys';
+import {type Layout, layoutClass} from '../lib/layouts';
 
-const MAX_RIPPLES = 6;
-const isKey = (k: Key, label: string) => k.label.toLowerCase() === label;
-/** Hàng của phím trên hình; phím không có trên layout này thì coi như ở hàng giữa. */
-export const rowOf = (layout: Layout, label: string) => Math.round(KEYS[layout].find(k => isKey(k, label))?.y ?? 2);
+/** Số đoạn của dây xoắn. Dây chạy lên quá mép trên của khung chứa, phần thừa bị cắt đi. */
+const COILS = 48;
+const ACCENT_KEYS = new Set(['Enter', 'Ent', '↑', '←', '↓', '→']);
 
-/** Phím ráp vào theo làn sóng chéo từ góc trên trái; tổng thời gian trễ dưới nửa giây ở mọi layout. */
-const delayOf = (k: Key) => ({'--delay': `${Math.round((k.x + k.y * 2) * 13)}ms`}) as CSSProperties;
+/** Esc đỏ, Enter và phím mũi tên mang màu layout, mod màu than, alpha màu kem. */
+const toneOf = (k: Key) => (k.label === 'Esc' ? 'is-esc' : ACCENT_KEYS.has(k.label) ? 'is-accent' : k.isModifier ? 'is-mod' : '');
+const legendOf = (k: Key) => (k.label === 'Space' ? '' : k.label);
 
-/** Vòng sáng lan ra từ phím vừa bấm. */
-function Ripples({layout, press}: {layout: Layout; press: KeyPress | null}) {
-  const [list, setList] = useState<{id: number; at: Key}[]>([]);
-  // Đổi layout thì hình được dựng lại, lần bấm trước đó không tính nữa.
-  const old = useRef(press);
-  useEffect(() => {
-    const at = press && press !== old.current && KEYS[layout].find(k => isKey(k, press.key));
-    if (at) setList(before => [...before, {id: (before.at(-1)?.id ?? 0) + 1, at}].slice(-MAX_RIPPLES));
-  }, [press]);
-  return list.map(({id, at}) => (
-    <g key={id} transform={at.half && HALF_TRANSFORM[at.half]}><circle className="ripple" cx={(at.x + at.w / 2) * UNIT} cy={(at.y + at.h / 2) * UNIT} r={UNIT * 5} /></g>));
+/** Một phím trên plate. Vị trí và cỡ tính theo 1u trong CSS; phím ráp vào theo làn sóng chéo từ góc trên trái. */
+function Keycap({k, box, typed, pressed, onKey}: {k: Key; box: readonly number[]; typed: string; pressed: string | null; onKey: (label: string) => void}) {
+  const label = k.label.toLowerCase();
+  const isTyped = label.length === 1 && typed.includes(label);
+  const style = {'--x': k.x - box[0]!, '--y': k.y - box[1]!, '--w': k.w, '--h': k.h, '--delay': `${Math.round((k.x + k.y * 2) * 13)}ms`} as CSSProperties;
+  return (
+    <span className="kb-key" style={style} onClick={() => onKey(k.label)}>
+      <span className={['kb-cap', toneOf(k), isTyped && 'is-on', pressed === label && 'is-down'].filter(Boolean).join(' ')}>{legendOf(k)}</span>
+    </span>
+  );
 }
 
-/** Bàn phím bấm được ở đầu trang Phím, truyền `key` theo layout để ráp lại khi đổi. Chỗ khác dùng file SVG có sẵn cho HTML nhẹ. */
-export function KeyboardDrawing({layout, isDown, press, onKey}: {layout: Layout; isDown: boolean; press: KeyPress | null; onKey: (label: string) => void}) {
-  const draw = (k: Key, i: number) => {
-    const {base, top} = keyRects(k);
-    return (
-      <g key={i} className={`kc kc-${keyTone(k)}${isDown && press && isKey(k, press.key) ? ' kc-down' : ''}`} style={delayOf(k)} onClick={() => onKey(k.label)}>
-        <rect className="kc-base" {...base} rx={4} />
-        <rect className="kc-top" {...top} rx={4} />
-        {k.label.length === 1 && <text className="kc-leg" x={k.x * UNIT + 10} y={k.y * UNIT + 22} fontSize={18}>{k.label}</text>}
-      </g>
-    );
-  };
+/**
+ * Bàn phím custom ở đầu trang Phím: vỏ nhôm nghiêng, plate tối, keycap kiểu GMK, huy hiệu đồng ghi layout, đèn và dây xoắn cùng màu layout.
+ * Phím đã gõ trong ô tìm thì sáng lên, phím vừa bấm thì lún xuống. Chỉ để nhìn và bấm bằng chuột: ô tìm ngay dưới là chỗ gõ thật.
+ * Truyền `key` theo layout để các phím ráp lại khi đổi.
+ */
+export function KeyboardDrawing({layout, typed, pressed, onKey}: {layout: Layout; typed: string; pressed: string | null; onKey: (label: string) => void}) {
+  const box = KEY_BOX[layout];
   const keys = KEYS[layout];
+  const draw = (list: Key[]) => list.map((k, i) => <Keycap key={i} k={k} box={box} typed={typed.toLowerCase()} pressed={pressed} onKey={onKey} />);
   return (
-    <svg className="kbd" viewBox={viewBox(layout)} aria-hidden="true">
-      {keys.filter(k => !k.half).map(draw)}
-      {(['left', 'right'] as const).map(half => keys.some(k => k.half === half)
-        && <g key={half} transform={HALF_TRANSFORM[half]}>{keys.filter(k => k.half === half).map(draw)}</g>)}
-      <Ripples layout={layout} press={press} />
-    </svg>
+    <div className={`kb ${layoutClass(layout)}`} style={{'--wu': box[2], '--hu': box[3]} as CSSProperties} aria-hidden="true">
+      <span className="kb-cable">{Array.from({length: COILS}, (_, i) => <i key={i} className="kb-coil" />)}<i className="kb-sleeve" /><i className="kb-plug" /><i className="kb-sleeve" /><i /><i className="kb-tip" /></span>
+      <div className="kb-case">
+        <span className="kb-badge"><span className="kb-led" /><span className="kb-plate">VK·{layout.toUpperCase()}</span></span>
+        <div className="kb-keys">
+          {draw(keys.filter(k => !k.half))}
+          {(['left', 'right'] as const).map(half => {
+            const part = keys.filter(k => k.half === half);
+            if (!part.length) return null;
+            const turn = HALF_TURN[half];
+            return <div key={half} className="kb-half" style={{'--ox': turn.x - box[0]!, '--oy': turn.y - box[1]!, '--shift': turn.shift, '--turn': `${turn.deg}deg`} as CSSProperties}>{draw(part)}</div>;
+          })}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -37,3 +37,20 @@ export const sortByPrice = (boards: BoardSummary[], {key, isDescending}: PriceSo
     : (a: BoardSummary, b: BoardSummary) => sortValue[key](a) - sortValue[key](b);
   return boards.toSorted((a, b) => (isDescending ? compare(b, a) : compare(a, b)));
 };
+
+/** Cận trên của bốn nhóm đầu, theo phần trăm chênh với retail: rẻ hơn quá 5%, gần bằng, đắt hơn tới 50%, tới gấp đôi. Nhóm cuối là gấp đôi trở lên. */
+export const SPREAD_LIMITS = [-5, 5, 50, 100] as const;
+
+/** Số phím đủ giá trong mỗi nhóm của `SPREAD_LIMITS`, thêm một nhóm cuối. */
+export const priceSpread = (boards: BoardSummary[]) => {
+  const counts = Array.from({length: SPREAD_LIMITS.length + 1}, () => 0);
+  for (const b of boards) {
+    const exact = boardChange(b);
+    if (exact === null) continue;
+    // Làm tròn để 95/100 rơi đúng vào cận -5 chứ không lệch sai số dấu phẩy động.
+    const change = Math.round(exact * 1000) / 1000;
+    const band = SPREAD_LIMITS.findIndex(limit => change < limit);
+    counts[band === -1 ? SPREAD_LIMITS.length : band]! += 1;
+  }
+  return counts;
+};

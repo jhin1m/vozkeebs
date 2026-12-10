@@ -1,8 +1,11 @@
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
-import '@fontsource/saira-semi-condensed/700.css';
-import '@fontsource/saira-semi-condensed/800.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/plus-jakarta-sans/800.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import './generated/vozkeebs.css';
@@ -17,16 +20,19 @@ import {isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, u
 import type {Route} from './+types/root';
 import {RouterLink} from './components/router-link';
 import {vozkeebsTheme} from './generated/vozkeebs';
+import {SCHEME_SCRIPT} from './lib/color-scheme';
 import {NOT_FOUND_PATH} from './lib/links';
 
 export function Layout({children}: {children: ReactNode}) {
   // Server tĩnh trả 404.html ở mọi đường dẫn lạ, nên script sẽ thấy URL khác với lúc xuất và vẽ sai trang.
   const hasScripts = useLocation().pathname !== NOT_FOUND_PATH;
-  // Theme tự gắn thuộc tính này khi JavaScript chạy; ghi sẵn để trang có màu ngay. Sáng hay tối theo máy người xem, do CSS chọn.
+  // Theme tự gắn thuộc tính này khi JavaScript chạy; ghi sẵn để trang có màu ngay. Sáng hay tối theo máy người xem, do CSS chọn,
+  // trừ khi người xem đã chọn ở nút Sáng/Tối: SCHEME_SCRIPT ghi lựa chọn đó lên <html> trước khi React chạy, nên bỏ qua cảnh báo lệch thuộc tính.
   return (
-    <html lang="vi" data-astryx-theme={vozkeebsTheme.name}>
+    <html lang="vi" data-astryx-theme={vozkeebsTheme.name} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{__html: SCHEME_SCRIPT}} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
         <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />

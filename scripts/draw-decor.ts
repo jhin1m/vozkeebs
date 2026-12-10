@@ -2,8 +2,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {KEY_COLORS, type Key, KEYS, keyTone} from '../app/lib/keyboard-keys.ts';
 
 /**
- * Hình trang trí của trang công khai. Ba file mạch là mask: CSS tô màu theo theme, nên ở đây chỉ có nét.
- * `signals.ts` là đường đi của các dây hàng, để tín hiệu chạy đúng trên nét mạch.
+ * Hình trang trí của trang công khai. File mạch là mask nền của ảnh thay thế khi phím chưa có ảnh: CSS tô màu theo layout, nên ở đây chỉ có nét.
  * Mạch vẽ theo chân switch MX thật: phím cách nhau 19,05 mm, lỗ giữa 4 mm, hai chân hàn lệch nhau.
  */
 const n = (v: number) => Number(v.toFixed(1));
@@ -81,14 +80,13 @@ class Board {
   }
 
   lines = () => `<path fill="none" stroke="#000" stroke-width="${n(this.mm * 0.5)}" stroke-linejoin="round" d="${this.traces}"/><path fill="none" stroke="#000" stroke-width="${n(this.mm * 0.3)}" d="${this.silk}"/>`;
-  solder = () => `<path fill-rule="evenodd" d="${this.pads}"/>`;
 }
 
 const svg = (width: number, height: number, body: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>\n`;
 const save = (file: string, text: string) => { writeFileSync(file, text); console.log(file, `${Math.round(text.length / 1024)} KB`); };
 mkdirSync('app/decor', {recursive: true});
 
-/** Cả hai tấm mạch rộng 2560 và đặt giữa trang. Nội dung chiếm 660 đến 1900, nên phần dày nằm ngoài khoảng đó. */
+/** Tấm mạch rộng 2560: dây hàng bên trái chạy chéo qua giữa tới chip bên phải. */
 const WIDTH = 2560;
 
 {
@@ -96,13 +94,11 @@ const WIDTH = 2560;
   const rows = b.matrix(-60, 38, 9, 9, (c, r) => c + stagger(r) < 8.9);
   // Dây hàng gom thành một bó, chạy chéo qua giữa trang tới chip bên phải.
   const chip = b.chip(2090, 300, 88, 9);
-  const signals = rows.map((y, i) => {
-    const lane = 250 + i * 11, before = b.traces.length;
+  rows.forEach((y, i) => {
+    const lane = 250 + i * 11;
     b.trace([0, y], [660, y]);
     b.jog([660, y], [1100, lane], 672 + Math.abs(i - 3) * 6);
     b.trace([1100, lane], [1480 - i * 4.6, lane], [1480 - i * 4.6 + Math.abs(chip.left[i]![1] - lane), chip.left[i]![1]], chip.left[i]!);
-    // Ba đoạn nối đuôi nhau, nên bỏ các lệnh nhấc bút ở giữa để thành một nét liền.
-    return b.traces.slice(before).replaceAll(/(?!^)M/g, 'L');
   });
   const right = b.matrix(2235, 38, 5, 9);
   right.forEach((y, i) => {
@@ -113,18 +109,6 @@ const WIDTH = 2560;
   chip.top.forEach(([x, y], i) => { const end = 150 - i * 13; b.trace([x, y], [x, end + 20], [x - 20, end], [x - 20, end - 24]); b.via(x - 20, end - 24); });
   chip.bottom.forEach(([x, y], i) => { const end = 420 + i * 22; b.trace([x, y], [x, end], [x - 30, end + 30]); b.via(x - 30, end + 30); });
   save('app/decor/pcb-lines.svg', svg(WIDTH, height, b.lines()));
-  save('app/decor/pcb-pads.svg', svg(WIDTH, height, b.solder()));
-  save('app/decor/signals.ts', `// Tạo bằng scripts/draw-decor.ts, đừng sửa tay.\nexport const SIGNAL_BOX = '0 0 ${WIDTH} ${height}';\nexport const SIGNAL_PATHS = [\n${signals.map(d => `  '${d}',\n`).join('')}];\n`);
-}
-
-{
-  // Cùng mạch đó nhìn gần, cho phần nền hai bên.
-  const height = 1600, b = new Board(9);
-  /** Dây hàng dừng ở một lỗ via, so le nhau để không thành một mép thẳng. */
-  const end = (y: number, from: number, to: number) => { b.trace([from, y], [to - Math.sign(to - from) * 8, y]); b.via(to, y); };
-  b.matrix(-120, 100, 5, 9, (c, r) => c + stagger(r) < 4).forEach((y, i) => end(y, 0, 606 - (i * 2 % 5) * 34));
-  b.matrix(1990, 100, 4, 9).forEach((y, i) => end(y, WIDTH, 1954 + (i * 3 % 5) * 30));
-  save('app/decor/pcb-close.svg', svg(WIDTH, height, b.lines() + b.solder()));
 }
 
 /** Bàn phím 60% tách lớp, nhìn chéo. Mỗi lớp một file cùng khung hình, để CSS ráp vào và tách ra: case, PCB, plate kèm switch, keycap. */

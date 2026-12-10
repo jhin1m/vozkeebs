@@ -1,18 +1,18 @@
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {TextInput} from '@astryxdesign/core/TextInput';
 import {useEffect, useMemo, useState} from 'react';
 import {BoardDialog} from '../components/board-dialog';
 import {BoardTile} from '../components/board-tile';
 import {countMenuFilters, FilterMenu, NO_MENU_FILTERS} from '../components/filter-menu';
-import {KeyboardDrawing, rowOf} from '../components/keyboard-drawing';
+import {KeyboardDrawing} from '../components/keyboard-drawing';
 import {LayoutFilter} from '../components/layout-filter';
 import {LoadNotice} from '../components/load-notice';
-import type {KeyPress} from '../components/signals';
 import {listBoardSummaries} from '../db/boards';
 import {getDb} from '../db/client';
 import {countLayouts, filterBoards, readBoardFilters, writeBoardFilters} from '../lib/board-filters';
 import {bigTiles} from '../lib/big-tiles';
-import {layoutClass, layoutLabel} from '../lib/layouts';
+import {layoutLabel} from '../lib/layouts';
 import {drawingForShare, seoTags, siteUrl} from '../lib/seo';
 import {useAllBoards} from '../lib/use-all-boards';
 import {useQuickView} from '../lib/use-quick-view';
@@ -49,11 +49,12 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
   const {filters, choose, type, latest} = useUrlFilters(readBoardFilters, writeBoardFilters);
   const quickView = useQuickView();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [press, setPress] = useState<KeyPress | null>(null);
+  // Mỗi lần bấm là một object mới, nên bấm lại cùng phím vẫn tính.
+  const [press, setPress] = useState<{key: string} | null>(null);
   const [isDown, setIsDown] = useState(false);
   const {q, layout} = filters;
   const drawn = layout === 'all' ? '65' : layout;
-  const pushKey = (key: string) => { setPress({key, row: rowOf(drawn, key)}); setIsDown(true); };
+  const pushKey = (key: string) => { setPress({key}); setIsDown(true); };
   const demo = useTypingDemo('kohaku', pushKey);
 
   const menuCount = countMenuFilters(filters);
@@ -100,16 +101,22 @@ export default function Home({loaderData: {first, counts}}: Route.ComponentProps
   const total = boards ? list?.length : q.trim() || menuCount > 0 ? null : counts[layout];
   return (
     <main>
-      <LayoutFilter title="Gõ thử tên bàn phím muốn tìm" counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})} placeholder={demo ?? undefined} press={press}>
-        <div className={`case ${layoutClass(layout === 'all' ? '60' : layout)}`}><KeyboardDrawing key={drawn} layout={drawn} isDown={isDown} press={press} onKey={pressKey} /></div>
-      </LayoutFilter>
+      <header className="hero">
+        <h1>Gõ thử tên bàn phím muốn tìm</h1>
+        <p>{counts.all} bàn phím custom, mỗi chiếc có giá hãng bán lúc đầu và giá chợ người chơi bán lại cho nhau.</p>
+      </header>
+      <section className="desk" aria-label="Tìm phím">
+        <KeyboardDrawing key={drawn} layout={drawn} typed={q} pressed={isDown && press ? press.key : null} onKey={pressKey} />
+        <TextInput label="Tìm phím" isLabelHidden type="search" size="lg" startIcon="search" placeholder={demo ?? 'kohaku, orbit, neo65cp'} value={q} onChange={text => type({q: text})} />
+      </section>
       <div className="list-bar">
-        <div className="count">
-          <p aria-live="polite">{total ?? 'Tìm'} {what}{q.trim() && ` khớp “${q.trim()}”`}</p>
-          {q && <Button label="Xoá tìm kiếm" size="sm" onClick={() => choose({q: ''})} />}
-          {menuCount > 0 && <Button label="Xoá bộ lọc" size="sm" onClick={() => choose(NO_MENU_FILTERS)} />}
-        </div>
+        <LayoutFilter counts={counts} value={layout} onChange={id => choose({layout: id})} />
         <FilterMenu boards={boards} filters={filters} onChange={choose} isOpen={isMenuOpen} onOpenChange={setIsMenuOpen} />
+      </div>
+      <div className="count">
+        <h2 aria-live="polite">{total ?? 'Tìm'} {what}{q.trim() && ` khớp “${q.trim()}”`}</h2>
+        {q && <Button label="Xoá tìm kiếm" size="sm" onClick={() => choose({q: ''})} />}
+        {menuCount > 0 && <Button label="Xoá bộ lọc" size="sm" onClick={() => choose(NO_MENU_FILTERS)} />}
       </div>
       {list?.length === 0 && <EmptyState title={`Không có ${what} nào khớp`} description={menuCount > 0 ? 'Thử nới bộ lọc hoặc tên ngắn hơn.' : layout === 'all' ? 'Thử tên ngắn hơn.' : 'Thử chọn Tất cả hoặc xoá bớt chữ.'} />}
       {list && <div className={q.trim() ? 'tiles is-searching' : 'tiles'}>{list.map((b, i) => <BoardTile key={b.slug} board={b} isEager={i < EAGER_PHOTOS} isBig={big?.has(i) ?? false} onOpen={quickView.open} />)}</div>}

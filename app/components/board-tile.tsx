@@ -32,6 +32,7 @@ export function BoardTile({board: b, isEager = false, isBig = false, onOpen}: {b
       <span className="tile-name">{name}</span>
       <span className="tile-maker">{b.maker}</span>
       <span className="tile-price"><b>{rangeText(b.market ?? b.retail)}</b>{change !== null && <span className={changeClass(change)}>{changeVsRetail(change)}</span>}</span>
+      {b.market && b.retail && <span className="tile-retail">Retail {rangeText(b.retail)}</span>}
     </a>
   );
 }

@@ -70,14 +70,17 @@ export const KEYS: Record<Layout, Key[]> = {
 /** Pixel của 1u trong hệ toạ độ SVG. */
 export const UNIT = 40;
 
-const BOX: Record<Layout, [x: number, y: number, w: number, h: number]> = {
+/** Khung bao cả bàn phím, tính theo 1u: góc trên trái, rộng và cao. */
+export const KEY_BOX: Record<Layout, [x: number, y: number, w: number, h: number]> = {
   '60': [0, 0, 15, 5], '65': [0, 0, 16, 5], '75': [0, 0, 16, 6], TKL: [0, 0, 18.25, 6.25], '1800': [0, 0, 22.5, 6.25], Alice: [-0.2, -0.2, 17.5, 6.7],
 };
-export const viewBox = (layout: Layout) => BOX[layout].map(n => n * UNIT).join(' ');
+export const viewBox = (layout: Layout) => KEY_BOX[layout].map(n => n * UNIT).join(' ');
 
+/** Mỗi nửa phím Alice xoay `deg` độ quanh điểm (x, y) tính theo 1u; nửa phải dịch `shift` theo chiều ngang trước. */
+export const HALF_TURN = {left: {x: 1.5, y: 0, deg: 9, shift: 0}, right: {x: 18.6, y: 0, deg: -9, shift: -1.9}} as const;
 export const HALF_TRANSFORM = {
-  left: `rotate(9 ${1.5 * UNIT} 0)`,
-  right: `translate(${-1.9 * UNIT} 0) rotate(-9 ${18.6 * UNIT} 0)`,
+  left: `rotate(${HALF_TURN.left.deg} ${HALF_TURN.left.x * UNIT} ${HALF_TURN.left.y * UNIT})`,
+  right: `translate(${HALF_TURN.right.shift * UNIT} 0) rotate(${HALF_TURN.right.deg} ${HALF_TURN.right.x * UNIT} ${HALF_TURN.right.y * UNIT})`,
 };
 
 export type KeyTone = 'accent' | 'modifier' | 'alpha';

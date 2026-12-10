@@ -1,10 +1,6 @@
 import {keyRects, UNIT} from '../lib/keyboard-keys';
 import {EXPLODED_LAYERS, explodedLayerUrl} from '../lib/layouts';
 
-const NAME: [letter: string, color: string][] = [
-  ['V', 'accent'], ['O', 'cap-60'], ['Z', 'cap-65'], ['K', 'cap-75'], ['E', 'cap-tkl'], ['E', 'cap-1800'], ['B', 'cap-alice'], ['S', 'alpha'],
-];
-
 /** Một keycap 1u ở góc toạ độ. `color` là `accent`, `alpha` hoặc class màu của layout. */
 function Keycap({letter, color}: {letter: string; color: string}) {
   const {base, top} = keyRects({x: 0, y: 0, w: 1, h: 1, label: letter, isModifier: false});
@@ -16,13 +12,6 @@ function Keycap({letter, color}: {letter: string; color: string}) {
     </g>
   );
 }
-
-/** Tên web bằng keycap ở chân trang, mỗi phím một màu của theme. */
-export const NameKeys = () => (
-  <svg className="kbd" viewBox={`0 0 ${NAME.length * UNIT} ${UNIT}`} aria-hidden="true">
-    {NAME.map(([letter, color], i) => <g key={i} transform={`translate(${i * UNIT} 0)`}><Keycap letter={letter} color={color} /></g>)}
-  </svg>
-);
 
 /** Bàn phím tách lớp: mở trang thì các lớp tách ra, rê chuột vào thì ráp lại. */
 export const ExplodedBoard = () => (

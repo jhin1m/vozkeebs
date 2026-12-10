@@ -2,7 +2,6 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {KeyPicker} from '../components/key-picker';
 import {ProjectCard} from '../components/project-card';
 import {ProjectTimeline} from '../components/project-timeline';
-import {Signals} from '../components/signals';
 import {getDb} from '../db/client';
 import {listProjects} from '../db/projects';
 import {toParams} from '../lib/board-filters';
@@ -42,17 +41,14 @@ export default function Projects({loaderData}: Route.ComponentProps) {
   const groups = STATE_ORDER.map(state => ({state, items: shown.filter(p => projectState(p, today) === state)})).filter(g => g.items.length > 0);
   return (
     <main className="wide">
-      <section className="band deck">
-        <Signals />
-        <div className="deck-text">
-          <h1>IC và GB trên geekhack</h1>
-          <p>IC là hỏi ý kiến trước khi làm. GB là đặt mua chung, trả tiền trước rồi chờ sản xuất.</p>
-          <KeyPicker label="Chọn loại" value={category} onChange={id => choose({category: id})}
-            options={(['all', ...PROJECT_CATEGORIES] as const).map(id => (
-              {id, label: id === 'all' ? 'Tất cả' : categoryLabel[id], count: id === 'all' ? projects.length : projects.filter(p => p.category === id).length}))} />
-        </div>
-        <ProjectTimeline projects={shown.filter(p => projectState(p, today) === 'open')} today={today} />
-      </section>
+      <header className="hero">
+        <h1>IC và GB trên geekhack</h1>
+        <p>IC là hỏi ý kiến trước khi làm. GB là đặt mua chung, trả tiền trước rồi chờ sản xuất.</p>
+      </header>
+      <ProjectTimeline projects={shown.filter(p => projectState(p, today) === 'open')} today={today} />
+      <KeyPicker label="Chọn loại" value={category} onChange={id => choose({category: id})}
+        options={(['all', ...PROJECT_CATEGORIES] as const).map(id => (
+          {id, label: id === 'all' ? 'Tất cả' : categoryLabel[id], count: id === 'all' ? projects.length : projects.filter(p => p.category === id).length}))} />
       {shown.length === 0 && <EmptyState title="Chưa có mục nào" description={category === 'all' ? 'Mục mới hiện ở đây sau khi được duyệt.' : 'Thử chọn Tất cả.'} />}
       {groups.map(({state, items}) => (
         <section key={state} className="gbs-group">

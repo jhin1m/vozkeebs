@@ -4,7 +4,6 @@ import {Link} from 'react-router';
 import '../components/article.css';
 import {ExplodedBoard} from '../components/decor';
 import {Cover} from '../components/photo';
-import {Signals} from '../components/signals';
 import {listArticles} from '../db/articles';
 import {getDb} from '../db/client';
 import {dayMonthYear} from '../lib/date-text';
@@ -31,7 +30,6 @@ export default function Articles({loaderData: {articles}}: Route.ComponentProps)
   return (
     <main className="wide">
       <section className="band deck">
-        <Signals />
         <div className="deck-text"><h1>Bài viết</h1></div>
         <ExplodedBoard />
       </section>

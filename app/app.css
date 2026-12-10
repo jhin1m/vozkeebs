@@ -5,10 +5,13 @@ body {
   color: var(--color-text-primary);
 }
 
-/* Logo */
-.logo, .logo-mark { display: block; flex: none; }
-.logo-red { --logo-top: var(--color-accent); --logo-lip: var(--accent-lip); }
-.logo-yellow { --logo-top: var(--cap-60); --logo-lip: var(--cap-60-lip); }
-.logo-top { fill: var(--logo-top); stroke: var(--logo-top); }
-.logo-lip { fill: var(--logo-lip); stroke: var(--logo-lip); }
-.logo-mark { width: 32px; height: 32px; }
+/* Chế độ người xem chọn ở nút Sáng/Tối (app/lib/color-scheme.ts), thắng mặc định theo máy của Astryx. */
+html[data-scheme="light"] { color-scheme: light; }
+html[data-scheme="dark"] { color-scheme: dark; }
+
+/* Logo: phím Esc đỏ. */
+.logo, .logo-mark { flex: none; }
+.logo-mark { display: block; width: 32px; height: 32px; }
+.logo-skirt { fill: var(--accent-lip); }
+.logo-top { fill: var(--color-accent); }
+.logo-letter { fill: var(--color-on-accent); }

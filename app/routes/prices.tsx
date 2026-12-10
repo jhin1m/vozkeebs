@@ -1,15 +1,16 @@
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {TextInput} from '@astryxdesign/core/TextInput';
 import {useMemo} from 'react';
 import {BoardDialog} from '../components/board-dialog';
 import {LayoutFilter} from '../components/layout-filter';
 import {LoadNotice} from '../components/load-notice';
-import {PriceHighlights} from '../components/price-highlights';
+import {PriceSpread} from '../components/price-spread';
 import {MissingPrices, PriceTable} from '../components/price-table';
 import {listBoardSummaries} from '../db/boards';
 import {getDb} from '../db/client';
 import {countLayouts} from '../lib/board-filters';
-import {DEFAULT_SORT, isSameSort, type PriceSort, readPriceFilters, sortByPrice, splitByPrice, writePriceFilters} from '../lib/price-list';
+import {DEFAULT_SORT, isSameSort, priceSpread, type PriceSort, readPriceFilters, sortByPrice, splitByPrice, writePriceFilters} from '../lib/price-list';
 import {searchBoards} from '../lib/search';
 import {drawingForShare, seoTags, siteUrl} from '../lib/seo';
 import {useAllBoards} from '../lib/use-all-boards';
@@ -19,7 +20,6 @@ import type {Route} from './+types/prices';
 
 /** Số dòng có sẵn trong HTML; phần còn lại lấy từ danh sách trình duyệt tải sau. */
 const FIRST_ROWS = 40;
-const HIGHLIGHTS = 3;
 
 const VIEWS: {label: string; sort: PriceSort}[] = [
   {label: 'Bị flip mạnh nhất', sort: DEFAULT_SORT},
@@ -35,6 +35,7 @@ export const loader = () => {
   return {
     first: sortByPrice(priced, DEFAULT_SORT).slice(0, FIRST_ROWS),
     counts: countLayouts(priced),
+    spread: priceSpread(priced),
     seo: {
       title: 'Bảng giá phím cơ custom', description: `So giá chợ với giá retail của ${priced.length} phím custom: phím nào bị flip, phím nào rớt giá.`,
       url: siteUrl('/bang-gia'), image: drawingForShare(),
@@ -42,7 +43,7 @@ export const loader = () => {
   };
 };
 
-export default function Prices({loaderData: {first, counts}}: Route.ComponentProps) {
+export default function Prices({loaderData: {first, counts, spread}}: Route.ComponentProps) {
   const {boards, hasFailed, retry} = useAllBoards();
   const {filters: {q, layout, sort}, choose, type} = useUrlFilters(readPriceFilters, writePriceFilters);
   const quickView = useQuickView();
@@ -52,18 +53,20 @@ export default function Prices({loaderData: {first, counts}}: Route.ComponentPro
   const missing = useMemo(() => (split ? searchBoards(split.missing, q, layout) : []), [split, q, layout]);
   // Chưa có danh sách đủ thì chỉ biết số phím của từng layout.
   const total = split ? rows?.length : q.trim() ? null : counts[layout];
-  // Không theo chữ đang gõ, để phần đầu trang đứng yên lúc tìm. Xếp theo cột khác thì vẫn nói về phím bị flip.
-  const view = VIEWS.find(v => isSameSort(v.sort, sort)) ?? VIEWS[0]!;
-  const tops = useMemo(() => (split ? sortByPrice(searchBoards(split.priced, '', layout), view.sort) : first).slice(0, HIGHLIGHTS), [split, layout, view, first]);
-
   return (
     <main>
-      <LayoutFilter title="Giá chợ so với giá retail" lead="Retail là giá hãng bán lúc đầu. Giá chợ là giá người chơi bán lại cho nhau." counts={counts} q={q} onType={text => type({q: text})} layout={layout} onLayout={id => choose({layout: id})}>
-        {tops.length > 0 && <PriceHighlights title={view.label} boards={tops} onOpen={quickView.open} />}
-      </LayoutFilter>
-      <div className="list-bar pt-bar">
+      <header className="hero">
+        <h1>Giá chợ so với giá retail</h1>
+        <p>Retail là giá hãng bán lúc đầu. Giá chợ là giá người chơi bán lại cho nhau, lấy từ sheet Endgame.</p>
+      </header>
+      <PriceSpread counts={spread} />
+      <div className="list-bar">
+        <TextInput label="Tìm phím" isLabelHidden type="search" startIcon="search" placeholder="kohaku, orbit, neo65cp" value={q} onChange={text => type({q: text})} />
+        <LayoutFilter counts={counts} value={layout} onChange={id => choose({layout: id})} />
+      </div>
+      <div className="list-bar">
         <div className="count">
-          <p aria-live="polite">{total ?? 'Tìm'} phím đủ giá{q.trim() && `, khớp “${q.trim()}”`}</p>
+          <h2 aria-live="polite">{total ?? 'Tìm'} phím đủ giá{q.trim() && `, khớp “${q.trim()}”`}</h2>
           {q && <Button label="Xoá tìm kiếm" size="sm" onClick={() => choose({q: ''})} />}
         </div>
         <div className="views" role="group" aria-label="Cách xem">{VIEWS.map(v => (

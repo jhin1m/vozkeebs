@@ -1,6 +1,6 @@
 import {expect, test} from 'vitest';
 import type {BoardSummary} from './board-summary.ts';
-import {DEFAULT_SORT, readPriceFilters, sortByPrice, splitByPrice, writePriceFilters} from './price-list.ts';
+import {DEFAULT_SORT, priceSpread, readPriceFilters, sortByPrice, splitByPrice, writePriceFilters} from './price-list.ts';
 import type {PriceRange} from './price.ts';
 
 const board = (name: string, retail: PriceRange | null, market: PriceRange | null): BoardSummary =>
@@ -28,4 +28,10 @@ test('cách xếp nằm trong URL, mặc định thì không ghi', () => {
   expect(read('xep=-cho').sort).toEqual({key: 'cho', isDescending: true});
   expect(writePriceFilters(read('q=a&layout=65&xep=ten')).toString()).toBe('q=a&layout=65&xep=ten');
   expect(read('xep=linh-tinh').sort).toEqual(DEFAULT_SORT);
+});
+
+test('chia phím đủ giá thành năm nhóm theo mức chênh, cận dưới thuộc nhóm trên', () => {
+  const at = (market: number) => board(String(market), [100, 100], [market, market]);
+  expect(priceSpread([at(94), at(95), at(104), at(105), at(149), at(150), at(199), at(200), at(500)])).toEqual([1, 2, 2, 2, 2]);
+  expect(priceSpread(list)).toEqual([1, 0, 0, 0, 1]);
 });

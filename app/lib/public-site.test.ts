@@ -9,6 +9,7 @@ import type {Db} from '../db/client.ts';
 import {openMigratedDb} from '../db/migrate.ts';
 import {articles, boards, images, projects, reviewItems} from '../db/schema.ts';
 import {saveArticle, unpublishArticle} from './article-edit.ts';
+import {SCHEME_SCRIPT} from './color-scheme.ts';
 import {textVersion} from './article-rules.ts';
 import {saveEntity} from './edit.ts';
 import {exportSite} from './export-site.ts';
@@ -119,10 +120,12 @@ test('trang phím có bài giới thiệu, thông số, video; không chạy mã
   expect(site('api/phim/phim-hien.json')).not.toContain('Đoạn mở đầu');
 });
 
-test('trang 404 tĩnh không chạy script, vì nó hiện ở mọi đường dẫn', () => {
+test('trang 404 tĩnh không chạy app, vì nó hiện ở mọi đường dẫn; chỉ còn đoạn đặt chế độ sáng tối', () => {
+  const appScripts = (html: string) => html.replace(`<script>${SCHEME_SCRIPT}</script>`, '');
   expect(site('404.html')).toContain('Không có trang này');
-  expect(site('404.html')).not.toContain('<script');
-  expect(site('index.html')).toContain('<script');
+  expect(site('404.html')).toContain(SCHEME_SCRIPT);
+  expect(appScripts(site('404.html'))).not.toContain('<script');
+  expect(appScripts(site('index.html'))).toContain('<script');
   expect(existsSync(join(root, 'site/404.html.data'))).toBe(false);
 });
 
