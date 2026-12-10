@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {type BoardVideo, videoEmbedUrl, videoThumbUrl, videoUrl} from '../lib/videos';
+import {PlayIcon, Titled} from './icons';
 import {onPlainClick} from './plain-click';
 
 /** Bấm mới tải khung phát của YouTube, và mỗi lúc chỉ phát một video. Tắt JavaScript thì link mở YouTube. */
@@ -7,7 +8,7 @@ export function BoardVideos({videos}: {videos: BoardVideo[]}) {
   const [playing, setPlaying] = useState<string | null>(null);
   return (
     <section className="videos">
-      <h2>Video gõ thử và review</h2>
+      <Titled icon={PlayIcon}>Video gõ thử và review</Titled>
       <ul>{videos.map(({id, title, channel}) => (
         <li key={id}>
           {playing === id

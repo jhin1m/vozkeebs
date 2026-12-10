@@ -254,6 +254,12 @@
 
 /* Chi tiết phím và IC / GB */
 .page .back{padding:20px 0 12px}
+/* Icon đứng trước chữ: tiêu đề mục, link quay lại, nhãn nhỏ. Icon lấy màu của chữ, trừ tiêu đề mục dùng màu nhấn. */
+.page .back a>span,.titled,.rare,.page .intro-label,.intro-facts dt,.page .intro-toc>p{display:flex;align-items:center;gap:8px}
+.page .back a>span{display:inline-flex;gap:6px}
+.titled{gap:10px}
+.rare,.page .intro-label,.intro-facts dt{gap:6px}
+.rare{display:inline-flex}
 .board{display:grid;gap:24px clamp(24px,4vw,56px)}
 .board-side{display:grid;gap:24px;align-content:start}
 .info{display:grid;gap:20px;align-content:start}
