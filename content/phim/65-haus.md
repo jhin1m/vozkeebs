@@ -6,7 +6,7 @@ video: https://www.youtube.com/watch?v=7lEodQSzm3o | Haus by Hand Engineering. G
 video: https://www.youtube.com/watch?v=WBdtaWHwQjc | Hand Engineering x Monokei Haus - Custom Mechanical Keyboard Type Tests | kronograf
 video: https://www.youtube.com/watch?v=UyOWFeKdXf8 | Haus by Hand Engineering | KeebsandTech
 ---
-Haus là phím 65% do [Lewis của Hand Engineering thiết kế](https://www.youtube.com/watch?v=ehVWbSa_TPI), suất mua được chia qua raffle. Góc trên bên phải là [một khối chặn](https://www.youtube.com/watch?v=XlRSEhSwoF0), không có phím. PCB của nó do Mechlovin làm, [ra năm 2021](https://resource.mechlovin.studio/pcb/haus/).
+Haus là phím 65% do [Lewis của Hand Engineering thiết kế](https://www.youtube.com/watch?v=ehVWbSa_TPI). Góc trên bên phải là [một khối chặn](https://www.youtube.com/watch?v=XlRSEhSwoF0), không có phím. PCB của nó do Mechlovin làm, [ra năm 2021](https://resource.mechlovin.studio/pcb/haus/).
 
 ## Có gì đặc biệt
 
@@ -18,6 +18,12 @@ Cùng một case, người chơi lắp theo hai kiểu:
 Weight không giống nhau giữa các chiếc. Một build màu bạc dùng [weight đồng thau](https://www.lightningkeyboards.com/work-pt-4/haus), còn bản ghi "Hand Engineering x Monokei" dùng [weight thép không gỉ](https://www.youtube.com/watch?v=WBdtaWHwQjc). Màu case đã thấy là bạc và [xanh xám](https://www.youtube.com/watch?v=7lEodQSzm3o).
 
 Mechlovin ghi PCB này [chỉ vừa Haus](https://resource.mechlovin.studio/pcb/haus/). Trang của họ không nói có bản hotswap.
+
+## Các đợt khác nhau ra sao
+
+- **Bản mẫu (7/2020):** video tháng 7/2020 quay [bản mẫu Haus với plate PC, lắp thử cả gasket lẫn top mount](https://www.youtube.com/watch?v=3_zb9GN_p6M).
+- **Mở bán:** tháng 8/2020 Lewis báo [chỉ bán số lượng có hạn, không mở IC trên geekhack, chi tiết đăng ở Discord](https://geekhack.org/index.php?topic=107933.50). Suất mua sau đó [chia bằng raffle](https://www.youtube.com/watch?v=ehVWbSa_TPI).
+- **PCB v2:** Mechlovin còn liệt kê [một dự án Haus PCB v2 đã xong](https://mechlovin.studio/pages/portfolio), nhưng không nói khác bản đầu ở đâu.
 
 ## Hợp với ai
 

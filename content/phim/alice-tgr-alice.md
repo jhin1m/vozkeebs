@@ -18,11 +18,11 @@ TGR Alice là chiếc phím mà cả [layout Alice lấy tên theo](https://desk
 
 ## Các đợt khác nhau ra sao
 
-GB 2018 có năm màu: [đen, bạc, xám, hồng và đỏ](https://geekhack.org/index.php?topic=95054.0). Số phím làm ra nhiều hơn 40, vì maker cho biết đã gia công [thêm 10 bộ mỗi màu](https://geekhack.org/index.php?topic=95054.300) để bán extra hoặc B-stock.
+- **GB 2018:** năm màu [đen, bạc, xám, hồng và đỏ](https://geekhack.org/index.php?topic=95054.0). Maker gia công [thêm 10 bộ mỗi màu](https://geekhack.org/index.php?topic=95054.300) để bán extra hoặc B-stock, nên số phím làm ra nhiều hơn 40.
+- **Bản PC (Police):** [bản polycarbonate](https://www.youtube.com/watch?v=gGGFoLIms9s) mà người chơi hay gọi là Police.
+- **Bản Shi:** [làm chung với SM Studio](https://www.youtube.com/watch?v=AvXnMvT_Qoo).
 
-Bạn còn có thể gặp [bản PC hay gọi là Police](https://www.youtube.com/watch?v=gGGFoLIms9s) và [bản Shi với SM Studio](https://www.youtube.com/watch?v=AvXnMvT_Qoo). Thông số ở trang này là của bản nhôm GB 2018, đừng áp sang hai bản đó.
-
-Yuktsi cũng [chia sẻ file PCB và plate](https://geekhack.org/index.php?topic=95054.700). Sau đó có phím của người khác dùng chung chuẩn này, như [Fallacy](https://geekhack.org/index.php?topic=103728.0). Vì vậy chữ "Alice" trong tin rao chưa đủ để biết đó là phím TGR.
+Thông số ở trang này là của bản nhôm GB 2018, đừng áp sang bản PC hay bản Shi. Yuktsi cũng [chia sẻ file PCB và plate](https://geekhack.org/index.php?topic=95054.700), và sau đó có phím của người khác dùng chung chuẩn này, như [Fallacy](https://geekhack.org/index.php?topic=103728.0). Vì vậy chữ "Alice" trong tin rao chưa đủ để biết đó là phím TGR.
 
 ## Hợp với ai
 

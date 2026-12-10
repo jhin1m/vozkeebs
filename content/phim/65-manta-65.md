@@ -21,7 +21,8 @@ Bên trong đáy case làm thành bậc, để [chia nhỏ và tản âm](https:
 
 ## Các đợt khác nhau ra sao
 
-GB mở từ [1/8 tới 1/9/2025, dự kiến giao quý 2/2026](https://bowlkeyboards.com/products/gb-manta-keyboard-kit), qua chín vendor ở nhiều nước. Có sáu màu. Mỗi màu có thêm bản SE, đổi case đáy sang đồng. Sau GB, Bowl bán thêm một đợt [hàng dư](https://bowlkeyboards.com/products/extras-manta-keyboard-kit).
+- **GB (1/8–1/9/2025):** qua chín vendor ở nhiều nước, [dự kiến giao quý 2/2026](https://bowlkeyboards.com/products/gb-manta-keyboard-kit). Có sáu màu, mỗi màu có thêm bản SE đổi case đáy sang đồng.
+- **Hàng dư:** sau GB, Bowl bán thêm một đợt [hàng dư](https://bowlkeyboards.com/products/extras-manta-keyboard-kit).
 
 Màu Machinist chỉ anode trong, không xử lý bề mặt sau khi phay. Bowl ghi rõ là [vết dao còn trên case, weight đồng không phủ nên sẽ xỉn màu](https://bowlkeyboards.com/products/gb-manta-keyboard-kit), và không đổi trả vì lý do này.
 

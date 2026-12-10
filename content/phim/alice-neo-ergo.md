@@ -19,6 +19,12 @@ Neo Ergo là phím Alice có tenting thuộc dòng giá dễ chịu của Qwerty
 
 Góc gõ có hai con số: [Divinikey](https://divinikey.com/products/qwertykeys-neo-ergo-case) và [MonacoKeys](https://monacokeys.de/en/products/in-stock-neo-ergo-ergonomic-alice-layout-keyboard-kit-extras) ghi 8°, còn [alexotos ghi 7°](https://www.alexotos.com/neo-ergo-review/).
 
+## Các đợt khác nhau ra sao
+
+- **Pre-order (5/2024):** Prototypist nhận đặt [từ 20/5 tới 3/6/2024, theo kiểu GB](https://prototypist.net/products/pre-order-neo-ergo-keyboard-kit), hẹn giao quý 3/2024.
+- **Bán theo đơn:** Qwertykeys vẫn bán [dạng đặt trước, ước tính giao sau 4 tuần](https://www.qwertykeys.com/products/neo-ergo). Có cả màu chuyển sắc Chroma và Dusk, mỗi chiếc ra một kiểu.
+- **Hàng có sẵn:** Prototypist có vài [kit phối sẵn, gửi trong 3 ngày làm việc](https://prototypist.net/products/in-stock-neo-ergo-keyboard-kit-1).
+
 ## Hợp với ai
 
 Hợp với người muốn thử Alice có tenting mà chưa muốn chi nhiều. Bản hotswap không cần hàn, và [vài người mua](https://www.qwertykeys.com/products/neo-ergo) kể đây là phím đầu tiên họ tự build. PCB cho chọn [layout có phím mũi tên](https://monacokeys.de/en/products/in-stock-neo-ergo-ergonomic-alice-layout-keyboard-kit-extras).

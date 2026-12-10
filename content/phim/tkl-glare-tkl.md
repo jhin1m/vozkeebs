@@ -17,7 +17,10 @@ Glare TKL là chiếc TKL thứ tư của Glare, một người chơi phím Hàn
 
 Cũng theo bài đó, góc 11° cần bạn nhấc cổ tay khi gõ. Gõ sai tư thế thì mỏi, còn người viết quen rồi thì dùng nhiều giờ vẫn thoải mái. [AsiaOne](https://www.asiaone.com/digital/i-bought-4kg-keyboard-am-i-dumb-or-stupid) ví góc này với bàn phím thường khi dựng chân.
 
-GB mở [ngày 10/4/2022](https://geekhack.org/index.php?topic=116738.0), có bản WK và WKL. Geonworks ghi lịch giao là [quý 1/2023](https://geon.works/pages/glare-tkl).
+## Các đợt khác nhau ra sao
+
+- **Bản cho người Hàn:** theo Geonworks, phím đã được làm cho người chơi Hàn [khoảng ba năm trước GB](https://geekhack.org/index.php?topic=116738.msg3119201#msg3119201) rồi mới được làm lại. Weight thép không gỉ là phần thêm vào vì nhiều người xin.
+- **GB (4/2022):** mở [sáng 10/4/2022, chỉ trong 6 tiếng](https://geekhack.org/index.php?topic=116738.0), bán qua Geonworks và Swagkeys. Có WK và WKL, bốn màu: nhôm thô, đen, bạc và xanh xám. Lịch giao ghi là [quý 1/2023](https://geon.works/pages/glare-tkl).
 
 ## Hợp với ai
 

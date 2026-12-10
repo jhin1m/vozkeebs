@@ -20,7 +20,9 @@ Lightsaver V3 là đời thứ ba của dòng Lightsaver do Duck làm, layout [9
 
 ## Các đợt khác nhau ra sao
 
-Thread IC mở [tháng 2/2017](https://geekhack.org/index.php?topic=87810.0). GB mở ngày 15/5/2017, giới hạn 100 bộ, mỗi người một bộ. Hàng chia hai lô, lô đầu gửi từ tháng 10 và [toàn bộ đã gửi xong ngày 17/11/2017](https://geekhack.org/index.php?topic=89546.0). Người tổ chức nói không bán plate hay PCB lẻ ngoài GB.
+- **IC (2/2017):** thread IC mở [trên geekhack](https://geekhack.org/index.php?topic=87810.0).
+- **GB (15/5/2017):** giới hạn 100 bộ, mỗi người một bộ. Người tổ chức nói không bán plate hay PCB lẻ ngoài GB.
+- **Giao hàng (10–11/2017):** chia hai lô, lô đầu gửi từ tháng 10 và [toàn bộ đã gửi xong ngày 17/11/2017](https://geekhack.org/index.php?topic=89546.0).
 
 ## Hợp với ai
 

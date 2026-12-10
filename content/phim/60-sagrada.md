@@ -21,7 +21,10 @@ alexotos build bản plateless và gọi nó là [phím 60% anh thích nhất n�
 
 ## Các đợt khác nhau ra sao
 
-IC đăng tháng 5/2022. Laminar dự tính [30 tới 40 chiếc, raffle ngày 3/7/2022](https://geekhack.org/index.php?topic=117151) qua Mykeyboard.eu, và chia thành nhiều đợt nhỏ. Mỗi đợt một màu, không lặp lại. Nửa trên nhôm có màu đỏ và Greige, một màu xám ngả be; bản PC là polycarbonate mờ.
+- **IC (5/2022):** Laminar đăng IC, [dự tính làm 30 tới 40 chiếc](https://geekhack.org/index.php?topic=117151).
+- **Raffle (3/7/2022):** bán qua Mykeyboard.eu và [chia thành nhiều đợt nhỏ](https://geekhack.org/index.php?topic=117151), mỗi đợt một màu, không lặp lại.
+
+Nửa trên nhôm có màu đỏ và Greige, một màu xám ngả be; bản PC là polycarbonate mờ.
 
 ## Hợp với ai
 

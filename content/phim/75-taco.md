@@ -8,7 +8,7 @@ video: https://www.youtube.com/watch?v=Sma_8NNUNjk | Typing test - Taco75 keyboa
 video: https://www.youtube.com/watch?v=XvCL0eTbp3I | Montaje y review del Taco75 de KBDFans | Uryftw
 video: https://www.youtube.com/watch?v=77N-ow5-u7Q | KBDFans Taco 75% Keyboard Typing Sound | Colin Campbell
 ---
-Taco là phím 75% do KBDfans tự thiết kế, [bắt đầu giao hàng từ tháng 10/2023](https://kbdfans.com/products/taco). Điểm đáng chú ý là một case lắp được hai kiểu trái ngược nhau: top mount cứng hoặc kê trên núm silicone cho nhún.
+Taco là phím 75% [do KBDfans tự thiết kế](https://kbdfans.com/products/taco). Điểm đáng chú ý là một case lắp được hai kiểu trái ngược nhau: top mount cứng hoặc kê trên núm silicone cho nhún.
 
 ## Có gì đặc biệt
 
@@ -16,6 +16,12 @@ Taco là phím 75% do KBDfans tự thiết kế, [bắt đầu giao hàng từ t
 - PCB không có flex cut. KBDfans nói làm vậy để [nghe hay hơn khi build không foam](https://kbdfans.com/products/taco). Foam vẫn có sẵn trong kit.
 - Bốn loại plate, hãng xếp [từ cứng tới mềm](https://kbdfans.com/products/taco): nhôm, carbon, FR4, PC.
 - Đáy case có lớp acrylic để [đèn RGB gầm](https://kbdfans.com/products/taco) lọt ra.
+
+## Các đợt khác nhau ra sao
+
+- **Prototype (3–4/2023):** bản mẫu R1 [còn phải chỉnh, bản mẫu R2 được duyệt ngày 15/4/2023](https://kbdfans.com/products/taco).
+- **Sản xuất (5/2023):** [vào sản xuất ngày 26/5/2023](https://kbdfans.com/products/taco). Hãng hẹn giao cuối tháng 9, rồi [báo xưởng làm xong khoảng giữa tháng 10](https://kbdfans.com/products/taco).
+- **Giao hàng (10/2023):** KBDfans [bắt đầu giao đơn ngày 17/10/2023](https://kbdfans.com/products/taco).
 
 ## Hợp với ai
 

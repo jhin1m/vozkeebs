@@ -20,7 +20,8 @@ Jetfire là phím của Duck, maker người Hàn Quốc. Hàng được [gửi 
 
 ## Các đợt khác nhau ra sao
 
-GB mở trên geekhack ngày 24/11/2017, giới hạn 100 bộ, và [vượt mốc 100 đơn ngay trong ngày mở](https://geekhack.org/index.php?topic=92708.msg2526313#msg2526313). Người tổ chức nói [gần như không có R2](https://geekhack.org/index.php?topic=92708.0), không bán hàng dư và không bán lẻ plate hay PCB ngoài GB.
+- **GB (24/11/2017):** giới hạn 100 bộ, và [vượt mốc 100 đơn ngay trong ngày mở](https://geekhack.org/index.php?topic=92708.msg2526313#msg2526313).
+- **Sau GB:** người tổ chức nói [gần như không có R2](https://geekhack.org/index.php?topic=92708.0), không bán hàng dư và không bán lẻ plate hay PCB ngoài GB.
 
 ## Hợp với ai
 

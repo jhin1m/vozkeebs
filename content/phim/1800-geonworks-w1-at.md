@@ -18,6 +18,11 @@ PCB bắt lên nửa trên của case qua [chốt cao su, còn gọi là tadpole
 
 Muốn có plate thì mua rời. Geonworks còn bán một tấm [align plate để căn switch lúc hàn](https://geon.works/products/plates-for-w1-at-1), hàn xong thì bẻ ra.
 
+## Các đợt khác nhau ra sao
+
+- **GB (10–11/2021):** cuối tháng 10 có người báo phím đã mở đặt, [không giới hạn số lượng, tới hết 10/11](https://www.keebtalk.com/t/w1-at-by-geon-works/15381/12).
+- **Sau GB (9/2022):** Nextrift báo GB đã đóng, ai lỡ thì [chờ đợt extras có thể sớm mở ở Swagkeys](https://nextrift.com/202223124/).
+
 ## Hợp với ai
 
 Hợp người cần numpad mà vẫn muốn phím gọn hơn fullsize, và chịu tập lại thói quen bấm phím F. Nếu không chắc mình quen được layout này, nên thử trước khi mua.

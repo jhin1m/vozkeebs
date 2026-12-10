@@ -14,7 +14,10 @@ Cần PCB thay thì có một lựa chọn đã được xác nhận. Mechlovin 
 
 ## Các đợt khác nhau ra sao
 
-Năm 2016, một thành viên geekhack gọi FMJ là [TKL kim loại của cộng đồng Trung Quốc](https://geekhack.org/index.php?topic=82724.msg2251556#msg2251556). Người khác cho biết phím vừa có [GB kín trong nhóm QQ của Hammer](https://geekhack.org/index.php?topic=82724.msg2251560#msg2251560). Chưa thấy nguồn nào nói có mấy đợt.
+- **2016:** một thành viên geekhack gọi FMJ là [TKL kim loại của cộng đồng Trung Quốc](https://geekhack.org/index.php?topic=82724.msg2251556#msg2251556).
+- **GB kín:** người khác cho biết phím vừa có [GB kín trong nhóm QQ của Hammer](https://geekhack.org/index.php?topic=82724.msg2251560#msg2251560).
+
+Chưa thấy nguồn nào nói có mấy đợt.
 
 ## Hợp với ai
 

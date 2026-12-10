@@ -9,7 +9,7 @@ video: https://www.youtube.com/watch?v=hq4b9mEJv6g | Smoke 65% x SENSY | Typing 
 video: https://www.youtube.com/watch?v=RnXc5piNq34 | SENSY: Smoke 65% // Keyboard Preview | NNNNANSEN
 video: https://www.youtube.com/watch?v=6Ws6DN3FFuU | Smoke65: Sarokeys BCP switch, PEI plate | Sipping Keys
 ---
-Smoke65 là phím 65% top mount của SENSY, một studio [ở Thượng Hải](https://sensy.click/). Tên lấy từ bài [Smoke on the Water của Deep Purple](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit), và nhóm cố ý làm thân phím bất đối xứng theo layout 65% vốn đã lệch. Phím do [DDS (Dadesin) gia công](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit). GB [mở 31/10 và đóng 30/11/2025](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit).
+Smoke65 là phím 65% top mount của SENSY, một studio [ở Thượng Hải](https://sensy.click/). Tên lấy từ bài [Smoke on the Water của Deep Purple](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit), và nhóm cố ý làm thân phím bất đối xứng theo layout 65% vốn đã lệch. Phím do [DDS (Dadesin) gia công](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit).
 
 ## Có gì đặc biệt
 
@@ -20,6 +20,12 @@ Case có ba lớp, mặt ngoài không lộ vít. Lớp giữa là [khung PEI tr
 Plate bắt vào [3 điểm phía trên và 2 điểm phía dưới, đệm 70A hoặc 90A](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit). Ngoài plate nhôm 1.5 mm còn có [plate PEI dày 4 mm](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit).
 
 Không có ISO và không có phím 1U ở góc phải trên. Hãng [bỏ ISO để giữ gân và phần lấp đầy của khung giữa](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit), nhưng vẫn giữ Backspace tách.
+
+## Các đợt khác nhau ra sao
+
+- **IC (8/2025):** SENSY [mở IC trên geekhack ngày 22/8/2025](https://geekhack.org/index.php?topic=125572.0). GB định mở tháng 9 nhưng [lùi sang tháng 10](https://geekhack.org/index.php?topic=125572.0).
+- **GB (10–11/2025):** [mở 31/10, đóng 30/11/2025](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit). Vì phím nặng, chân cao su tròn 8 mm được [thay bằng chân oval theo góp ý của người dùng](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit).
+- **Giao hàng (dự kiến 2026):** ClickClack hẹn [Q1/2026](https://clickclack.io/products/gb-smoke65-mechanical-keyboard-kit), UniKeys hẹn [Q2/2026](https://unikeyboards.com/products/sensy-smoke65-keyboard-kit).
 
 ## Hợp với ai
 

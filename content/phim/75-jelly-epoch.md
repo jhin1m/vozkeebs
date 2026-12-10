@@ -18,7 +18,8 @@ Jelly Epoch là phím 75% của Owlab, bán tháng 4/2021 với [900 chiếc tr�
 
 ## Các đợt khác nhau ra sao
 
-Đợt tháng 4/2021 có [năm màu](https://geekhack.org/index.php?topic=112219.0): DewDrop, Ruby, Navy, Ink, Sage. Bản SE nằm trong số 900 chiếc đó, dùng lại năm màu case này nhưng weight có lớp hoàn thiện riêng. Tháng 10/2021, kênh Shoobs có giới thiệu thêm [một màu đặc biệt tên Still](https://www.youtube.com/watch?v=WArQMTinY7w), lúc đó chưa bán.
+- **Đợt 4/2021:** [năm màu](https://geekhack.org/index.php?topic=112219.0) DewDrop, Ruby, Navy, Ink, Sage. Bản SE nằm trong số 900 chiếc đó, dùng lại năm màu case này nhưng weight có lớp hoàn thiện riêng.
+- **Màu Still (10/2021):** kênh Shoobs giới thiệu [một màu đặc biệt tên Still](https://www.youtube.com/watch?v=WArQMTinY7w), lúc đó chưa bán.
 
 ## Hợp với ai
 

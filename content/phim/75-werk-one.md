@@ -20,9 +20,9 @@ Badge mặc định có thể thay bằng module khác. Hãng từng hẹn [modu
 
 ## Các đợt khác nhau ra sao
 
-Có năm bản: Pale Peach, Space Cherry, Sera, Solaris và Moloko. Mỗi bản phối nắp, đáy và plate khác nhau. Bản Moloko có [nắp nhôm phủ màu kem, đáy đồng đỏ, plate FR4](https://werktechnica.com/products/moloko).
-
-Đợt pre-order R.1 Aftermath [dự kiến giao Q4/2024 hoặc Q1/2025](https://werktechnica.com/products/moloko). Sau đó hãng bán thêm [nắp Moloko tông ấm hoặc lạnh](https://werktechnica.com/products/werk-one-plates-extra-pre-order-copy), có thể khít hơn nắp gốc một chút. Plate mua thêm có [đồng đỏ, nhôm và FR4](https://werktechnica.com/products/copy-of-werk-one-plates-extra-pre-order).
+- **Năm bản:** Pale Peach, Space Cherry, Sera, Solaris và Moloko, mỗi bản phối nắp, đáy và plate khác nhau. Bản Moloko có [nắp nhôm phủ màu kem, đáy đồng đỏ, plate FR4](https://werktechnica.com/products/moloko).
+- **Pre-order R.1 Aftermath:** [dự kiến giao Q4/2024 hoặc Q1/2025](https://werktechnica.com/products/moloko).
+- **Phụ kiện bán thêm:** [nắp Moloko tông ấm hoặc lạnh](https://werktechnica.com/products/werk-one-plates-extra-pre-order-copy), có thể khít hơn nắp gốc một chút, và plate [đồng đỏ, nhôm, FR4](https://werktechnica.com/products/copy-of-werk-one-plates-extra-pre-order).
 
 ## Hợp với ai
 
