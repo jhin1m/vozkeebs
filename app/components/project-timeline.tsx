@@ -29,7 +29,7 @@ export function ProjectTimeline({projects, today}: {projects: ProjectSummary[]; 
       <p className="timeline-axis" aria-hidden="true"><span>{dayMonth(from)}</span><b>Hôm nay {dayMonth(today)}</b><span>{dayMonth(to)}</span></p>
       <ul>{rows.map(p => (
         <li key={p.topicId} className={daysBetween(today, p.closesOn) <= CLOSING_DAYS.soon ? 'is-closing' : undefined}>
-          <Link viewTransition to={projectPath(p.topicId)}>{p.name}</Link>
+          <Link viewTransition prefetch="intent" to={projectPath(p.topicId)}>{p.name}</Link>
           <span className="timeline-track" aria-hidden="true">
             <i style={{left: `${at(p.opensOn)}%`, width: `${at(today) - at(p.opensOn)}%`}} />
             <i className="timeline-left" style={{left: `${at(today)}%`, width: `${at(p.closesOn, 1) - at(today)}%`}} />

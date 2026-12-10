@@ -30,7 +30,7 @@ export function ProjectCard({project: p, today}: {project: ProjectSummary; today
     <article className={projectClass(p, today)}>
       <Cover file={p.cover} alt="" layout="TKL" style={isOpening ? {viewTransitionName: 'cover'} : undefined} />
       <div>
-        <h3><Link viewTransition to={projectPath(p.topicId)}>{p.name}</Link></h3>
+        <h3><Link viewTransition prefetch="intent" to={projectPath(p.topicId)}>{p.name}</Link></h3>
         <p>{p.summary}</p>
         <p className="gb-state"><b>{projectStateText(p, today)}</b><span>{p.kind}, {categoryLabel[p.category].toLowerCase()}{dates && `, ${dates}`}</span></p>
         <ProgressRow project={p} today={today} />

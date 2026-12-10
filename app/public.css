@@ -27,6 +27,9 @@
 .cap{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:24px;padding:0 9px 0 7px;border-radius:999px;background:var(--color-background-muted);color:var(--color-text-primary);font:600 12px/1 var(--font-family-body);white-space:nowrap}
 :is(.cap,.pick [class*=cap-])::before{content:'';flex:none;width:10px;height:10px;border-radius:3px;background:var(--cap);box-shadow:inset 0 -2px 0 var(--lip)}
 
+/* Thanh tải ở mép trên khi chờ trang kế tiếp; app/motion.css cho nó chạy dần từ trái tới đây. */
+.loading-bar{position:fixed;z-index:100;inset:0 0 auto;height:3px;background:var(--color-accent);transform-origin:left;transform:scaleX(.9);pointer-events:none}
+
 /* Đầu trang: logo, menu dạng viên, nút Sáng/Tối, nút Đóng góp. */
 .site-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;width:100%;padding:16px var(--inset)}
 .site-head a{color:var(--color-text-primary);text-decoration:none;white-space:nowrap}

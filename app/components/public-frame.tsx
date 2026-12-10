@@ -1,8 +1,8 @@
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import {Link} from '@astryxdesign/core/Link';
 import viVN from '@astryxdesign/core/locales/vi-VN.generated.js';
-import type {ReactNode} from 'react';
-import {Link as PageLink, useLocation} from 'react-router';
+import {type ReactNode, useEffect, useState} from 'react';
+import {Link as PageLink, useLocation, useNavigation} from 'react-router';
 import {SUBMIT_PATH} from '../lib/links';
 import {Logo} from './logo';
 import {SchemeSwitch} from './scheme-switch';
@@ -15,6 +15,21 @@ const NAV = [
   {href: '/bai-viet', label: 'Bài viết', section: '/bai-viet/'},
 ];
 
+/** Chờ lâu hơn chừng này mới hiện thanh tải, để lần chuyển trang nhanh không bị nháy. */
+const LOADING_DELAY = 150;
+
+/** Thanh mảnh ở mép trên trong lúc chờ dữ liệu trang kế tiếp: máy chủ ở xa, bấm link xong trang cũ còn đứng yên gần một giây. */
+function LoadingBar() {
+  const isLoading = useNavigation().state !== 'idle';
+  const [isShown, setIsShown] = useState(false);
+  useEffect(() => {
+    if (!isLoading) { setIsShown(false); return; }
+    const timer = setTimeout(() => setIsShown(true), LOADING_DELAY);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+  return isShown ? <div className="loading-bar" role="progressbar" aria-label="Đang tải trang" /> : null;
+}
+
 /** Khung của mọi trang công khai. `/admin` có khung riêng. Form đóng góp tải cả trang, như trong `RouterLink`. */
 export function PublicFrame({contactUrl, children}: {contactUrl: string | null; children: ReactNode}) {
   const {pathname} = useLocation();
@@ -22,10 +37,11 @@ export function PublicFrame({contactUrl, children}: {contactUrl: string | null; 
   return (
     <InternationalizationProvider locale="vi-VN" messages={{'vi-VN': viVN}}>
       <div className="page">
+        <LoadingBar />
         <header className="site-head">
-          <PageLink className="site-name" to="/" viewTransition aria-label="vozkeebs"><Logo /></PageLink>
+          <PageLink className="site-name" to="/" viewTransition prefetch="intent" aria-label="vozkeebs"><Logo /></PageLink>
           <nav aria-label="Chính">
-            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
+            <ul>{NAV.map(({href, label}) => <li key={href}><PageLink to={href} viewTransition prefetch="intent" aria-current={current?.href === href ? (href === pathname ? 'page' : 'true') : undefined}>{label}</PageLink></li>)}</ul>
           </nav>
           <SchemeSwitch />
           <PageLink className="site-give" to={SUBMIT_PATH} reloadDocument aria-current={pathname === SUBMIT_PATH ? 'page' : undefined}>Đóng góp</PageLink>

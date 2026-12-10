@@ -26,6 +26,8 @@
   .compare-bar i{transform-origin:left;animation:grow .8s var(--move) backwards}
   .compare dl>div:last-child .compare-bar i{animation-delay:.15s}
   .progress i{transform-origin:left;animation:grow .8s var(--move) backwards}
+  /* Thanh tải chạy nhanh lúc đầu rồi chậm dần, không chạm hết mép để không giống đã xong. */
+  .loading-bar{animation:grow 5s cubic-bezier(.08,.8,.2,1) backwards}
 
   /* Thẻ bài viết nhô lên như keycap, lộ mép dưới, và lún xuống khi bấm. */
   .page :is(.post,.article-board){--rise:var(--color-border-emphasized);transition:translate .2s var(--move),box-shadow .2s var(--move)}

@@ -41,7 +41,7 @@ export default function Articles({loaderData: {articles}}: Route.ComponentProps)
         <article key={a.slug} className="post">
           <Cover file={a.cover} alt="" layout="TKL" />
           <div>
-            <h2><Link viewTransition to={articlePath(a.slug)}>{a.title}</Link></h2>
+            <h2><Link viewTransition prefetch="intent" to={articlePath(a.slug)}>{a.title}</Link></h2>
             <p>{a.summary}</p>
             <p className="article-meta">{a.author}, {a.date}</p>
           </div>
