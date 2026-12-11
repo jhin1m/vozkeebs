@@ -5,6 +5,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {useState} from 'react';
 import {FIELDS, type Field, type FieldName, inputText, valueText} from '../../lib/fields';
+import {ColorwayField} from './colorway-field';
 
 interface Props { name: FieldName; value: unknown; error?: string | undefined; label?: string }
 
@@ -33,6 +34,7 @@ export function AdminField({name, value, error, label}: Props) {
         <input type="hidden" name={name} value={badDate ?? text} />
       </>
     );
+    case 'colorway': return <ColorwayField name={name} label={common.label} description={field.description} value={value} error={error} />;
     case 'integer': return <TextInput {...common} htmlName={name} value={text} onChange={setText} inputMode="numeric" autoComplete="off" />;
     default: return <TextInput {...common} htmlName={name} value={text} onChange={setText} type={field.input === 'url' ? 'url' : 'text'} autoComplete="off" />;
   }

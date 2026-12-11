@@ -7,6 +7,9 @@ import type {Db} from '../db/client.ts';
 import {openMigratedDb} from '../db/migrate.ts';
 import {auditLog, boards, images, pricePoints, projects} from '../db/schema.ts';
 import {addImages, addPrice, arrangeImages, type ImageRef, readEntity, saveEntity} from './edit.ts';
+import {setExportScheduler} from './export-scheduler.ts';
+import {describeChanges, readFields} from './fields.ts';
+import {decodeMix} from './keycap-colors.ts';
 import {restoreEntry} from './restore.ts';
 
 const AN = 'an@example.com';
@@ -110,6 +113,44 @@ test('IC/GB: ngày đóng trước ngày mở bị từ chối, kể cả khi ch
   expect(() => saveEntity(db, 'project', 1, {closesOn: '2026-11-30'}, {updatedAt, actor: AN})).toThrow(expect.objectContaining({fields: {closesOn: 'Ngày đóng phải sau ngày mở'}}));
   saveEntity(db, 'project', 1, {closesOn: null, stage: 'producing'}, {updatedAt, actor: AN});
   expect(db.select().from(projects).get()).toMatchObject({closesOn: null, stage: 'producing'});
+});
+
+test('IC/GB: lưu màu keycap có nhật ký và lệnh xuất lại, hex sai báo đúng ô, khôi phục trả màu cũ, gửi trống thành null', () => {
+  const request = vi.fn();
+  setExportScheduler({request, status: () => ({state: 'idle', lastSuccessAt: null, error: null}), stop: () => {}});
+  try {
+    const project = () => db.select().from(projects).get()!;
+    const aero = decodeMix('TU1.GE1-TU2.GE1-V2.GE1')!;
+    const form = (colorway: string) => {
+      const data = new FormData();
+      data.set('colorway', colorway);
+      return readFields(data, ['colorway']);
+    };
+    saveEntity(db, 'project', 1, form(JSON.stringify(aero)), {updatedAt: project().updatedAt, actor: AN});
+    expect(project().colorway).toEqual(aero);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(lastEntry()).toMatchObject({action: 'edit', entityType: 'project', before: {colorway: null}, after: {colorway: aero}});
+    expect(describeChanges(lastEntry().before, lastEntry().after)).toEqual([{label: 'Màu keycap', before: 'Để trống', after: 'Alpha TU1/GE1 · Modifiers TU2/GE1 · Accent V2/GE1'}]);
+
+    const broken = {...aero, mod: {...aero.mod, bg: {code: null, hex: 'teal'}}};
+    expect(() => saveEntity(db, 'project', 1, form(JSON.stringify(broken)), {updatedAt: project().updatedAt, actor: AN}))
+      .toThrow(expect.objectContaining({fields: {colorway: 'Màu phải ở dạng #rrggbb'}}));
+    expect(() => saveEntity(db, 'project', 1, form('{không phải JSON'), {updatedAt: project().updatedAt, actor: AN}))
+      .toThrow(expect.objectContaining({fields: {colorway: expect.any(String)}}));
+
+    const olivia = decodeMix('CP.N9-N9.CP-CP.N9')!;
+    saveEntity(db, 'project', 1, form(JSON.stringify(olivia)), {updatedAt: project().updatedAt, actor: AN});
+    restore(lastEntry().id);
+    expect(project().colorway).toEqual(aero);
+    expect(lastEntry().action).toBe('restore');
+
+    saveEntity(db, 'project', 1, form(''), {updatedAt: project().updatedAt, actor: AN});
+    expect(project().colorway).toBeNull();
+    restore(lastEntry().id);
+    expect(project().colorway).toEqual(aero);
+  } finally {
+    setExportScheduler(undefined);
+  }
 });
 
 const ref = (name: string): ImageRef => {

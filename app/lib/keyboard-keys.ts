@@ -1,7 +1,7 @@
 import type {Layout} from './layouts.ts';
 
-/** Vị trí và cỡ tính theo 1u. `half` là nửa nghiêng của phím Alice. */
-export interface Key { x: number; y: number; w: number; h: number; label: string; isModifier: boolean; half?: 'left' | 'right' }
+/** Vị trí và cỡ tính theo 1u. `half` là nửa nghiêng của phím Alice. `isNumpad`: phím số bên phải của 1800, in một tầng chữ. */
+export interface Key { x: number; y: number; w: number; h: number; label: string; isModifier: boolean; half?: 'left' | 'right'; isNumpad?: true }
 
 /** Mỗi hàng là chuỗi "nhãn:rộng" cách nhau bởi khoảng trắng; "_:rộng" là chỗ trống. */
 const row = (y: number, spec: string, x0 = 0, allModifiers = false, half?: Key['half']): Key[] => {
@@ -28,6 +28,7 @@ const block = (y: number, shiftRow: string, bottomRow: string): Key[] => [
   ...row(y + 4, bottomRow),
 ];
 const withBacktick = (keys: Key[]) => keys.map(k => (k.label === 'Esc' ? {...k, label: '`'} : k));
+const numpad = (keys: Key[]) => keys.map(k => ({...k, isNumpad: true as const}));
 
 const SHIFT = 'Shift:2.25 Z X C V B N M , . / Shift:2.75';
 const BOTTOM = 'Ctrl:1.25 Win:1.25 Alt:1.25 Space:6.25 Alt:1.25 Win:1.25 Fn:1.25 Ctrl:1.25';
@@ -55,8 +56,10 @@ export const KEYS: Record<Layout, Key[]> = {
   TKL: tkl,
   '1800': [
     ...tkl,
-    ...row(1.25, 'Num / * -', 18.5, true), ...row(2.25, '7 8 9', 18.5), ...row(3.25, '4 5 6', 18.5), ...row(4.25, '1 2 3', 18.5), ...row(5.25, '0:2 .', 18.5),
-    {x: 21.5, y: 2.25, w: 1, h: 2, label: '+', isModifier: true}, {x: 21.5, y: 4.25, w: 1, h: 2, label: 'Ent', isModifier: true},
+    ...numpad([
+      ...row(1.25, 'Num / * -', 18.5, true), ...row(2.25, '7 8 9', 18.5), ...row(3.25, '4 5 6', 18.5), ...row(4.25, '1 2 3', 18.5), ...row(5.25, '0:2 .', 18.5),
+      {x: 21.5, y: 2.25, w: 1, h: 2, label: '+', isModifier: true}, {x: 21.5, y: 4.25, w: 1, h: 2, label: 'Ent', isModifier: true},
+    ]),
   ],
   Alice: [
     ...row(0.4, 'Esc', 0, true), ...row(1.4, 'PgUp', 0, true), ...row(2.4, 'PgDn', 0, true),

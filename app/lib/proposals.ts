@@ -25,7 +25,8 @@ export const sheetProposalSchema = z.discriminatedUnion('change', [
   z.strictObject({change: z.literal('missing'), slug: z.string()}),
 ]);
 
-const crawledFields = projectSchema.omit({stage: true, isHidden: true});
+/** Màu keycap đi riêng qua đề xuất `colorway`, vì admin phải chọn nhóm và kiểm từng mã. */
+export const crawledFields = projectSchema.omit({stage: true, isHidden: true, colorway: true});
 const crawlContext = {
   topicId: topicNumber,
   /** Ảnh để admin chọn một tấm làm bìa, theo thứ tự trong bài. */
@@ -83,11 +84,26 @@ export const profileProposalSchema = z.strictObject({
 });
 export type ProfileProposal = z.input<typeof profileProposalSchema>;
 
+const colorCode = z.string().trim().min(1).max(80).nullable();
+/** Một dòng bảng màu trong bài GB keycap, chép nguyên văn: mã có thể là GMK, RAL, Pantone hay chữ thường như "white". */
+export const colorRowSchema = z.strictObject({
+  group: z.string().trim().min(1).max(80),
+  base: colorCode,
+  legend: colorCode,
+  /** Câu gốc chứa các mã, để admin đối chiếu. */
+  quote: z.string().max(400),
+});
+export type ColorRowProposal = z.output<typeof colorRowSchema>;
+export const MAX_COLOR_ROWS = 12;
+/** Bảng màu crawler đọc được trong bài GB keycap. Duyệt xong thì ghi `projects.colorway` của topic đó. */
+export const colorwayProposalSchema = z.strictObject({topicId: topicNumber, rows: z.array(colorRowSchema).min(1).max(MAX_COLOR_ROWS)});
+export type ColorwayProposal = z.input<typeof colorwayProposalSchema>;
+
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 const tagged = <K extends ReviewKind, T extends z.ZodType>(kind: K, proposal: T) => z.object({kind: z.literal(kind), proposal});
 const anyProposal = z.discriminatedUnion('kind', [
   tagged('sheet', sheetProposalSchema), tagged('crawl', crawlProposalSchema), tagged('photo', photoProposalSchema), tagged('price', priceProposalSchema),
-  tagged('profile', profileProposalSchema),
+  tagged('profile', profileProposalSchema), tagged('colorway', colorwayProposalSchema),
 ]);
 export type ParsedProposal = z.output<typeof anyProposal>;
 

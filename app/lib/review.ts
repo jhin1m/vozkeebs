@@ -8,10 +8,11 @@ import {type Tx, writeAudit} from './audit.ts';
 import {appendImages, applyPatch, commit, type ImageRef, readEntity, recordPrice, replaceImages} from './edit.ts';
 import type {Values} from './fields.ts';
 import {topicUrl} from './geekhack.ts';
+import {buildColorway, readColorRows} from './keycap-colors.ts';
 import {copyImage} from './image-store.ts';
 import {imagesDir, pendingImagesDir} from './paths.ts';
 import {vietnamToday} from './project-state.ts';
-import {newBoardSchema, parseProposal, type ParsedProposal, pendingFiles, type PendingPhoto, sheetProposalSchema} from './proposals.ts';
+import {crawledFields, newBoardSchema, parseProposal, type ParsedProposal, pendingFiles, type PendingPhoto, sheetProposalSchema} from './proposals.ts';
 import {boardSchema, check, checkPairs, fillRange, pricePointSchema, profileSchema, projectSchema} from './records.ts';
 import {fold} from './search.ts';
 import {UserError} from './user-error.ts';
@@ -22,20 +23,22 @@ type NewReviewItem = Pick<typeof reviewItems.$inferInsert, 'kind' | 'boardId' | 
   subject: string;
   /** Thứ dùng để nhận ra đề xuất cũ; mặc định là chính `proposal`. */
   identity?: unknown;
+  /** Đề xuất y hệt đã được duyệt cũng không hỏi lại. Dùng khi duyệt xong thì dữ liệu đã đúng như đề xuất, như màu keycap. */
+  isApprovalFinal?: boolean;
 };
 
 /**
  * Đưa một đề xuất do máy tạo vào hàng chờ. Đề xuất y hệt đang chờ hoặc đã bị bỏ qua thì không hỏi lại;
  * đề xuất mới cho cùng mục thay thế đề xuất cũ chưa duyệt.
  */
-export const enqueueReview = (db: Db, {identity, ...item}: NewReviewItem): 'added' | 'duplicate' =>
+export const enqueueReview = (db: Db, {identity, isApprovalFinal, ...item}: NewReviewItem): 'added' | 'duplicate' =>
   db.transaction(tx => {
     const fingerprint = createHash('sha256').update(JSON.stringify(identity ?? item.proposal)).digest('hex');
     const sameSubject = eq(reviewItems.subject, item.subject);
     tx.update(reviewItems).set({status: 'superseded'})
       .where(and(sameSubject, eq(reviewItems.status, 'pending'), ne(reviewItems.fingerprint, fingerprint))).run();
     const known = tx.select({id: reviewItems.id}).from(reviewItems)
-      .where(and(sameSubject, eq(reviewItems.fingerprint, fingerprint), inArray(reviewItems.status, ['pending', 'rejected'])))
+      .where(and(sameSubject, eq(reviewItems.fingerprint, fingerprint), inArray(reviewItems.status, isApprovalFinal ? ['pending', 'rejected', 'approved'] : ['pending', 'rejected'])))
       .get();
     if (known) return 'duplicate';
     tx.insert(reviewItems).values({...item, fingerprint}).run();
@@ -65,6 +68,7 @@ export const proposedValues = (parsed: ParsedProposal): Values => {
     case 'sheet': return parsed.proposal.change === 'new' ? parsed.proposal.board : parsed.proposal.change === 'update' ? parsed.proposal.fields : {};
     case 'crawl': return parsed.proposal.fields;
     case 'profile': return parsed.proposal.fields;
+    case 'colorway': return {colorway: buildColorway(readColorRows(parsed.proposal.rows)).colorway};
     case 'photo': return {...newBoardValues(parsed.proposal.boardName), author: parsed.proposal.author};
     case 'price': {
       const {boardName, marketMin, marketMax, observedOn, evidenceUrl} = parsed.proposal;
@@ -72,6 +76,9 @@ export const proposedValues = (parsed: ParsedProposal): Values => {
     }
   }
 };
+
+/** Admin chọn nhóm ở trình duyệt nên server chỉ biết bộ màu chưa đủ, không biết thiếu nhóm nào; bảng duyệt đã chỉ ra nhóm thiếu. */
+export const COLORWAY_INCOMPLETE = 'Chưa đủ màu nền và màu chữ. Chọn màu cho các ô còn trống trong bảng.';
 
 const STATUS_TEXT = {approved: 'đăng', rejected: 'từ chối'} as const;
 
@@ -144,7 +151,7 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
       const covers = photos.map(photo => ({...photo, sourceUrl: topicUrl(topicId)}));
       if (change === 'new') {
         if (existing) throw new UserError('Topic này đã có trên web. Hãy từ chối mục này rồi sửa ở trang IC / GB.', {status: 409});
-        const fields = check(projectSchema.omit({stage: true, isHidden: true}), values);
+        const fields = check(crawledFields, values);
         checkPairs(fields);
         const {id} = tx.insert(projects).values({...fields, topicId}).returning({id: projects.id}).get();
         const list = covers.map(c => ({...c, author: fields.author}));
@@ -154,11 +161,19 @@ const apply = (tx: Tx, item: ReviewRow, parsed: ParsedProposal, values: Values, 
       }
       if (!existing) throw new UserError('Topic này chưa có trên web nên không cập nhật được. Hãy từ chối mục này.', {status: 409});
       const current = readEntity(tx, 'project', existing.id);
-      const fields = check(projectSchema.partial(), values);
+      const fields = check(crawledFields.partial(), values);
       const author = (fields.author === undefined ? current.author : fields.author) as string | null;
       const patch = covers.length ? {...fields, images: appendImages(covers.map(c => ({...c, author})), current.images)} : fields;
       applyPatch(tx, 'project', existing.id, patch, by);
       return {projectId: existing.id};
+    }
+    case 'colorway': {
+      const project = tx.select({id: projects.id}).from(projects).where(eq(projects.topicId, parsed.proposal.topicId)).get();
+      if (!project) throw new UserError('Topic này chưa có trên web. Đăng mục IC / GB trước rồi duyệt màu.', {status: 409});
+      if (!values.colorway) throw new UserError('Chưa đủ màu.', {fields: {colorway: COLORWAY_INCOMPLETE}});
+      const {colorway} = check(projectSchema.pick({colorway: true}), values);
+      applyPatch(tx, 'project', project.id, {colorway}, by);
+      return {projectId: project.id};
     }
     case 'profile': {
       const boardId = requireBoard(item);

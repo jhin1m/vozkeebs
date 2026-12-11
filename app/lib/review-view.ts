@@ -8,7 +8,7 @@ import {topicUrl} from './geekhack.ts';
 import {linksIn} from './markdown.ts';
 import {pendingImagesDir} from './paths.ts';
 import {rangeText, toRange} from './price.ts';
-import {parseProposal, type PendingPhoto, type ReviewKind} from './proposals.ts';
+import {type ColorRowProposal, parseProposal, type PendingPhoto, type ReviewKind} from './proposals.ts';
 import {proposedValues} from './review.ts';
 import {videoUrl} from './videos.ts';
 
@@ -32,6 +32,8 @@ export interface ReviewView {
   photos: PendingPhoto[];
   /** `cover`: chọn một ảnh bìa. `many`: chọn các ảnh được nhận. */
   photoMode: 'cover' | 'many' | null;
+  /** Bảng màu crawler đọc được, để admin chọn nhóm và đối chiếu mã. Chỉ đề xuất màu keycap có. */
+  colorRows: ColorRowProposal[] | null;
   /** `null` khi đề xuất hỏng, chỉ từ chối được. */
   approveLabel: string | null;
   rejectLabel: string;
@@ -51,7 +53,7 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
   if (!parsed) {
     return {
       ...base, title: 'Đề xuất bị hỏng', isNew: false, target: null, original: null, purpose: 'Không đọc được nội dung nên không đăng được.', facts: [{label: 'Dữ liệu', text: JSON.stringify(item.proposal).slice(0, 500)}],
-      fields: [], photos: [], photoMode: null, approveLabel: null, rejectLabel: 'Từ chối', done: {approve: '', reject: 'Đã từ chối đề xuất bị hỏng.'},
+      fields: [], photos: [], photoMode: null, colorRows: null, approveLabel: null, rejectLabel: 'Từ chối', done: {approve: '', reject: 'Đã từ chối đề xuất bị hỏng.'},
     };
   }
 
@@ -89,6 +91,17 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
     if (proposal.price) facts.push({label: 'Giá trong bài', text: proposal.price});
     // AI ghép tên với link, nên admin cần thấy link thật sự dẫn tới đâu.
     for (const {name, url} of proposal.vendors) facts.push({label: 'Vendor', ...(url ? {text: `${name} (${new URL(url).host})`, href: url} : {text: name})});
+  }
+  if (parsed.kind === 'colorway') {
+    const {topicId} = parsed.proposal;
+    const project = db.select().from(projects).where(eq(projects.topicId, topicId)).get();
+    current = project;
+    title = project?.name ?? `Topic ${topicId}`;
+    target = project ? {label: 'Mở trang sửa IC / GB', href: `/admin/ic-gb/${project.id}`} : null;
+    original = {label: 'Mở bài gốc trên geekhack', href: topicUrl(topicId)};
+    purpose = 'Máy đọc bảng màu trong bài geekhack. Duyệt để trang bộ keycap hiện mục Thử trên layout.';
+    [approveLabel, rejectLabel] = ['Duyệt màu', 'Bỏ đề xuất'];
+    if (!project) facts.push({label: 'Lưu ý', text: 'Topic này chưa có trên web. Đăng mục IC / GB trước rồi duyệt màu.'});
   }
   if (parsed.kind === 'profile') {
     const {sources, fields} = parsed.proposal;
@@ -129,8 +142,9 @@ export const describeItem = (db: Db, item: ReviewRow, pendingDir = pendingImages
   return {
     ...base, title, purpose, original, target, isNew, facts, approveLabel, rejectLabel, photos,
     photoMode: photos.length ? photoMode : null,
+    colorRows: parsed.kind === 'colorway' ? parsed.proposal.rows : null,
     done: {
-      approve: `${isRemoval ? 'Đã ẩn khỏi web' : 'Đã đăng'}: ${title}.`,
+      approve: `${isRemoval ? 'Đã ẩn khỏi web' : parsed.kind === 'colorway' ? 'Đã lưu màu keycap' : 'Đã đăng'}: ${title}.`,
       reject: isRemoval ? `Giữ trên web: ${title}.` : `Đã từ chối: ${title}. ${parsed.kind === 'photo' ? 'Ảnh gửi kèm đã bị xoá.' : 'Muốn lấy lại thì vào Nhật ký.'}`,
     },
     fields: inFieldOrder(proposedValues(parsed)).map(([name, value]) => ({

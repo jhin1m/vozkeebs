@@ -15,6 +15,7 @@ import {adminImageUrl} from '../../lib/image-url';
 import type {ReviewView} from '../../lib/review-view';
 import {timeText} from '../../lib/time-text';
 import {AdminField} from './admin-field';
+import {ColorwayReview} from './colorway-review';
 import {IntroField} from './intro-field';
 
 /** Enter trong ô chữ sẽ bấm nút đầu tiên, tức là đăng lên web khi chưa xem hết. */
@@ -23,7 +24,7 @@ const ignoreEnter = (event: KeyboardEvent<HTMLFormElement>) => {
 };
 
 const FACTS_TITLE: Record<ReviewView['kind'], string> = {
-  crawl: 'Giá và nơi bán ghi trong bài', profile: 'Nguồn để đối chiếu', price: 'Chi tiết báo giá', photo: 'Chi tiết', sheet: 'Chi tiết',
+  crawl: 'Giá và nơi bán ghi trong bài', profile: 'Nguồn để đối chiếu', price: 'Chi tiết báo giá', photo: 'Chi tiết', sheet: 'Chi tiết', colorway: 'Chi tiết',
 };
 
 /** Hỏi lại trước khi rời mục đang sửa dở. Gửi form thì không hỏi. */
@@ -69,7 +70,8 @@ export function ReviewDetail({item, formUrl, result}: {item: ReviewView; formUrl
         </VStack>
         {item.flags.length > 0 && <Banner status="warning" title="Kiểm tra trước khi đăng" description={<ul className="admin-flags">{item.flags.map(flag => <li key={flag}>{flag}</li>)}</ul>} />}
         {item.photoMode && <PhotoChoice item={item} isCover={item.photoMode === 'cover'} />}
-        {item.fields.length > 0 && (
+        {item.colorRows && <ColorwayReview rows={item.colorRows} current={item.fields.find(field => field.name === 'colorway')?.current ?? null} error={errors.colorway} />}
+        {!item.colorRows && item.fields.length > 0 && (
           <ul className="admin-form-grid">
             {item.fields.map(field => (
               <li key={field.name} className={isWideField(field.name) || FIELDS[field.name].input === 'flag' ? 'is-wide' : undefined}>

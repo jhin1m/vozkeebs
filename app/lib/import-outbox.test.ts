@@ -7,12 +7,14 @@ import sharp from 'sharp';
 import {afterEach, beforeEach, expect, test, vi} from 'vitest';
 import type {Db} from '../db/client.ts';
 import {openMigratedDb} from '../db/migrate.ts';
-import {projects, reviewItems} from '../db/schema.ts';
+import {auditLog, projects, reviewItems} from '../db/schema.ts';
 import {cleanUp} from './clean-up.ts';
 import {crawlerWarnings} from './crawler-status.ts';
 import {saveEntity} from './edit.ts';
+import {setExportScheduler} from './export-scheduler.ts';
 import {importOutbox} from './import-outbox.ts';
-import {approveReview, rejectReview} from './review.ts';
+import {decodeMix} from './keycap-colors.ts';
+import {approveReview, COLORWAY_INCOMPLETE, rejectReview} from './review.ts';
 import {describeItem} from './review-view.ts';
 
 const saved = vi.hoisted(() => ({then: () => {}}));
@@ -274,6 +276,75 @@ test('mục đang ghi dở không bị đọc', async () => {
   rmSync(dir, {recursive: true});
   expect(await run()).toEqual({added: 0, unchanged: 0, failed: 0, postponed: 0});
   expect(existsSync(join(dirs.outbox, `.tmp-${nameOf(200, 1)}`))).toBe(true);
+});
+
+const AERO = [
+  {group: 'Alphas', base: 'TU1', legend: 'GE1', quote: 'Alphas: TU1 / GE1'},
+  {group: 'Modifiers', base: 'TU2', legend: 'GE1', quote: 'Modifiers: TU2 / GE1'},
+  {group: 'Accents', base: 'V2', legend: 'GE1', quote: 'Accents: V2 / GE1'},
+];
+const colorItems = () => queue().filter(row => row.kind === 'colorway');
+
+test('bộ keycap có bảng màu thành đề xuất màu riêng; duyệt thì ghi màu, có nhật ký và lệnh xuất lại', async () => {
+  const request = vi.fn();
+  setExportScheduler({request, status: () => ({state: 'idle', lastSuccessAt: null, error: null}), stop: () => {}});
+  try {
+    put(100, 1, {fields: {name: 'GMK Cũ', author: 'zed', summary: 'Admin viết'}, colors: AERO});
+    expect(await run()).toMatchObject({added: 1, failed: 0});
+    const [colors] = colorItems();
+    expect(colors).toMatchObject({subject: 'colorway:100', projectId: 1, proposal: {topicId: 100, rows: AERO}});
+    expect(describeItem(db, colors!, dirs.pending)).toMatchObject({title: 'GMK Cũ', approveLabel: 'Duyệt màu', rejectLabel: 'Bỏ đề xuất', colorRows: AERO});
+
+    expect(approve(colors!.id)).toEqual({projectId: 1});
+    expect(project()!.colorway).toEqual(decodeMix('TU1.GE1-TU2.GE1-V2.GE1'));
+    expect(db.select().from(auditLog).all().at(-1)).toMatchObject({action: 'approve', entityType: 'project', entityId: 1, before: {colorway: null}});
+    expect(request).toHaveBeenCalled();
+
+    // Đọc lại đúng bảng màu đã duyệt, câu trích khác đi, thì không hỏi lại.
+    put(100, 2, {fields: {name: 'GMK Cũ', author: 'zed', summary: 'Admin viết'}, colors: AERO.map(row => ({...row, quote: `${row.quote}.`}))});
+    expect(await run()).toMatchObject({added: 0, unchanged: 1});
+    expect(colorItems()).toEqual([]);
+  } finally {
+    setExportScheduler(undefined);
+  }
+});
+
+test('bài ghi đúng màu trang đang có thì không hỏi; màu khác thì admin thấy màu đang có trước khi duyệt', async () => {
+  put(100, 1, {fields: {name: 'GMK Cũ', author: 'zed', summary: 'Admin viết'}});
+  await run();
+  db.update(projects).set({colorway: decodeMix('TU1.GE1-TU2.GE1-V2.GE1')}).where(eq(projects.id, 1)).run();
+
+  put(100, 2, {fields: {name: 'GMK Cũ', author: 'zed', summary: 'Admin viết'}, colors: AERO.map(row => ({...row, group: row.group.replace(/s$/, '')}))});
+  await run();
+  expect(colorItems()).toEqual([]);
+
+  put(100, 3, {fields: {name: 'GMK Cũ', author: 'zed', summary: 'Admin viết'}, colors: AERO.map(row => ({...row, base: row.base === 'TU1' ? 'N9' : row.base}))});
+  await run();
+  const [colors] = colorItems();
+  expect(describeItem(db, colors!, dirs.pending).fields).toMatchObject([{name: 'colorway', current: 'Alpha TU1/GE1 · Modifiers TU2/GE1 · Accent V2/GE1'}]);
+});
+
+test('mục không phải keycap hoặc không có màu thì không có đề xuất màu', async () => {
+  put(300, 1, {fields: {category: 'keyboard'}, colors: AERO});
+  put(301, 1);
+  expect(await run()).toMatchObject({added: 2, failed: 0});
+  expect(queue().map(row => row.kind)).toEqual(['crawl', 'crawl']);
+});
+
+test('topic chưa lên web: duyệt màu báo lỗi và không ghi gì, đăng IC / GB xong thì duyệt được', async () => {
+  put(400, 1, {colors: AERO.slice(0, 1)});
+  expect(await run()).toMatchObject({added: 1});
+  const [colors] = colorItems();
+  const [crawl] = queue().filter(row => row.kind === 'crawl');
+  expect(() => approve(colors!.id)).toThrow('Topic này chưa có trên web. Đăng mục IC / GB trước rồi duyệt màu.');
+  expect(colorItems()).toHaveLength(1);
+
+  const {projectId} = approve(crawl!.id) as {projectId: number};
+  // Chỉ có dòng Alpha: chưa biết màu mod nên chưa duyệt được với màu đề xuất.
+  expect(() => approve(colors!.id)).toThrow(expect.objectContaining({fields: {colorway: COLORWAY_INCOMPLETE}}));
+  const chosen = decodeMix('TU1.GE1-N9.GE1-V2.GE1');
+  approve(colors!.id, {colorway: chosen});
+  expect(db.select().from(projects).where(eq(projects.id, projectId)).get()!.colorway).toEqual(chosen);
 });
 
 const NOW = Date.parse('2026-12-08T12:00:00Z');

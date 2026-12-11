@@ -9,6 +9,9 @@
   .scheme-key{transition:translate .3s var(--move),background-color .3s}
   .scheme-key svg{transition:opacity .2s}
   .pick button,.site-head li a{transition:border-color .15s,background-color .15s,color .15s}
+  /* Thử keycap: đổi layout thì bàn phím mới mờ dần vào; mẫu màu và ô đang tô đổi viền mượt. */
+  .keycap-stage .keycap-board{animation:fade .35s backwards}
+  .swatch::before,.color-cell,.mixer-presets button{transition:border-color .15s,background-color .15s,box-shadow .15s}
 
   /* Thanh của Bảng giá và timeline IC / GB mọc ra từ trái. */
   .spread-bar i{transform-origin:left;animation:grow .7s var(--move) backwards}

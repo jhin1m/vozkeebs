@@ -10,6 +10,7 @@ export default [
     route('ic-gb/:topic', 'routes/project.tsx'),
     route('bai-viet', 'routes/articles.tsx'),
     route('bai-viet/:slug', 'routes/article.tsx'),
+    route('phoi-mau', 'routes/mixer.tsx'),
     // Trang động: app trả lời, không xuất ra bản tĩnh.
     route('submit', 'routes/submit.tsx'),
     route('*', 'routes/not-found.tsx'),

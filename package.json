@@ -23,11 +23,13 @@
     "outbox:import": "node scripts/import-outbox.ts",
     "layouts": "node scripts/draw-layouts.ts && node scripts/draw-decor.ts",
     "logo": "node scripts/draw-logo.ts",
+    "colorways": "node scripts/import-colorways.ts",
     "export": "NODE_ENV=production node scripts/export.ts",
     "serve:site": "node scripts/serve-site.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",
+    "@fontsource/arimo": "5.3.1",
     "@fontsource/be-vietnam-pro": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@fontsource/plus-jakarta-sans": "5.3.1",

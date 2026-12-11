@@ -1,3 +1,4 @@
+import {codeLabel, type Colorway, GROUP_TEXT, KEY_GROUPS, PARTS} from './keycap-colors.ts';
 import {LAYOUTS, layoutLabel} from './layouts.ts';
 import {rangeText, toRange} from './price.ts';
 import type {ProjectCategory, ProjectKind, ProjectStage} from './project-state.ts';
@@ -9,8 +10,8 @@ import {type BoardVideo, readVideo, videoText} from './videos.ts';
 type Option = {value: string; label: string};
 export interface Field {
   label: string;
-  /** `lines`: mỗi dòng một mục. `videos`: mỗi dòng một video. `flag`: ô đánh dấu. */
-  input: 'text' | 'long' | 'lines' | 'videos' | 'integer' | 'date' | 'url' | 'choice' | 'flag';
+  /** `lines`: mỗi dòng một mục. `videos`: mỗi dòng một video. `flag`: ô đánh dấu. `colorway`: màu keycap, form gửi JSON. */
+  input: 'text' | 'long' | 'lines' | 'videos' | 'integer' | 'date' | 'url' | 'choice' | 'flag' | 'colorway';
   /** Số dòng của ô nhiều dòng, khi cần khác mặc định. */
   rows?: number;
   isOptional?: boolean;
@@ -55,6 +56,7 @@ export const FIELDS = {
   closesOn: {label: 'Ngày đóng', input: 'date', isOptional: true},
   stage: {label: 'Giai đoạn', input: 'choice', options: options(stageLabel)},
   summary: {label: 'Tóm tắt', input: 'long', isOptional: true},
+  colorway: {label: 'Màu keycap', input: 'colorway', isOptional: true, description: 'Chỉ cho bộ keycap: màu nền và màu chữ của ba nhóm phím. Có màu thì trang của mục này hiện phần thử trên layout.'},
   title: {label: 'Tiêu đề', input: 'text'},
   body: {label: 'Nội dung', input: 'long'},
   status: {label: 'Trạng thái', input: 'choice', options: options({draft: 'Nháp', published: 'Đã đăng'})},
@@ -69,11 +71,18 @@ export type Values = Record<string, unknown>;
 export const inFieldOrder = (values: Values): [FieldName, unknown][] => (Object.keys(FIELDS) as FieldName[]).filter(name => name in values).map(name => [name, values[name]]);
 
 /** Ô nhiều dòng chiếm cả hàng trong form. */
-export const isWideField = (name: FieldName) => ['lines', 'videos', 'long'].includes(FIELDS[name].input);
+export const isWideField = (name: FieldName) => ['lines', 'videos', 'long', 'colorway'].includes(FIELDS[name].input);
 
 export const fieldOf = (name: string): Field | undefined => (FIELDS as Record<string, Field>)[name];
 
 const readInteger = (text: string) => (/^\d+$|^\d{1,3}(\.\d{3})+$/.test(text) ? Number(text.replaceAll('.', '')) : text);
+const readJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
 
 /** Đổi dữ liệu form sang kiểu của database. Chữ không đọc được thì giữ nguyên để bước kiểm tra báo lỗi đúng ô. */
 export const readFields = (form: FormData, names: readonly FieldName[]): Values => {
@@ -91,16 +100,21 @@ export const readFields = (form: FormData, names: readonly FieldName[]): Values 
     else if (input === 'videos') values[name] = lines().map(readVideo);
     else if (input === 'long') values[name] = text.replace(/\r\n/g, '\n');
     else if (!text) values[name] = null;
+    else if (input === 'colorway') values[name] = readJson(text);
     else values[name] = input === 'integer' ? readInteger(text) : text;
   }
   return values;
 };
 
 const dateText = (date: string) => date.split('-').reverse().join('/');
+/** "Alpha CP/N9 · Mod N9/CP · Accent RO2/CP": màu nền rồi màu chữ của từng nhóm. */
+const colorwayText = (colors: Colorway) =>
+  KEY_GROUPS.map(group => `${GROUP_TEXT[group].name} ${PARTS.map(part => codeLabel(colors[group][part])).join('/')}`).join(' · ');
 
 /** Chữ trong ô sửa; `readFields` đọc ngược lại được. */
 export const inputText = (name: FieldName, value: unknown): string => {
   if (FIELDS[name].input === 'videos') return ((value ?? []) as BoardVideo[]).map(videoText).join('\n');
+  if (FIELDS[name].input === 'colorway') return value ? JSON.stringify(value) : '';
   return Array.isArray(value) ? value.join('\n') : value === null || value === undefined ? '' : String(value);
 };
 
@@ -111,6 +125,7 @@ export const valueText = (name: string, value: unknown): string => {
   if (field?.input === 'flag') return value ? 'Có' : 'Không';
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return EMPTY;
   if (field?.input === 'videos') return inputText('videos', value);
+  if (field?.input === 'colorway') return colorwayText(value as Colorway);
   if (Array.isArray(value)) return value.join('\n');
   if (name === 'publishedAt') return timeText(String(value));
   if (field?.input === 'choice') return field.options?.find(o => o.value === value)?.label ?? String(value);

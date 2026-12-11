@@ -18,6 +18,7 @@ import type {Route} from './+types/project-edit';
 const GROUPS: FieldGroup[] = [
   {title: 'Thông tin chính', names: ['name', 'author', 'kind', 'category', 'summary']},
   {title: 'Thời gian', names: ['opensOn', 'closesOn', 'stage']},
+  {title: 'Thử trên layout', names: ['colorway']},
   {title: 'Hiển thị', names: ['isHidden']},
 ];
 const INFO = GROUPS.flatMap(group => group.names);

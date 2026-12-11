@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {colorwaySchema} from './keycap-colors.ts';
 import {LAYOUTS} from './layouts.ts';
 import {introProblems} from './markdown.ts';
 import {PROJECT_CATEGORIES, PROJECT_KINDS, PROJECT_STAGES, vietnamToday} from './project-state.ts';
@@ -63,6 +64,7 @@ export const projectSchema = z.strictObject({
   closesOn: calendarDate.nullable(),
   stage: z.enum(PROJECT_STAGES, {error: 'Chọn giai đoạn'}),
   summary: z.string().trim().max(600, 'Tối đa 600 ký tự'),
+  colorway: colorwaySchema.nullable(),
   isHidden: z.boolean(),
 });
 

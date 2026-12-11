@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import type {Db} from '../db/client.ts';
 import {boards, images, projects, reviewItems} from '../db/schema.ts';
 import {valueText} from './fields.ts';
+import {buildColorway, type CodeStatus, type ColorRow, defaultGroups, readCode, readColorRows} from './keycap-colors.ts';
 import {pendingImagesDir} from './paths.ts';
 import {rangeText} from './price.ts';
 import {type ProjectDates, projectState, projectStateText, sortProjects} from './project-state.ts';
@@ -19,6 +20,7 @@ export const QUEUE_GROUPS = {
   open: {title: 'Đang mở hoặc sắp mở', hint: 'Sắp hết hạn xếp trước'},
   update: {title: 'Cập nhật IC / GB đã đăng', hint: 'Bài gốc vừa đổi thông tin'},
   board: {title: 'Thông tin phím', hint: 'Bài giới thiệu, thông số và thay đổi từ bảng giá'},
+  colors: {title: 'Màu keycap', hint: 'Màu đọc từ bài GB, cần đối chiếu mã'},
   ic: {title: 'Đang hỏi ý kiến', hint: 'IC chưa mở bán'},
   undated: {title: 'Chưa rõ hạn', hint: 'Mở bài gốc để tìm ngày đóng'},
   closed: {title: 'Đã đóng', hint: 'Đã qua ngày đóng, thường không cần đăng nữa'},
@@ -41,12 +43,27 @@ const NO_DATES: ProjectDates = {kind: 'IC', stage: 'auto', opensOn: null, closes
 
 const SHEET_TEXT = {new: 'Phím mới từ bảng giá', update: 'Bảng giá đổi thông tin', missing: 'Không còn trong bảng giá'} as const;
 
+const ALL_CODES = 'Đủ mã';
+/** Tình trạng mã của bảng màu: mã không đổi được ra màu thì admin phải tự chọn, mã đoán thì cần đối chiếu. */
+export const colorRowsText = (rows: ColorRow[]) => {
+  // Chỉ tính mã của dòng được dùng mặc định: dòng bị bỏ qua (novelties ghi Pantone chẳng hạn) không cần admin chọn tay.
+  const groups = defaultGroups(rows.map(row => row.group));
+  const statuses = rows.filter((_, i) => groups[i] !== 'skip').flatMap(row => [readCode(row.base).status, readCode(row.legend).status]);
+  const count = (status: CodeStatus) => statuses.filter(s => s === status).length;
+  if (count('bad')) return `${count('bad')} mã không đổi được`;
+  if (!buildColorway(readColorRows(rows, groups)).colorway) return 'Thiếu nhóm màu';
+  if (count('guess')) return `${count('guess')} mã đoán`;
+  return ALL_CODES;
+};
+
 const readEntries = (db: Db, items: ReviewRow[], today: string, pendingDir: string): Entry[] => {
   const boardNames = new Map(db.select({id: boards.id, name: boards.name}).from(boards).all().map(b => [b.id, b.name]));
   const byTopic = new Map(db.select().from(projects).all().map(p => [p.topicId, p]));
   const covers = new Map<number, string>();
-  for (const image of db.select({boardId: images.boardId, file: images.smallFile}).from(images).orderBy(asc(images.position), asc(images.id)).all()) {
+  const projectCovers = new Map<number, string>();
+  for (const image of db.select({boardId: images.boardId, projectId: images.projectId, file: images.smallFile}).from(images).orderBy(asc(images.position), asc(images.id)).all()) {
     if (image.boardId !== null && !covers.has(image.boardId)) covers.set(image.boardId, image.file);
+    if (image.projectId !== null && !projectCovers.has(image.projectId)) projectCovers.set(image.projectId, image.file);
   }
 
   return items.map(item => {
@@ -72,6 +89,19 @@ const readEntries = (db: Db, items: ReviewRow[], today: string, pendingDir: stri
         row: {
           ...base, title: merged.name ?? `Topic ${topicId}`, photo: pendingPhoto,
           detail: [merged.kind, merged.category && valueText('category', merged.category), stateText].filter(Boolean).join(' · '),
+        },
+      };
+    }
+
+    if (parsed.kind === 'colorway') {
+      const {topicId, rows} = parsed.proposal;
+      const project = byTopic.get(topicId);
+      const status = colorRowsText(rows);
+      return {
+        isPending, group: 'colors', dates: NO_DATES,
+        row: {
+          ...base, hasWarning: base.hasWarning || status !== ALL_CODES, title: project?.name ?? `Topic ${topicId}`,
+          photo: (project && projectCovers.get(project.id)) ?? null, detail: `${rows.length} dòng màu · ${status}`,
         },
       };
     }

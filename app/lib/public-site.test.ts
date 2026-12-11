@@ -102,7 +102,7 @@ test('thẻ chia sẻ và sitemap dùng URL đầy đủ', () => {
   expect(html).toContain('<link rel="canonical" href="https://vi-du.test/phim/phim-hien"/>');
   expect(site('ic-gb/111.html')).toContain('content="https://vi-du.test/layouts/tkl-share.png"');
   expect([...site('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).toEqual(
-    ['/', '/bang-gia', '/ic-gb', '/bai-viet', '/phim/phim-hien', '/ic-gb/111', '/bai-viet/bai-da-dang'].map(path => `https://vi-du.test${path}`));
+    ['/', '/bang-gia', '/ic-gb', '/bai-viet', '/phoi-mau', '/phim/phim-hien', '/ic-gb/111', '/bai-viet/bai-da-dang'].map(path => `https://vi-du.test${path}`));
   expect(site('robots.txt')).toContain('Sitemap: https://vi-du.test/sitemap.xml');
 });
 

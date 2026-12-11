@@ -2,11 +2,13 @@ import {and, desc, eq, gte, ne} from 'drizzle-orm';
 import {constants, existsSync} from 'node:fs';
 import {lstat, mkdir, open, readdir, realpath, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 import {z} from 'zod';
 import {type Db, getDb} from '../db/client.ts';
 import {auditLog, projects, reviewItems} from '../db/schema.ts';
+import {buildColorway, readColorRows} from './keycap-colors.ts';
 import {outboxDir, outboxDoneDir, pendingImagesDir} from './paths.ts';
-import {type CrawlProposal, crawlProposalSchema, parseProposal, pendingFiles, type PendingPhoto} from './proposals.ts';
+import {colorRowSchema, colorwayProposalSchema, type CrawlProposal, crawlProposalSchema, MAX_COLOR_ROWS, parseProposal, pendingFiles, type PendingPhoto} from './proposals.ts';
 import {enqueueReview, removeUnheldFiles} from './review.ts';
 import {saveUpload, type Upload} from './upload.ts';
 import {MAX_PHOTOS} from './upload-limits.ts';
@@ -45,6 +47,8 @@ const itemSchema = z.strictObject({
   /** LLM không đọc được bài, chỉ có tiêu đề và link. */
   incomplete: z.boolean(),
   photos: z.array(z.string().regex(/^[1-9]\.webp$/)).max(MAX_PHOTOS),
+  /** Bảng màu viết bằng chữ trong bài GB keycap. Crawler cũ không gửi trường này. */
+  colors: z.array(colorRowSchema).max(MAX_COLOR_ROWS).default([]),
 });
 type OutboxItem = z.output<typeof itemSchema>;
 
@@ -132,7 +136,24 @@ const draftProposal = (db: Db, item: OutboxItem): Draft | null => {
 const dropOutdated = (db: Db, topicId: number) =>
   db.update(reviewItems).set({status: 'superseded'}).where(and(eq(reviewItems.subject, subjectOf(topicId)), eq(reviewItems.status, 'pending'))).run();
 
-const importEntry = async (db: Db, {item, photos}: Awaited<ReturnType<typeof readEntry>>, pendingDir: string): Promise<'added' | 'unchanged'> => {
+/**
+ * Đề xuất màu cho bộ keycap, tách khỏi đề xuất `crawl` vì admin duyệt riêng. Bảng màu y hệt đã duyệt hoặc bỏ qua thì không hỏi lại.
+ * Bài không còn đọc được màu thì đề xuất đang chờ vẫn giữ: LLM đọc lúc được lúc không.
+ */
+const enqueueColors = (db: Db, item: OutboxItem): boolean => {
+  if (!item.colors.length) return false;
+  const project = db.select({id: projects.id, category: projects.category, colorway: projects.colorway}).from(projects).where(eq(projects.topicId, item.topicId)).get();
+  if ((project ? project.category : item.fields.category) !== 'keycap') return false;
+  // Bài ghi đúng màu trang đang có thì không cần hỏi, kể cả khi tên nhóm viết khác lần trước.
+  if (project?.colorway && isDeepStrictEqual(buildColorway(readColorRows(item.colors)).colorway, project.colorway)) return false;
+  const proposal = colorwayProposalSchema.parse({topicId: item.topicId, rows: item.colors});
+  return enqueueReview(db, {
+    kind: 'colorway', subject: `colorway:${item.topicId}`, projectId: project?.id, proposal, flags: [], isApprovalFinal: true,
+    identity: item.colors.map(({group, base, legend}) => ({group, base, legend})),
+  }) === 'added';
+};
+
+const importCrawl = async (db: Db, {item, photos}: Awaited<ReturnType<typeof readEntry>>, pendingDir: string): Promise<'added' | 'unchanged'> => {
   const draft = draftProposal(db, item);
   if (!draft) {
     dropOutdated(db, item.topicId);
@@ -152,6 +173,11 @@ const importEntry = async (db: Db, {item, photos}: Awaited<ReturnType<typeof rea
   }
   removeUnheldFiles(db, pendingFiles({kind: 'crawl', proposal}), pendingDir);
   return 'unchanged';
+};
+
+const importEntry = async (db: Db, entry: Awaited<ReturnType<typeof readEntry>>, pendingDir: string): Promise<'added' | 'unchanged'> => {
+  const crawled = await importCrawl(db, entry, pendingDir);
+  return enqueueColors(db, entry.item) || crawled === 'added' ? 'added' : 'unchanged';
 };
 
 const exists = (path: string) => lstat(path).then(() => true, () => false);

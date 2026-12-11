@@ -13,6 +13,7 @@ const NAV = [
   {href: '/bang-gia', label: 'Bảng giá'},
   {href: '/ic-gb', label: 'IC / GB', section: '/ic-gb/'},
   {href: '/bai-viet', label: 'Bài viết', section: '/bai-viet/'},
+  {href: '/phoi-mau', label: 'Phối màu'},
 ];
 
 /** Chờ lâu hơn chừng này mới hiện thanh tải, để lần chuyển trang nhanh không bị nháy. */

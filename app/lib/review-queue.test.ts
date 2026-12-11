@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, {recursive: true, force: true}));
 
-const add = (kind: 'crawl' | 'photo' | 'price' | 'profile', proposal: unknown, boardId: number | null = null) =>
+const add = (kind: 'crawl' | 'photo' | 'price' | 'profile' | 'colorway', proposal: unknown, boardId: number | null = null) =>
   db.insert(reviewItems).values({kind, proposal, boardId}).returning().get().id;
 let topic = 200;
 const crawl = (name: string, kind: 'IC' | 'GB' | null, opensOn: string | null, closesOn: string | null, photos: unknown[] = []) =>
@@ -33,6 +33,26 @@ const crawl = (name: string, kind: 'IC' | 'GB' | null, opensOn: string | null, c
 const queue = (asked: number | null = null) => readQueue(db, asked, TODAY, dirs.pending);
 const shown = () => Object.fromEntries(queue().groups.map(g => [g.key, g.rows.map(r => r.title)]));
 const statusOf = (id: number) => db.select().from(reviewItems).where(eq(reviewItems.id, id)).get()!.status;
+
+test('đề xuất màu keycap nằm trong nhóm riêng, sau thông tin phím, kèm tình trạng mã', () => {
+  const row = (group: string, base: string | null, legend: string | null) => ({group, base, legend, quote: `${group}: ${base} / ${legend}`});
+  add('profile', {fields: {intro: 'Chào'}}, 1);
+  add('colorway', {topicId: 100, rows: [row('Alphas', 'CP', 'N9'), row('Modifiers', 'N9', 'CP')]});
+  add('colorway', {topicId: 555, rows: [row('Alphas', 'CP', 'R01'), row('Mods', 'N9', 'CP')]});
+  add('colorway', {topicId: 556, rows: [row('Base', 'Pantone 4280 C', null)]});
+  add('colorway', {topicId: 557, rows: [row('Alphas', 'CP', 'N9')]});
+  // Dòng novelties ghi Pantone không được dùng, nên không tính là mã hỏng.
+  add('colorway', {topicId: 558, rows: [row('Alphas', 'CP', 'N9'), row('Modifiers', 'N9', 'CP'), row('Novelties', 'Pantone 4280 C', null)]});
+  const {groups} = queue();
+  expect(groups.map(g => g.key)).toEqual(['board', 'colors']);
+  expect(groups[1]!.rows.map(r => [r.title, r.detail, r.hasWarning])).toEqual([
+    ['Đã đăng', '2 dòng màu · Đủ mã', false],
+    ['Topic 555', '2 dòng màu · 1 mã đoán', true],
+    ['Topic 556', '1 dòng màu · 1 mã không đổi được', true],
+    ['Topic 557', '1 dòng màu · Thiếu nhóm màu', true],
+    ['Topic 558', '3 dòng màu · Đủ mã', false],
+  ]);
+});
 
 test('chia nhóm theo độ gấp, sắp hết hạn đứng trước', () => {
   crawl('Đóng lâu', 'GB', '2019-06-01', '2019-07-12');

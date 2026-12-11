@@ -2,6 +2,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {data} from 'react-router';
+import {KeycapTryOn} from '../components/keycap-try-on';
 import {Gallery, toGalleryPhoto} from '../components/photo';
 import {ProgressRow, projectClass} from '../components/project-card';
 import {getDb} from '../db/client';
@@ -20,12 +21,12 @@ export const meta: Route.MetaFunction = ({loaderData}) => seoTags(loaderData?.se
 export const loader = ({params}: Route.LoaderArgs) => {
   const project = /^\d+$/.test(params.topic) ? findProject(getDb(), Number(params.topic)) : null;
   if (!project) throw data(null, {status: 404});
-  const {topicId, kind, category, name, author, opensOn, closesOn, stage, summary, images} = project;
+  const {topicId, kind, category, name, author, opensOn, closesOn, stage, summary, colorway, images} = project;
   // Không ghi "còn mấy ngày" ở đây, vì nơi được dán link giữ lại câu này rất lâu.
   const dates = [opensOn && `mở ${dayMonthYear(opensOn)}`, closesOn && `đóng ${dayMonthYear(closesOn)}`].filter(Boolean).join(', ');
   return {
     today: vietnamToday(),
-    project: {topicId, kind, category, name, author, opensOn, closesOn, stage, summary, photos: images.map(toGalleryPhoto)},
+    project: {topicId, kind, category, name, author, opensOn, closesOn, stage, summary, colorway, photos: images.map(toGalleryPhoto)},
     seo: {
       title: `${name} (${kind})`, description: `${kind} ${categoryLabel[category].toLowerCase()}${dates && `, ${dates}`}. ${summary}`.trim(),
       url: siteUrl(projectPath(topicId)), image: images[0] ? photoForShare(images[0]) : drawingForShare('TKL'),
@@ -64,6 +65,7 @@ export default function ProjectPage({loaderData}: Route.ComponentProps) {
           <div><Button label="Xem topic trên geekhack" variant="primary" href={topicUrl(p.topicId)} target="_blank" rel="noopener noreferrer" /></div>
         </div>
       </article>
+      {p.colorway && <KeycapTryOn colorway={p.colorway} />}
     </main>
   );
 }

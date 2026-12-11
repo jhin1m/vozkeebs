@@ -2,6 +2,7 @@ import {sql} from 'drizzle-orm';
 import {type AnySQLiteColumn, check, index, integer, primaryKey, sqliteTable, text, uniqueIndex} from 'drizzle-orm/sqlite-core';
 import {LAYOUTS} from '../lib/layouts.ts';
 import {PROJECT_CATEGORIES, PROJECT_KINDS, PROJECT_STAGES} from '../lib/project-state.ts';
+import type {Colorway} from '../lib/keycap-colors.ts';
 import type {BoardVideo} from '../lib/videos.ts';
 
 // Ngày lịch (GB, mốc giá) lưu `YYYY-MM-DD`; thời điểm (createdAt, reviewedAt) lưu ISO 8601 UTC. Tiền là USD, số nguyên.
@@ -78,6 +79,8 @@ export const projects = sqliteTable('projects', {
   closesOn: text('closes_on'),
   stage: text({enum: PROJECT_STAGES}).notNull().default('auto'),
   summary: text().notNull().default(''),
+  /** Màu của bộ keycap theo ba nhóm phím, để thử trên layout. `null`: chưa có màu hoặc không phải keycap. */
+  colorway: text({mode: 'json'}).$type<Colorway>(),
   isHidden: integer('is_hidden', {mode: 'boolean'}).notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -121,7 +124,7 @@ export const images = sqliteTable('images', {
 ]);
 
 /** `profile`: bài giới thiệu, thông số và video của một phím, nạp từ `content/phim`. */
-export const REVIEW_KINDS = ['crawl', 'photo', 'price', 'sheet', 'profile'] as const;
+export const REVIEW_KINDS = ['crawl', 'photo', 'price', 'sheet', 'profile', 'colorway'] as const;
 /** `superseded`: có đề xuất mới hơn cho cùng mục trước khi ai kịp duyệt. */
 export const REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'superseded'] as const;
 
