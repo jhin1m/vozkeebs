@@ -320,6 +320,32 @@ def title_kind(title):
     return "IC" if word in ("ic", "interestcheck") else "GB" if word in ("gb", "groupbuy", "preorder") else None
 
 
+MAX_COLORS = 12
+
+
+def _has_code(code, quote):
+    """Mã có đúng trong câu trích, không tính hoa thường và chữ GMK đứng trước. "CP" không khớp "CPU"."""
+    needle = re.sub(r"^gmk\s*", "", _normal(code)[0].strip())
+    return bool(needle) and re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", _normal(quote)[0]) is not None
+
+
+def check_colors(rows, passages):
+    """Dòng màu có câu gốc thật trong bài và mọi mã đều nằm trong câu đó. Mã do LLM suy ra hay đổi từ hệ khác thì bỏ."""
+    kept = []
+    for row in rows:
+        group = re.sub(r"\s+", " ", row["group"]).strip()[:80]
+        codes = {part: re.sub(r"\s+", " ", row[part]).strip() if row[part] else None for part in ("base", "legend")}
+        place = _locate(row["quote"], passages)
+        if not group or not place or not any(codes.values()) or any(c is not None and (not c or len(c) > 80) for c in codes.values()):
+            continue
+        real = place[2]
+        if all(c is None or _has_code(c, real) for c in codes.values()):
+            kept.append({"group": group, **codes, "quote": real[:400]})
+        if len(kept) == MAX_COLORS:
+            break
+    return kept
+
+
 _CANCELLED = re.compile(r"\b(?:gb|group\s?-?buy|pre-?order|project|set)\b[^.\n]{0,40}\bcancell?ed\b", re.I)
 
 
@@ -376,6 +402,7 @@ def build(raw, title, author, passages, links):
         vendors.append({"name": label, "url": url})
 
     dates = check_dates(raw["dates"], passages, kind)
+    colors = check_colors(raw["colors"], passages) if raw["category"] == "keycap" else []
     return {
         "fields": {"kind": kind, "category": raw["category"], "name": name, "author": (author or "").strip()[:80] or None,
                    "opensOn": dates.values["opensOn"], "closesOn": dates.values["closesOn"], "summary": summary},
@@ -385,6 +412,7 @@ def build(raw, title, author, passages, links):
         "vendors": vendors,
         "flags": [{"field": name, "text": text} for name, text in flags + dates.flags],
         "incomplete": False,
+        "colors": colors,
     }
 
 
@@ -395,4 +423,5 @@ def build_without_llm(title, author):
         "uncertain": [], "evidence": {}, "price": None, "vendors": [],
         "flags": [{"field": None, "text": "Chưa đọc được nội dung bài bằng AI, cần tự điền"}],
         "incomplete": True,
+        "colors": [],
     }

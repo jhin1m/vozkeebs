@@ -42,7 +42,11 @@ def content_hash(title, posts):
 def result_key(title, record):
     """Những gì đổi thì admin cần xem lại. Câu chữ do LLM viết không tính, vì mỗi lần đọc nó viết một khác."""
     fields = record["fields"]
-    return json.dumps([title, fields["kind"], fields["opensOn"], fields["closesOn"], record["flags"], record["incomplete"]], ensure_ascii=False)
+    key = [title, fields["kind"], fields["opensOn"], fields["closesOn"], record["flags"], record["incomplete"]]
+    # Topic không có màu giữ khoá cũ, để lần chạy đầu sau khi thêm màu không gửi lại cả loạt mục.
+    if record.get("colors"):
+        key.append([[c["group"], c["base"], c["legend"]] for c in record["colors"]])
+    return json.dumps(key, ensure_ascii=False)
 
 
 class Crawler:
@@ -94,6 +98,9 @@ class Crawler:
         photos = [(f"{i}.webp", data) for i, data in enumerate(self.photos(urls, self.geekhack) if with_photos else [], 1)]
         item = {"version": 1, "topicId": row["topic_id"], "rev": rev, "title": title[:300], "crawledAt": iso(self.clock()),
                 **record, "photos": [file for file, _ in photos]}
+        # App đời trước không nhận khoá `colors`: chỉ ghi khi có màu, để quay về image trước thì các mục khác vẫn vào được.
+        if not item.get("colors"):
+            item.pop("colors", None)
         self.store.write_entry(name, item, photos)
         self.written += 1
         return rev

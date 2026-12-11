@@ -56,6 +56,40 @@ def test_retroguardia_tieu_de_lech_voi_bai(raw_page, answers):
     assert flags(read(raw_page, 127321, only_body), "opensOn") == expected
 
 
+def test_retroguardia_mau_viet_bang_chu_chi_giu_dong_co_that_trong_bai(raw_page, answers):
+    def row(group, base, legend, quote):
+        return {"group": group, "base": base, "legend": legend, "quote": quote}
+    rows = [
+        row("Base", "Pantone 4280 C", None, "Base: Pantone 4280 C, the same deep blurpleish grey as GMK Avanguardia"),
+        row("Legends and green accents", None, "pantone 7479 c", "Legends and green accents: Pantone 7479 C"),
+        # Câu trích bịa, mã không nằm trong câu trích, mã do LLM đổi sang GMK.
+        row("Purple accents", "Pantone 2725 C", "white", "Purple accents: Pantone 2725 C, deep indigo"),
+        row("Accents", "Pantone 2725 C", "Pantone 7479 C", "Purple accents: Pantone 2725 C"),
+        row("Alphas", "GMK CP", None, "Base: Pantone 4280 C"),
+        row("Legends on the accents", None, "white", "Legends on the accents: white"),
+    ]
+    record = read(raw_page, RETRO, {**answers[RETRO], "category": "keycap", "colors": rows})
+    assert record["colors"] == [
+        row("Base", "Pantone 4280 C", None, "Base: Pantone 4280 C, the same deep blurpleish grey as GMK Avanguardia"),
+        row("Legends and green accents", None, "pantone 7479 c", "Legends and green accents: Pantone 7479 C"),
+        row("Legends on the accents", None, "white", "Legends on the accents: white"),
+    ]
+    assert read(raw_page, RETRO, {**answers[RETRO], "category": "keyboard", "colors": rows})["colors"] == []
+
+
+def test_ma_mau_khop_ca_khi_them_chu_gmk_nhung_khong_khop_mot_phan_tu():
+    passages = [Passage("tiêu đề", "[GB] GMK Set", POSTED), Passage("bài đầu", "Alphas: CP / N9\nMods: CPU case, WS1 legends", POSTED)]
+    def colors(*rows):
+        return build({**ANSWER, "colors": [{"group": g, "base": b, "legend": l, "quote": q} for g, b, l, q in rows]}, "[GB] GMK Set", "zed", passages, [])["colors"]
+    assert colors(("Alphas", "GMK CP", "n9", "Alphas: CP / N9"))[0]["base"] == "GMK CP"
+    assert colors(("Mods", "CP", "WS1", "Mods: CPU case, WS1 legends")) == []
+    assert colors(("Alphas", None, None, "Alphas: CP / N9")) == []
+    assert len(colors(*[("Alphas", "CP", "N9", "Alphas: CP / N9")] * 20)) == 12
+
+
+RETRO = 127321
+
+
 # --- Đọc ngày ---
 
 @pytest.mark.parametrize("text, expected", [
@@ -158,7 +192,7 @@ def test_nam_go_nham_trong_bai_thi_gan_co():
     assert ("opensOn", "Ngày mở 20/11/2025 cách ngày đăng bài quá xa") in result.flags
 
 
-ANSWER = {"kind": "GB", "category": "keycap", "name": "GMK Set", "dates": [], "prices": [], "vendors": [], "summary": "Bộ keycap màu xanh."}
+ANSWER = {"kind": "GB", "category": "keycap", "name": "GMK Set", "dates": [], "prices": [], "vendors": [], "summary": "Bộ keycap màu xanh.", "colors": []}
 
 
 def test_link_gia_va_ten_phai_co_trong_bai():
@@ -212,6 +246,9 @@ def test_gb_da_huy_thi_gan_co():
     "", "   ", "[]", json.dumps({**ANSWER, "tool": "x"}), json.dumps({**ANSWER, "kind": "SALE"}), json.dumps({**ANSWER, "vendors": [{"name": "A", "link": "https://evil.example"}]}),
     json.dumps({**ANSWER, "dates": entries(("opens", "20261108", False, "x"))}), json.dumps({**ANSWER, "dates": entries(("ships", "2026-11-08", False, "x"))}),
     json.dumps({**ANSWER, "summary": "a" * 3000}), json.dumps({k: v for k, v in ANSWER.items() if k != "summary"}),
+    json.dumps({k: v for k, v in ANSWER.items() if k != "colors"}), json.dumps({**ANSWER, "colors": [{"group": "Alphas", "base": "CP"}]}),
+    json.dumps({**ANSWER, "colors": [{"group": "Alphas", "base": 1, "legend": None, "quote": "x"}]}),
+    json.dumps({**ANSWER, "colors": [{"group": None, "base": "CP", "legend": None, "quote": "x"}]}),
 ])
 def test_cau_tra_loi_sai_hinh_dang_bi_tu_choi(broken):
     with pytest.raises(BadAnswer):

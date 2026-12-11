@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from crawl import Crawler, run_once
+from crawl import Crawler, result_key, run_once
 from extract import BadAnswer, LlmDown
 from geekhack import Geekhack, decode, parse_board
 from net import FetchError
@@ -101,6 +101,25 @@ def test_doi_ngay_trong_bai_thi_co_them_mot_muc(world, answers):
     world.run()
     assert len(world.entries()) == 4
     assert world.item(URSUS, 2)["fields"]["closesOn"] == "2026-12-30"
+
+
+def test_muc_gui_di_co_mau_keycap(world, answers):
+    answers[RETRO]["colors"] = [{"group": "Base", "base": "Pantone 4280 C", "legend": None, "quote": "Base: Pantone 4280 C"}]
+    world.run()
+    assert world.item(RETRO, 1)["colors"] == [{"group": "Base", "base": "Pantone 4280 C", "legend": None, "quote": "Base: Pantone 4280 C"}]
+    assert "colors" not in world.item(URSUS, 1)
+
+
+def test_khoa_ket_qua_chi_tinh_mau_khi_co_mau():
+    record = {"fields": {"kind": "GB", "opensOn": None, "closesOn": None}, "flags": [], "incomplete": False, "colors": []}
+    # Topic không có màu giữ đúng khoá cũ, nên không bị gửi lại sau khi crawler biết đọc màu.
+    assert result_key("T", record) == json.dumps(["T", "GB", None, None, [], False])
+
+    def key(legend, quote="Alphas: CP / N9"):
+        return result_key("T", {**record, "colors": [{"group": "Alphas", "base": "CP", "legend": legend, "quote": quote}]})
+    assert key("N9") != result_key("T", record)
+    assert key("N9", "câu trích khác") == key("N9")
+    assert key("WS1") != key("N9")
 
 
 def test_gb_dang_mo_duoc_doc_lai_moi_ngay_du_khong_co_tra_loi(world):

@@ -17,5 +17,5 @@ def raw_page():
 
 @pytest.fixture
 def answers():
-    """Câu trả lời thật của deepseek-flash cho các trang đã lưu."""
-    return {int(k): v for k, v in json.loads((PAGES / "answers.json").read_bytes()).items()}
+    """Câu trả lời thật của deepseek-flash cho các trang đã lưu. Chúng có từ trước khi prompt hỏi màu, nên `colors` là `[]`."""
+    return {int(k): {**v, "colors": v.get("colors", [])} for k, v in json.loads((PAGES / "answers.json").read_bytes()).items()}
